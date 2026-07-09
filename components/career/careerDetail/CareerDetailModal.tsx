@@ -1,0 +1,251 @@
+import React from 'react';
+import { X, FileText, Send, CheckCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+
+interface CareerDetailModalProps {
+  isApplying: boolean;
+  handleCloseModal: () => void;
+  applicationSubmitted: boolean;
+  handleApplySubmit: (e: React.FormEvent) => void;
+  applicantName: string;
+  setApplicantName: (val: string) => void;
+  applicantEmail: string;
+  setApplicantEmail: (val: string) => void;
+  applicantPhone: string;
+  setApplicantPhone: (val: string) => void;
+  applicantMessage: string;
+  setApplicantMessage: (val: string) => void;
+  resumeFile: File | null;
+  setResumeFile: (file: File | null) => void;
+  submittingApp: boolean;
+  applicationError?: string;
+}
+
+export default function CareerDetailModal({
+  isApplying,
+  handleCloseModal,
+  applicationSubmitted,
+  handleApplySubmit,
+  applicantName,
+  setApplicantName,
+  applicantEmail,
+  setApplicantEmail,
+  applicantPhone,
+  setApplicantPhone,
+  applicantMessage,
+  setApplicantMessage,
+  resumeFile,
+  setResumeFile,
+  submittingApp,
+  applicationError
+}: CareerDetailModalProps) {
+  if (!isApplying) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-end overflow-hidden" id="career-application-overlay">
+      {/* Ambient Dark backdrop filter */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.55 }}
+        exit={{ opacity: 0 }}
+        onClick={handleCloseModal}
+        className="absolute inset-0 bg-[#312B26]/60 backdrop-blur-sm"
+      />
+
+      {/* Slide-over sheet panel */}
+      <motion.div
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+        className="relative w-full max-w-[550px] h-full bg-white shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-[#EDE9E1] z-10 text-left"
+      >
+        {/* Header block with close anchor */}
+        <div className="p-6 border-b border-neutral-100 flex items-center justify-between bg-[#FDFCFB]/70 select-none">
+          <div>
+            <h3 className="text-neutral-900 font-bold text-lg sm:text-xl">
+              Apply for Position
+            </h3>
+            <p className="text-neutral-500 text-xs font-light mt-0.5">
+              Spa Manager — Kalanki, Kathmandu
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCloseModal}
+            className="p-1.5 rounded-full hover:bg-neutral-100/85 text-neutral-400 hover:text-neutral-800 transition"
+          >
+            <X className="w-5.5 h-5.5" />
+          </button>
+        </div>
+
+        {/* Drawer container body scrollable */}
+        <div className="p-6 sm:p-8 flex-1 overflow-y-auto space-y-6">
+          {!applicationSubmitted ? (
+            <form onSubmit={handleApplySubmit} className="space-y-5" id="detail-application-form">
+              {/* Tiny introduction context */}
+              <div className="bg-[#01652f]/5 p-4 rounded-xl border border-[#01652f]/10 mb-2">
+                <span className="text-[10px] font-bold text-[#01652f] uppercase tracking-wider block mb-1">
+                  Application Guideline
+                </span>
+                <p className="text-xs sm:text-[13px] text-neutral-700 leading-relaxed font-light">
+                  Please provide your contact details, phone, and upload your professional CV. Our tranquility recruitment managers will reach out to schedule an interview.
+                </p>
+              </div>
+
+              {/* Input Field: Applicant Name */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700 block">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Enter your full name"
+                  value={applicantName}
+                  onChange={(e) => setApplicantName(e.target.value)}
+                  className="w-full bg-white border border-[#DDD7CD] rounded-lg px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 h-11 font-light"
+                />
+              </div>
+
+              {/* Input Field: Email */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700 block">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="Enter your email address"
+                  value={applicantEmail}
+                  onChange={(e) => setApplicantEmail(e.target.value)}
+                  className="w-full bg-white border border-[#DDD7CD] rounded-lg px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 h-11 font-light"
+                />
+              </div>
+
+              {/* Input Field: Phone */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700 block">
+                  Phone Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="Enter your phone number"
+                  value={applicantPhone}
+                  onChange={(e) => setApplicantPhone(e.target.value)}
+                  className="w-full bg-white border border-[#DDD7CD] rounded-lg px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 h-11 font-light"
+                />
+              </div>
+
+              {/* Input Field: Cover Note */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700 block">
+                  Brief Cover Note / Experience Summary
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Describe your spa therapy management background..."
+                  value={applicantMessage}
+                  onChange={(e) => setApplicantMessage(e.target.value)}
+                  className="w-full bg-white border border-[#DDD7CD] rounded-lg px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 resize-none font-light"
+                />
+              </div>
+
+              {applicationError && (
+                <div className="text-sm text-red-600 font-medium">
+                  {applicationError}
+                </div>
+              )}
+
+              {/* CV Attachments file selection widget */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700 block">
+                  CV / Resume File
+                </label>
+                <div className="border-2 border-dashed border-[#DDD7CD] rounded-xl p-5 hover:border-[#01652f]/50 transition bg-neutral-50/45 cursor-pointer text-center relative">
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                  <div className="flex flex-col items-center justify-center gap-2 text-neutral-500">
+                    <FileText className="w-8 h-8 text-neutral-400 mb-1" />
+                    <span className="text-xs font-medium text-neutral-800">
+                      {resumeFile ? resumeFile.name : 'Click to select or drag Resume file'}
+                    </span>
+                    <span className="text-[10px] text-neutral-400">
+                      Supports PDF, DOC, DOCX up to 10MB
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Form Submittals action controls */}
+              <div className="pt-4 select-none">
+                <button
+                  type="submit"
+                  disabled={submittingApp}
+                  className="w-full bg-[#01652f] hover:bg-[#014e24] disabled:bg-neutral-300 text-white text-[14px] font-semibold py-3 rounded-lg transition duration-205 shadow-md flex items-center justify-center gap-2 h-12 cursor-pointer"
+                >
+                  {submittingApp ? (
+                    <>
+                      <span className="animate-spin text-sm">⬤</span>
+                      <span>Sending Application...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Submit Application</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          ) : (
+            /* Animated success message */
+            <div className="flex flex-col items-center justify-center py-12 text-center space-y-5" id="detail-app-success">
+              <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-[#01652f]">
+                <CheckCircle className="w-10 h-10" />
+              </div>
+              <div>
+                <h4 className="text-neutral-900 font-bold text-xl leading-snug">
+                  Application Registered!
+                </h4>
+                <p className="text-neutral-500 text-xs font-light max-w-sm mx-auto mt-2 leading-relaxed">
+                  Hey <strong>{applicantName}</strong>, thank you for applying for the <strong>Spa Manager</strong> vacancy at Tranquility Spa Kalanki outlet. Our wellness recruits and sanctuary directors will review your CV profile and contact you via email soon.
+                </p>
+              </div>
+
+              <div className="bg-[#FAFBFB] p-4 rounded-xl border border-[#EDE9E1] text-[12.5px] text-left space-y-2 w-full max-w-sm">
+                <div className="flex justify-between">
+                  <span className="text-neutral-500">Position Applied:</span>
+                  <span className="font-bold text-neutral-800">Spa Manager</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-neutral-500">Service Outlet:</span>
+                  <span className="font-bold text-neutral-800">Kalanki, Kathmandu</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-neutral-500">Applicant Email:</span>
+                  <span className="font-semibold text-neutral-800 font-mono text-[11.5px]">{applicantEmail}</span>
+                </div>
+              </div>
+
+              <div className="pt-4 w-full">
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  className="w-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider py-4 rounded-xl transition cursor-pointer text-center"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+}

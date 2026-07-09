@@ -1,0 +1,153 @@
+'use client';
+
+import React from 'react';
+import { useSpa } from '@/lib/spa-context';
+import { SPA_OUTLETS, SpaLocation } from '@/lib/spa-data';
+import { X, MapPin, Search, Hotel, Compass } from 'lucide-react';
+import { motion } from 'motion/react';
+
+interface LocationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function LocationModal({ isOpen, onClose }: LocationModalProps) {
+  const { currentLocation, setCurrentLocation } = useSpa();
+  const [searchTerm, setSearchTerm] = React.useState('');
+
+  if (!isOpen) return null;
+
+  const filteredOutlets = SPA_OUTLETS.filter(
+    (outlet) =>
+      outlet.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      outlet.hotelName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      outlet.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      outlet.address.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleSelect = (outlet: SpaLocation) => {
+    setCurrentLocation(outlet);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div 
+        id="location-modal-backdrop"
+        onClick={onClose} 
+        className="absolute inset-0 bg-[#1E2822]/60 backdrop-blur-sm" 
+      />
+
+      {/* Content Container */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 15 }}
+        id="location-modal-content"
+        className="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-neutral-100 overflow-hidden flex flex-col max-h-[85vh]"
+      >
+        {/* Header */}
+        <div className="px-6 py-4 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between">
+          <div>
+            <h3 className="font-lato font-bold text-neutral-800 text-lg uppercase tracking-wider">
+              Select Sanctuary Outlet
+            </h3>
+            <p className="text-xs text-[#7F7F7F] mt-0.5">
+              Available at five-star hotels and luxury mountain resorts in Nepal
+            </p>
+          </div>
+          <button
+            id="location-modal-close"
+            onClick={onClose}
+            className="p-1 rounded-full text-neutral-400 hover:text-neutral-650 hover:bg-neutral-100 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Search Segment */}
+        <div className="p-4 border-b border-neutral-100">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+            <input
+              type="text"
+              id="location-search-input"
+              placeholder="Search by hotel, region, or city in Nepal (e.g. Soaltee, Pokhara, Thamel)..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition"
+            />
+          </div>
+        </div>
+
+        {/* Options List */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          {filteredOutlets.length > 0 ? (
+            filteredOutlets.map((outlet) => {
+              const isSelected = outlet.id === currentLocation.id;
+              return (
+                <button
+                  key={outlet.id}
+                  id={`outlet-option-${outlet.id}`}
+                  onClick={() => handleSelect(outlet)}
+                  className={`w-full text-left p-4 rounded-xl border transition flex items-start gap-4 ${
+                    isSelected
+                      ? 'bg-[#01652F]/5 border-[#01652F] text-primary'
+                      : 'bg-white border-neutral-100 hover:border-[#01652F]/30 hover:bg-neutral-50/50 text-neutral-800'
+                  }`}
+                >
+                  <div className={`p-3 rounded-lg shrink-0 mt-0.5 ${
+                    isSelected ? 'bg-primary/10 text-primary' : 'bg-neutral-100 text-[#7F7F7F]'
+                  }`}>
+                    {outlet.type === 'Resort' ? <Compass className="w-5 h-5" /> : <Hotel className="w-5 h-5" />}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-lato font-bold text-sm tracking-wide uppercase">
+                        {outlet.hotelName}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded text-[8px] font-extrabold uppercase shrink-0 ${
+                        outlet.type === 'Resort' 
+                          ? 'bg-amber-100 text-amber-800' 
+                          : 'bg-primary/10 text-primary'
+                      }`}>
+                        {outlet.type}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#7F7F7F] font-normal leading-relaxed mt-1">
+                      {outlet.name}
+                    </p>
+                    <p className="text-[10px] text-neutral-400 font-mono mt-1.5 flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {outlet.address}
+                    </p>
+                  </div>
+
+                  {isSelected && (
+                    <span className="text-xs font-bold font-lato uppercase tracking-wider bg-primary text-white py-1 px-2.5 rounded-full mt-2">
+                      Active
+                    </span>
+                  )}
+                </button>
+              );
+            })
+          ) : (
+            <div className="text-center py-12 text-neutral-400">
+              <p className="font-lato font-medium">No Tranquility Outlets Found</p>
+              <p className="text-xs mt-1">Try searching for other hotels or district centers.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-100 text-center">
+          <p className="text-[10px] text-[#7F7F7F] font-normal uppercase tracking-widest">
+            Tranquility Spa Nationwide Booking Network • Helpline: 9887765433
+          </p>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

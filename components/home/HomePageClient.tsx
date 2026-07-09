@@ -1,0 +1,49 @@
+'use client';
+
+import React, { useState } from 'react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import LocationModal from '@/components/LocationModal';
+
+import HeroSection from '@/components/home/HeroSection';
+import TranquilityAndWellnessSection from '@/components/home/TranquilityAndWellnessSection';
+import SpecialOffersSection from '@/components/home/SpecialOffersSection';
+import MembershipPrivilegesSection from '@/components/home/MembershipPrivilegesSection';
+import FindSpaNearMeSection from '@/components/home/FindSpaNearMeSection';
+import SignatureServicesSection from '@/components/home/SignatureServicesSection';
+import DualActionBannerSection from '@/components/home/DualActionBannerSection';
+import TrustedBrandsSection from '@/components/home/TrustedBrandsSection';
+import WarmCtaBanner from '@/components/home/WarmCtaBanner';
+import GuestTestimonialsSection from '@/components/home/GuestTestimonialsSection';
+import AppPromoSection from '@/components/home/AppPromoSection';
+
+export function HomePageContent() {
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+
+  const handleOpenLocationModal = () => setIsLocationModalOpen(true);
+
+  return (
+    <div className="min-h-screen bg-neutral-50 flex flex-col font-sans" id="homepage-root">
+      <Header />
+
+      <HeroSection />
+      <TranquilityAndWellnessSection />
+      <SpecialOffersSection onOpenLocationModal={handleOpenLocationModal} />
+      <MembershipPrivilegesSection />
+      <FindSpaNearMeSection />
+      <SignatureServicesSection onOpenLocationModal={handleOpenLocationModal} />
+      <DualActionBannerSection />
+      <TrustedBrandsSection />
+      <WarmCtaBanner />
+      <GuestTestimonialsSection />
+      <AppPromoSection />
+
+      <Footer />
+
+      <LocationModal
+        isOpen={isLocationModalOpen}
+        onClose={() => setIsLocationModalOpen(false)}
+      />
+    </div>
+  );
+}
