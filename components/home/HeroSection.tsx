@@ -37,7 +37,7 @@ export default function HeroSection() {
 
   return (
     <section
-      className="relative h-[85vh] w-full bg-neutral-900 overflow-hidden"
+      className="relative h-[45vh] min-h-[420px] md:min-h-0 md:h-[85vh] w-full bg-neutral-900 overflow-hidden"
       id="hero-section"
     >
       {/* Carousel Background Images with smooth swap */}
@@ -66,16 +66,16 @@ export default function HeroSection() {
             {heroSlides[heroIndex].subtitle}
           </p>
 
-          <div className="flex flex-row items-center gap-[15px] pt-4">
+          <div className="flex flex-row items-center gap-3 sm:gap-[15px] pt-4 w-full sm:w-auto">
             <a
               href="#signature-services"
-              className="px-6 py-3.5 bg-white text-neutral-900 font-lato text-[16px] sm:text-[18px] font-normal transition-all hover:bg-neutral-100 text-center rounded-none shadow-sm min-w-[210px] h-[52px] flex items-center justify-center cursor-pointer"
+              className="flex-1 sm:flex-none px-3 sm:px-6 py-3.5 bg-white text-neutral-900 font-lato text-[13px] sm:text-[18px] font-normal transition-all hover:bg-neutral-100 text-center rounded-none shadow-sm sm:min-w-[210px] h-[52px] flex items-center justify-center cursor-pointer whitespace-nowrap"
             >
               Explore Our Services
             </a>
             <Link
               href="/booking"
-              className="px-6 py-3.5 bg-white text-[#01652F] font-lato text-[16px] sm:text-[18px] font-normal transition-all hover:bg-neutral-100 text-center rounded-none shadow-sm min-w-[210px] h-[52px] flex items-center justify-center cursor-pointer"
+              className="flex-1 sm:flex-none px-3 sm:px-6 py-3.5 bg-white text-[#01652F] font-lato text-[14px] sm:text-[18px] font-normal transition-all hover:bg-neutral-100 text-center rounded-none shadow-sm sm:min-w-[210px] h-[52px] flex items-center justify-center cursor-pointer whitespace-nowrap"
             >
               Book Now
             </Link>

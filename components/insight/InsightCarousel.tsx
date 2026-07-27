@@ -67,7 +67,7 @@ export default function InsightCarousel({ insights }: InsightCarouselProps) {
   };
 
   return (
-    <div className="relative w-full group" id="insights-carousel-wrapper">
+    <div className="relative w-full" id="insights-carousel-wrapper">
       
       {/* Scroll Left Button Circle */}
       <button

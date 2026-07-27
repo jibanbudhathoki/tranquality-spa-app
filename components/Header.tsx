@@ -61,7 +61,7 @@ export default function Header() {
               alt="Tranquility Spa"
               width={103}
               height={84}
-              className="object-contain mt-[3px] ml-[70px]"
+              className="object-contain mt-[3px]"
             />
           </Link>
 
