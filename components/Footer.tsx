@@ -24,15 +24,14 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="bg-white text-neutral-700 p-6 border-t border-neutral-100"
+      className="bg-white text-neutral-700 pt-16 pb-8 border-t border-neutral-200"
     >
       <Container>
         {/* Main Columns Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
-          {/* Brand & Badge Column (5 columns broad) */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="inline-block mt-[28px] ml-[66px]">
-              {/* Aligned left to match the mockup's brand layout */}
+          {/* Brand & Badge Column */}
+          <div className="lg:col-span-4 flex flex-col space-y-6">
+            <div className="inline-block">
               <Image
                 src="/footerl.png"
                 alt="Tranquility Spa"
@@ -42,7 +41,7 @@ export default function Footer() {
               />
             </div>
 
-            <p className="font-sans text-sm text-neutral-500 font-normal leading-relaxed max-w-sm">
+            <p className="font-sans text-[15px] text-neutral-500 font-normal leading-relaxed max-w-[280px]">
               A leading wellness destination offering luxurious spa services
               across Nepal.
             </p>
@@ -52,20 +51,19 @@ export default function Footer() {
               {/* App Store Badge */}
               <a
                 href="#"
-                className="flex items-center gap-2.5 bg-black hover:bg-neutral-900 text-white px-3.5 py-1.5 rounded-lg transition shadow-sm"
+                className="flex items-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 px-3 py-1.5 rounded-lg transition shadow-sm"
                 onClick={(e) => e.preventDefault()}
               >
-                <svg
-                  className="w-5 h-5 text-white fill-current shrink-0"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.19.67-2.91 1.49-.63.72-1.18 1.87-1.03 2.98 1.1.09 2.22-.59 2.95-1.41z" />
-                </svg>
+                <div className="bg-[#007AFF] text-white w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.24-.77 3.65-.82 1.54-.04 2.76.66 3.49 1.76-2.91 1.6-2.4 5.34.42 6.55-.66 1.83-1.63 3.66-2.64 4.68zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.32 2.39-1.92 4.29-3.74 4.25z" />
+                  </svg>
+                </div>
                 <div className="text-left font-sans">
-                  <p className="text-[7px] uppercase tracking-wider text-neutral-400 font-bold leading-none">
+                  <p className="text-[9px] text-neutral-600 leading-none mb-1 font-medium">
                     Download on the
                   </p>
-                  <p className="text-xs font-bold text-white font-lato mt-0.5 leading-none">
+                  <p className="text-[14px] font-semibold text-neutral-900 leading-none">
                     App Store
                   </p>
                 </div>
@@ -74,11 +72,11 @@ export default function Footer() {
               {/* Google Play Badge */}
               <a
                 href="#"
-                className="flex items-center gap-2.5 bg-black hover:bg-neutral-900 text-white px-3.5 py-1.5 rounded-lg transition shadow-sm"
+                className="flex items-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 px-3 py-1.5 rounded-lg transition shadow-sm"
                 onClick={(e) => e.preventDefault()}
               >
                 <svg
-                  className="w-5 h-5 shrink-0"
+                  className="w-7 h-7 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -101,10 +99,10 @@ export default function Footer() {
                   />
                 </svg>
                 <div className="text-left font-sans">
-                  <p className="text-[7px] uppercase tracking-wider text-neutral-400 font-bold leading-none">
+                  <p className="text-[9px] text-neutral-600 leading-none mb-1 font-medium">
                     Get it on
                   </p>
-                  <p className="text-xs font-bold text-white font-lato mt-0.5 leading-none">
+                  <p className="text-[14px] font-semibold text-neutral-900 leading-none">
                     Google Play
                   </p>
                 </div>
@@ -112,22 +110,22 @@ export default function Footer() {
             </div>
 
             {/* Social Icons matching mockup layout */}
-            <div className="flex items-center space-x-4 pt-3">
+            <div className="flex items-center space-x-5 pt-4">
               {[
                 {
-                  icon: <Facebook className="w-4 h-4" />,
+                  icon: <Facebook className="w-5 h-5 fill-current" />,
                   href: "https://facebook.com",
                 },
                 {
-                  icon: <Instagram className="w-4 h-4" />,
+                  icon: <Instagram className="w-5 h-5" />,
                   href: "https://instagram.com",
                 },
                 {
-                  icon: <Linkedin className="w-4 h-4" />,
+                  icon: <Linkedin className="w-5 h-5 fill-current" />,
                   href: "https://linkedin.com",
                 },
                 {
-                  icon: <Youtube className="w-4 h-4" />,
+                  icon: <Youtube className="w-6 h-6 fill-current" />,
                   href: "https://youtube.com",
                 },
               ].map((social, index) => (
@@ -136,7 +134,7 @@ export default function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-full border border-neutral-200 hover:border-primary hover:bg-primary/5 text-neutral-500 hover:text-primary flex items-center justify-center transition-all duration-200"
+                  className="text-neutral-500 hover:text-neutral-800 transition-colors duration-200"
                 >
                   {social.icon}
                 </a>
@@ -147,98 +145,86 @@ export default function Footer() {
           {/* Spacer columns */}
           <div className="hidden lg:block lg:col-span-1" />
 
-          {/* Quick Links Column (2 columns broad) */}
-          <div className="lg:col-span-2 space-y-4">
-            <span className="text-sm tracking-wider text-neutral-500 font-bold uppercase block">
+          {/* Quick Links Column */}
+          <div className="lg:col-span-2 space-y-6">
+            <span className="text-base text-neutral-600 font-medium block">
               Quick Links
             </span>
-            <ul className="space-y-3 text-sm font-sans text-neutral-600">
+            <ul className="space-y-4 text-[15px] font-sans text-neutral-500">
               <li>
-                <Link
-                  href="/"
-                  className="hover:text-primary hover:underline transition"
-                >
+                <Link href="/" className="hover:text-primary transition">
                   Home
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/booking"
-                  className="hover:text-primary hover:underline transition"
-                >
+                <Link href="/booking" className="hover:text-primary transition">
                   Book Now
                 </Link>
               </li>
               <li>
-                <span className="cursor-not-allowed opacity-60 hover:text-neutral-800">
+                <span className="cursor-not-allowed hover:text-neutral-800">
                   Franchise
                 </span>
               </li>
               <li>
-                <Link
-                  href="/career"
-                  className="hover:text-primary hover:underline transition"
-                >
+                <Link href="/career" className="hover:text-primary transition">
                   Careers
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Services Column (2 columns broad) */}
-          <div className="lg:col-span-2 space-y-4">
-            <span className="text-sm tracking-wider text-neutral-500 font-bold uppercase block">
+          {/* Services Column */}
+          <div className="lg:col-span-2 space-y-6">
+            <span className="text-base text-neutral-600 font-medium block">
               Services
             </span>
-            <ul className="space-y-3 text-sm font-sans text-neutral-600">
+            <ul className="space-y-4 text-[15px] font-sans text-neutral-500">
               <li>
                 <Link
                   href="/gift-cards"
-                  className="hover:text-primary hover:underline transition"
+                  className="hover:text-primary transition"
                 >
                   Gift Cards
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/insight"
-                  className="hover:text-primary hover:underline transition"
-                >
+                <Link href="/insight" className="hover:text-primary transition">
                   Blogs
                 </Link>
               </li>
               <li>
-                <span className="opacity-60 cursor-not-allowed hover:text-neutral-800">
+                <span className="cursor-not-allowed hover:text-neutral-800">
                   Terms and Conditions
                 </span>
               </li>
             </ul>
           </div>
 
-          {/* Contact Column (2 columns broad) */}
-          <div className="lg:col-span-2 space-y-4">
-            <span className="text-sm tracking-wider text-neutral-500 font-bold uppercase block">
+          {/* Contact Column */}
+          <div className="lg:col-span-3 space-y-6">
+            <span className="text-base text-neutral-600 font-medium block">
               Contact Us
             </span>
-            <ul className="space-y-4 text-sm font-sans text-neutral-600">
-              <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
+            <ul className="space-y-5 text-[15px] font-sans text-neutral-500">
+              <li className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-neutral-500 shrink-0 mt-0.5" />
                 <span className="leading-tight">Kathmandu 44600, Nepal</span>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-neutral-500 shrink-0" />
+              <li className="flex items-center gap-3">
+                <Phone className="w-5 h-5 text-neutral-500 shrink-0" />
                 <a
                   href="tel:988776654433"
-                  className="hover:text-primary hover:underline font-mono"
+                  className="hover:text-primary transition font-sans"
                 >
                   988776654433
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-neutral-500 shrink-0" />
+              <li className="flex items-center gap-3">
+                <Mail className="w-5 h-5 text-neutral-500 shrink-0" />
                 <a
                   href="mailto:info@tranquilityspa.com.np"
-                  className="hover:text-primary hover:underline font-sans"
+                  className="hover:text-primary transition font-sans"
                 >
                   info@tranquility spa
                 </a>
@@ -248,7 +234,7 @@ export default function Footer() {
         </div>
 
         {/* Legal & Bottom bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between pt-8 text-xs text-neutral-400 font-sans gap-4">
+        {/* <div className="flex flex-col md:flex-row items-center justify-between pt-12 pb-6 text-sm text-neutral-400 font-sans gap-4">
           <p>
             © {currentYear} Tranquility Spa. All Rights Reserved. "Balancing
             Body, Mind and Spirit".
@@ -269,7 +255,7 @@ export default function Footer() {
               Back to Top ↑
             </button>
           </div>
-        </div>
+        </div> */}
       </Container>
     </footer>
   );

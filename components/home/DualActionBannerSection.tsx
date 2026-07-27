@@ -24,7 +24,7 @@ export default function DualActionBannerSection() {
 
           {/* Card 1: Gift Wellness — sits higher */}
           <div className="md:mt-0">
-            <div className="bg-[#4D4E4F]/75 backdrop-blur-md rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
+            <div className="bg-[#4D4E4F]/75 rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
               {/* Card image */}
               <div className="relative w-full max-w-[280px] h-[170px] rounded-[18px] overflow-hidden shrink-0 shadow-lg">
                 <Image
@@ -70,8 +70,8 @@ export default function DualActionBannerSection() {
           </div>
 
           {/* Card 2: Membership Privileges — pushed down to create stagger */}
-          <div className="md:mt-24 lg:mt-32">
-            <div className="bg-[#4D4E4F]/75 backdrop-blur-md rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
+          <div className="md:mt-24 lg:mt-32 md:translate-x-24 lg:translate-x-[250px] xl:translate-x-[300px]">
+            <div className="bg-[#4D4E4F]/75 rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
               {/* Card image */}
               <div className="relative w-full max-w-[280px] h-[170px] rounded-[18px] overflow-hidden shrink-0 shadow-lg">
                 <Image
