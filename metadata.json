@@ -2,6 +2,5 @@
   "name": "Tranquility Spa",
   "description": "Premium wellness spa and luxury retreat booking platform across major 5-star hotels and destinations in Nepal.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [""]
 }
-

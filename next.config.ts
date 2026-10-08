@@ -1,10 +1,9 @@
 import type {NextConfig} from 'next';
+import { getProxyRewrites } from './proxy';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  turbopack: {},
   typescript: {
     ignoreBuildErrors: false,
   },
@@ -25,6 +24,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  rewrites: getProxyRewrites,
   output: 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
