@@ -6,7 +6,6 @@ import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import { useSpa } from '@/providers/spa-provider';
 import { Booking } from '@/types/booking.types';
-import { SPA_OUTLETS } from '@/data/spa.data';
 import { CheckCircle, MapPin, Calendar, Clock, User, Phone, Mail, Receipt, Trash2, Printer, Compass, ArrowLeft, Share2, XCircle, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import BookingDetailCard from '@/components/booking/bookingDetail/BookingDetail';
@@ -16,7 +15,7 @@ import { Container } from '@/components/ui/Container';
 
 export function BookingDetailPageContent({ id }: { id: string }) {
   const router = useRouter();
-  const { bookings, cancelBooking } = useSpa();
+  const { outlets, bookings, cancelBooking } = useSpa();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
@@ -44,7 +43,7 @@ export function BookingDetailPageContent({ id }: { id: string }) {
     }
   };
 
-  const targetOutlet = SPA_OUTLETS.find(o => o.id === booking.locationId);
+  const targetOutlet = outlets.find(o => o.id === booking.locationId);
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] text-neutral-800 flex flex-col font-sans relative overflow-hidden" id="booking-detail-root">

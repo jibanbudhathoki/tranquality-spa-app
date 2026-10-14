@@ -1,5 +1,4 @@
 import type {NextConfig} from 'next';
-import { getProxyRewrites } from './proxy';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -22,9 +21,15 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        // Service images from IMS Web POS
+        protocol: 'https',
+        hostname: 'tranquilitycentral.inv.imswebpos.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
-  rewrites: getProxyRewrites,
   output: 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {

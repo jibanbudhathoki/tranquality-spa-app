@@ -3,32 +3,38 @@
 import React from 'react';
 import { Button } from "@/components/ui/Button";
 import { useSpa } from '@/providers/spa-provider';
-import { SPA_OUTLETS } from '@/data/spa.data';
-import { SpaLocation } from '@/types/spa.types';
-import { X, MapPin, Search, Hotel, Compass } from 'lucide-react';
+import { useCart } from '@/providers/cart-provider';
+import { Outlet } from '@/types/outlet.types';
+import { X, MapPin, Search, Hotel, Lock } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface LocationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  outlets?: Outlet[]; // restrict the list, e.g. to branches offering a service
+  onSelect?: (outlet: Outlet) => void;
 }
 
-export default function LocationModal({ isOpen, onClose }: LocationModalProps) {
-  const { currentLocation, setCurrentLocation } = useSpa();
+export default function LocationModal({ isOpen, onClose, outlets: outletsOverride, onSelect }: LocationModalProps) {
+  const { outlets: allOutlets, currentLocation, setCurrentLocation } = useSpa();
+  const outlets = outletsOverride ?? allOutlets;
+  const { lockedOutlet, lockMessage } = useCart();
   const [searchTerm, setSearchTerm] = React.useState('');
 
   if (!isOpen) return null;
 
-  const filteredOutlets = SPA_OUTLETS.filter(
+  const query = searchTerm.toLowerCase();
+  const filteredOutlets = outlets.filter(
     (outlet) =>
-      outlet.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      outlet.hotelName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      outlet.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      outlet.address.toLowerCase().includes(searchTerm.toLowerCase())
+      outlet.name.toLowerCase().includes(query) ||
+      outlet.fullName.toLowerCase().includes(query) ||
+      (outlet.address?.toLowerCase().includes(query) ?? false)
   );
 
-  const handleSelect = (outlet: SpaLocation) => {
+  const handleSelect = (outlet: Outlet) => {
+    if (lockedOutlet && outlet.id !== lockedOutlet.id) return;
     setCurrentLocation(outlet);
+    onSelect?.(outlet);
     onClose();
   };
 
@@ -83,17 +89,26 @@ export default function LocationModal({ isOpen, onClose }: LocationModalProps) {
           </div>
         </div>
 
+        {lockMessage && (
+          <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 leading-relaxed">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+            <p>{lockMessage}</p>
+          </div>
+        )}
+
         {/* Options List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {filteredOutlets.length > 0 ? (
             filteredOutlets.map((outlet) => {
-              const isSelected = outlet.id === currentLocation.id;
+              const isSelected = outlet.id === currentLocation?.id;
+              const isDisabled = Boolean(lockedOutlet) && outlet.id !== lockedOutlet?.id;
               return (
                 <Button variant="unstyled" size="auto"
                   key={outlet.id}
                   id={`outlet-option-${outlet.id}`}
                   onClick={() => handleSelect(outlet)}
-                  className={`w-full text-left p-4 rounded-xl border transition flex items-start gap-4 ${
+                  disabled={isDisabled}
+                  className={`w-full text-left p-4 rounded-xl border transition flex items-start gap-4 disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-auto ${
                     isSelected
                       ? 'bg-[#01652F]/5 border-[#01652F] text-primary'
                       : 'bg-white border-neutral-100 hover:border-[#01652F]/30 hover:bg-neutral-50/50 text-neutral-800'
@@ -102,29 +117,22 @@ export default function LocationModal({ isOpen, onClose }: LocationModalProps) {
                   <div className={`p-3 rounded-lg shrink-0 mt-0.5 ${
                     isSelected ? 'bg-primary/10 text-primary' : 'bg-neutral-100 text-[#7F7F7F]'
                   }`}>
-                    {outlet.type === 'Resort' ? <Compass className="w-5 h-5" /> : <Hotel className="w-5 h-5" />}
+                    <Hotel className="w-5 h-5" />
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-lato font-bold text-sm tracking-wide uppercase">
-                        {outlet.hotelName}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded text-[8px] font-extrabold uppercase shrink-0 ${
-                        outlet.type === 'Resort' 
-                          ? 'bg-amber-100 text-amber-800' 
-                          : 'bg-primary/10 text-primary'
-                      }`}>
-                        {outlet.type}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#7F7F7F] font-normal leading-relaxed mt-1">
+                    <span className="font-lato font-bold text-sm tracking-wide uppercase">
                       {outlet.name}
+                    </span>
+                    <p className="text-xs text-[#7F7F7F] font-normal leading-relaxed mt-1">
+                      {outlet.fullName}
                     </p>
-                    <p className="text-[10px] text-neutral-400 font-mono mt-1.5 flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
-                      {outlet.address}
-                    </p>
+                    {outlet.address && (
+                      <p className="text-[10px] text-neutral-400 font-mono mt-1.5 flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        {outlet.address}
+                      </p>
+                    )}
                   </div>
 
                   {isSelected && (

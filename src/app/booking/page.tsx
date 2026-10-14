@@ -1,11 +1,12 @@
-'use client';
-
 import React, { Suspense } from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import { BookingPageContent } from '@/components/booking/BookingClient';
+import { getServices } from '@/server/services';
 
-export default function BookingPage() {
+export default async function BookingPage() {
+  const services = await getServices();
+
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-[#F5F2EB] flex flex-col font-sans">
@@ -16,7 +17,7 @@ export default function BookingPage() {
         <Footer />
       </div>
     }>
-      <BookingPageContent />
+      <BookingPageContent services={services} />
     </Suspense>
   );
 }

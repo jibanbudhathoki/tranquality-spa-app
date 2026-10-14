@@ -15,17 +15,6 @@ export interface Booking {
   createdAt: string;
 }
 
-export interface ServiceCardData {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  basePrice60: number;
-  basePrice90: number;
-  basePrice120: number;
-}
-
 export interface CreateBookingPayload {
   fullName: string;
   email: string;

@@ -1,6 +1,4 @@
+// Browser calls go to our own Next.js route handlers (src/app/api)
 export const env = {
-  apiBaseUrl:
-    typeof window !== "undefined"
-      ? "/api"
-      : process.env.NEXT_PUBLIC_API_BASE_URL,
+  apiBaseUrl: '/api',
 };

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from "@/components/ui/Button";
 import { useRouter } from 'next/navigation';
+import { Outlet } from '@/types/outlet.types';
 import { 
   CheckCircle, 
   MapPin, 
@@ -23,7 +24,7 @@ import {
 
 interface BookingDetailProps {
   booking: any;
-  targetOutlet: any;
+  targetOutlet: Outlet | undefined;
   setShowCancelConfirm: (val: boolean) => void;
   handlePrint: () => void;
 }
@@ -81,11 +82,13 @@ export default function BookingDetailCard({
               <div className="space-y-2">
                 <span className="text-[10px] uppercase text-neutral-400 font-bold block tracking-wider">Sanctuary Destination</span>
                 <p className="font-sans font-bold uppercase text-[#01652f] text-sm">
-                  {targetOutlet?.hotelName || 'The Soaltee Kathmandu'}
+                  {targetOutlet?.name ?? booking.locationName}
                 </p>
-                <p className="text-[10.5px] text-neutral-500 leading-relaxed font-mono">
-                  📍 {targetOutlet?.address || 'Tahachal, Kathmandu'}
-                </p>
+                {targetOutlet?.address && (
+                  <p className="text-[10.5px] text-neutral-500 leading-relaxed font-mono">
+                    📍 {targetOutlet.address}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">

@@ -1,12 +1,3 @@
-export interface SpaLocation {
-  id: string;
-  name: string;
-  city: string;
-  type: '5-Star Hotel' | 'Resort' | 'Mall' | 'High-End Street';
-  hotelName: string;
-  address: string;
-}
-
 export interface SpaService {
   id: string;
   title: string;

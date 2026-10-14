@@ -6,14 +6,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useSpa } from "@/providers/spa-provider";
-import { SIGNATURE_SERVICES } from "@/data/spa.data";
+import { Service } from "@/types/service.types";
 import { Container } from "@/components/ui/Container";
 
 interface SignatureServicesSectionProps {
+  services: Service[];
   onOpenLocationModal: () => void;
 }
 
 export default function SignatureServicesSection({
+  services,
   onOpenLocationModal,
 }: SignatureServicesSectionProps) {
   const { currentLocation } = useSpa();
@@ -39,9 +41,7 @@ export default function SignatureServicesSection({
               <div className="flex items-center gap-2.5 text-neutral-850 font-medium text-sm">
                 <MapPin className="w-4 h-4 text-[#1A1A1A] shrink-0" />
                 <span className="font-lato font-normal text-neutral-800 tracking-wide text-left">
-                  {currentLocation.id === "soaltee"
-                    ? "Kathmandu - soalteee hotel"
-                    : `${currentLocation.city} - ${currentLocation.hotelName.toLowerCase()}`}
+                  {currentLocation?.name ?? "Select a location"}
                 </span>
               </div>
               <Button
@@ -59,10 +59,9 @@ export default function SignatureServicesSection({
 
         {/* Grid of Signature Services */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 max-w-[1080px] mx-auto">
-          {SIGNATURE_SERVICES.map((service) => {
-            const cleanDescription = service.description.includes("using")
-              ? service.description.split("using")[0].trim() + "."
-              : service.description;
+          {services.map((service) => {
+            const durations = service.options.map((option) => option.duration).filter((duration) => duration > 0);
+            const fromPrice = Math.min(...service.options.map((option) => option.price));
 
             return (
               <div
@@ -73,7 +72,7 @@ export default function SignatureServicesSection({
                 {/* Image portion — only the top part is visible above the overlapping card */}
                 <div className="relative w-full h-[300px] sm:h-[340px] rounded-t-[14px] overflow-hidden bg-neutral-200">
                   <Image
-                    src={service.imageUrl}
+                    src={service.image!}
                     alt={service.title}
                     fill
                     className="object-cover group-hover:scale-105 transition duration-500"
@@ -89,18 +88,19 @@ export default function SignatureServicesSection({
                     {service.title}
                   </h3>
 
-                  {/* Description — lighter gray */}
+                  {/* Durations and starting price — lighter gray */}
                   <p className="text-[#B0B5BC] font-lato font-medium text-[18px] leading-[28px] tracking-[0%] text-center max-w-[280px] mx-auto mt-4 mb-7 min-h-[44px]">
-                    {cleanDescription}
+                    {durations.length > 0 && <>{durations.join(" / ")} mins<br /></>}
+                    From Rs {fromPrice}
                   </p>
 
-                  {/* Book now button — wide dark green rounded */}
+                  {/* Add to cart — opens slot selection; the cart needs a branch, date and time */}
                   <Link
                     id={`book-service-${service.id}`}
-                    href={`/booking?serviceId=${service.id}`}
+                    href={`/booking?serviceId=${service.options[0].id}`}
                     className="w-full max-w-[230px] bg-[#01652F] hover:bg-[#014E24] text-white text-[16px] font-medium font-lato py-4 rounded-[14px] text-center transition duration-200 shadow-sm block"
                   >
-                    Book now
+                    Add to Cart
                   </Link>
                 </div>
               </div>

@@ -2,50 +2,51 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/Button";
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
-import { Mail, Phone, Lock } from 'lucide-react';
+import { Mail, Phone, Lock, User } from 'lucide-react';
 import Link from 'next/link';
-import { useSpa } from '@/providers/spa-provider';
-import { validateSignupPayload, submitSignup } from '@/services/auth.service';
+import { signupSchema } from '@/schemas/auth.schema';
+import { getZodErrorMessage } from '@/schemas/utils.schema';
+import { useRegister } from '@/hooks/use-auth';
+import { getApiErrorMessage } from '@/api/client';
 import AccountSuccessCard from '@/components/account/AccountSuccessCard';
+import AuthField from '@/components/account/AuthField';
+import { getSafeRedirect } from '@/lib/utils';
 
 export default function SignupFormCard() {
   const router = useRouter();
-  const { loginUser } = useSpa();
+  const redirectParam = useSearchParams().get('redirect');
+  const redirectTo = getSafeRedirect(redirectParam);
+  const isBookingRedirect = redirectTo.startsWith('/booking') && Boolean(redirectParam);
+  const { mutate: register, isPending: isSubmitting } = useRegister();
 
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const handleSignupSubmit = async (e: React.FormEvent) => {
+  const handleSignupSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
-    try {
-      const validatedPayload = validateSignupPayload({ email, phone, password });
-      setIsSubmitting(true);
-      const response = await submitSignup(validatedPayload);
-
-      loginUser({
-        fullName: response.data?.user.fullName ?? '',
-        email: response.data?.user.email ?? '',
-        phone: response.data?.user.phone ?? '',
-        membershipType: response.data?.user.membershipType ?? '',
-      });
-      setIsSuccess(true);
-
-      setTimeout(() => {
-        router.push('/booking');
-      }, 1500);
-    } catch (error) {
-      setErrorMsg(error instanceof Error ? error.message : 'Please check the form fields.');
-    } finally {
-      setIsSubmitting(false);
+    const parsed = signupSchema.safeParse({ firstName, lastName, email, phone, password, passwordConfirmation });
+    if (!parsed.success) {
+      setErrorMsg(getZodErrorMessage(parsed.error));
+      return;
     }
+
+    register(parsed.data, {
+      onSuccess: () => {
+        setIsSuccess(true);
+        setTimeout(() => router.push(redirectTo), 1500);
+      },
+      onError: (error) => setErrorMsg(getApiErrorMessage(error, 'Could not create your account. Please try again.')),
+    });
   };
 
   if (isSuccess) {
@@ -74,58 +75,77 @@ export default function SignupFormCard() {
           Create Your Account
         </h1>
         <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
-          Experience the ultimate in relaxation and luxury.
+          {isBookingRedirect
+            ? 'Create an account to continue your booking.'
+            : 'Experience the ultimate in relaxation and luxury.'}
         </p>
       </div>
 
       <form onSubmit={handleSignupSubmit} className="space-y-5" id="signup-form">
-        <div className="space-y-1.5" id="group-signup-email">
-          <label className="text-[13.5px] font-medium text-neutral-700 block">
-            Email Address
-          </label>
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-[50px] pr-4 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[16px] text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 focus:bg-white focus:ring-1 focus:ring-[#01652f]/45 transition h-[54px]"
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <AuthField
+            id="signup-first-name"
+            label="First Name"
+            icon={User}
+            autoComplete="given-name"
+            placeholder="First name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+          />
+          <AuthField
+            id="signup-last-name"
+            label="Last Name"
+            icon={User}
+            autoComplete="family-name"
+            placeholder="Last name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+          />
         </div>
 
-        <div className="space-y-1.5" id="group-signup-phone">
-          <label className="text-[13.5px] font-medium text-neutral-700 block">
-            Phone Number
-          </label>
-          <div className="relative">
-            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input
-              type="tel"
-              placeholder="Enter your phone number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full pl-[50px] pr-4 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[16px] text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 focus:bg-white focus:ring-1 focus:ring-[#01652f]/45 transition h-[54px]"
-            />
-          </div>
-        </div>
+        <AuthField
+          id="signup-email"
+          label="Email Address"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          placeholder="Enter your email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-        <div className="space-y-1.5" id="group-signup-password">
-          <label className="text-[13.5px] font-medium text-neutral-700 block">
-            Password
-          </label>
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Enter your full name"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-[50px] pr-4 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[16px] text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 focus:bg-white focus:ring-1 focus:ring-[#01652f]/45 transition h-[54px]"
-            />
-          </div>
-        </div>
+        <AuthField
+          id="signup-phone"
+          label="Phone Number"
+          icon={Phone}
+          type="tel"
+          autoComplete="tel"
+          placeholder="Enter your 10-digit phone number"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+
+        <AuthField
+          id="signup-password"
+          label="Password"
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          placeholder="Min. 8 chars, mixed case, number & symbol"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <AuthField
+          id="signup-password-confirmation"
+          label="Confirm Password"
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          placeholder="Re-enter your password"
+          value={passwordConfirmation}
+          onChange={(e) => setPasswordConfirmation(e.target.value)}
+        />
 
         {errorMsg && (
           <p className="text-xs text-red-600 font-medium pt-1">
@@ -147,7 +167,7 @@ export default function SignupFormCard() {
       <div className="text-center mt-6 text-[13px] text-neutral-600">
         Already have an account?{' '}
         <Link
-          href="/account/login"
+          href={redirectParam ? `/account/login?redirect=${encodeURIComponent(redirectTo)}` : '/account/login'}
           className="font-semibold text-[#01652f] hover:underline"
         >
           Log in

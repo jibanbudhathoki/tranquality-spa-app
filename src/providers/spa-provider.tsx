@@ -1,16 +1,16 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { SPA_OUTLETS } from "@/data/spa.data";
-import { SpaLocation } from '@/types/spa.types';
+import { Outlet } from '@/types/outlet.types';
 
 import { Booking } from '@/types/booking.types';
 import { UserSession } from '@/types/auth.types';
+import { useLogout, useSession } from '@/hooks/use-auth';
 interface SpaContextProps {
-  currentLocation: SpaLocation;
-  setCurrentLocation: (loc: SpaLocation) => void;
-  user: UserSession | null;
-  loginUser: (session: UserSession) => void;
+  outlets: Outlet[];
+  currentLocation: Outlet | null;
+  setCurrentLocation: (loc: Outlet) => void;
+  user: UserSession | null; // logged-in CMS customer
   logoutUser: () => void;
   bookings: Booking[];
   addBooking: (
@@ -21,11 +21,12 @@ interface SpaContextProps {
 
 const SpaContext = createContext<SpaContextProps | undefined>(undefined);
 
-export function SpaProvider({ children }: { children: React.ReactNode }) {
-  const [currentLocation, setCurrentLocationState] = useState<SpaLocation>(
-    SPA_OUTLETS[0],
+export function SpaProvider({ children, outlets }: { children: React.ReactNode; outlets: Outlet[] }) {
+  const [currentLocation, setCurrentLocationState] = useState<Outlet | null>(
+    outlets[0] ?? null,
   );
-  const [user, setUser] = useState<UserSession | null>(null);
+  const { data: user = null } = useSession();
+  const { mutate: logout } = useLogout();
   const [bookings, setBookings] = useState<Booking[]>([]);
 
   // Load from local storage on mount
@@ -33,29 +34,8 @@ export function SpaProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       const savedLoc = localStorage.getItem("tranquility_loc");
       if (savedLoc) {
-        const found = SPA_OUTLETS.find((o) => o.id === savedLoc);
+        const found = outlets.find((o) => o.id === savedLoc);
         if (found) setCurrentLocationState(found);
-      }
-
-      const savedUser = localStorage.getItem("tranquility_user");
-      if (savedUser) {
-        try {
-          setUser(JSON.parse(savedUser));
-        } catch (e) {
-          console.error(e);
-        }
-      } else {
-        // Seed a default demo user so the platform looks rich and functional automatically
-        const demoUser: UserSession = {
-          fullName: "Pragya Manandhar",
-          email: "pragya.spa@gmail.com",
-          phone: "9841234567",
-          memberId: "TS-99812-PV",
-          membershipType: "Tranquility Premium",
-          membershipExpiry: "2027-03-15",
-        };
-        setUser(demoUser);
-        localStorage.setItem("tranquility_user", JSON.stringify(demoUser));
       }
 
       const savedBookings = localStorage.getItem("tranquility_bookings");
@@ -72,8 +52,8 @@ export function SpaProvider({ children }: { children: React.ReactNode }) {
           fullName: "Pragya Manandhar",
           email: "pragya.spa@gmail.com",
           phone: "9841234567",
-          locationId: "soaltee",
-          locationName: "Tranquility Spa - The Soaltee Hotel",
+          locationId: "TSK",
+          locationName: "Kupondole",
           serviceId: "sig-1",
           serviceTitle: "Rejuvenation Massage 90 Min",
           servicePrice: 6150,
@@ -90,22 +70,14 @@ export function SpaProvider({ children }: { children: React.ReactNode }) {
         );
       }
     }
-  }, []);
+  }, [outlets]);
 
-  const setCurrentLocation = (loc: SpaLocation) => {
+  const setCurrentLocation = (loc: Outlet) => {
     setCurrentLocationState(loc);
     localStorage.setItem("tranquility_loc", loc.id);
   };
 
-  const loginUser = (session: UserSession) => {
-    setUser(session);
-    localStorage.setItem("tranquility_user", JSON.stringify(session));
-  };
-
-  const logoutUser = () => {
-    setUser(null);
-    localStorage.removeItem("tranquility_user");
-  };
+  const logoutUser = () => logout();
 
   const addBooking = (newB: Omit<Booking, "id" | "status" | "createdAt">) => {
     const fresh: Booking = {
@@ -129,10 +101,10 @@ export function SpaProvider({ children }: { children: React.ReactNode }) {
   return (
     <SpaContext.Provider
       value={{
+        outlets,
         currentLocation,
         setCurrentLocation,
         user,
-        loginUser,
         logoutUser,
         bookings,
         addBooking,

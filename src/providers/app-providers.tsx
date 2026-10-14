@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SpaProvider } from '@/providers/spa-provider';
+import { CartProvider } from '@/providers/cart-provider';
+import { Outlet } from '@/types/outlet.types';
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+export default function Providers({ children, outlets }: { children: React.ReactNode; outlets: Outlet[] }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -19,8 +21,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SpaProvider>
-        {children}
+      <SpaProvider outlets={outlets}>
+        <CartProvider>{children}</CartProvider>
       </SpaProvider>
     </QueryClientProvider>
   );

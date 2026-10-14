@@ -1,6 +1,7 @@
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import { env } from '@/constants/env';
 
+// Calls our own Next.js route handlers (src/app/api). Auth is an httpOnly cookie, sent automatically.
 const api = axios.create({
   baseURL: env.apiBaseUrl,
   headers: {
@@ -8,24 +9,12 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+// The message our routes return in { message }, or a fallback
+export function getApiErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message ?? fallback;
   }
-  return config;
-});
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('accessToken');
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+  return error instanceof Error ? error.message : fallback;
+}
 
 export default api;

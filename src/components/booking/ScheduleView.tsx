@@ -1,12 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { addDays, format, isBefore, isSameDay, parse, parseISO, startOfToday } from "date-fns";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import {
   Clock,
   Tag,
-  MapPin,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -19,74 +19,126 @@ import {
   Smile,
   Check,
   Coffee,
+  Minus,
+  Plus,
+  Users,
+  CheckCircle2,
+  ShoppingBag,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { Textarea } from '@/components/ui/textarea';
+import { Service } from '@/types/service.types';
+import { formatDuration } from '@/lib/utils';
+import { SERVICE_FALLBACK_IMAGE } from '@/components/booking/ServiceCard';
+import LocationPill from '@/components/common/LocationPill';
+import { useSpa } from '@/providers/spa-provider';
+import { useServiceOutlets, useTimeSlots } from '@/hooks/use-schedule';
+import { useCart } from '@/providers/cart-provider';
+import { MAX_GUESTS } from '@/constants/booking';
+import { getApiErrorMessage } from '@/api/client';
 
-interface ServiceCardData {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  basePrice60: number;
-  basePrice90: number;
-  basePrice120: number;
-}
+const DAYS_SHOWN = 9;
 
 interface ScheduleViewProps {
-  selectedService: ServiceCardData | null;
+  selectedService: Service | null;
   selectedDur: number;
+  selectedPrice: number;
+  serviceOptionId: number | undefined; // API service id of the chosen duration
   activeTab: "benefits" | "expect";
   setActiveTab: (tab: "benefits" | "expect") => void;
-  selectedDateNum: number;
-  setSelectedDateNum: (num: number) => void;
-  selectedDate: string;
+  selectedDate: string; // yyyy-MM-dd
   setSelectedDate: (date: string) => void;
-  currentYearMonth: string;
-  setCurrentYearMonth: (val: string | ((prev: string) => string)) => void;
   selectedTimeSlot: string;
   setSelectedTimeSlot: (slot: string) => void;
-  fullName: string;
-  setFullName: (val: string) => void;
-  phone: string;
-  setPhone: (val: string) => void;
-  email: string;
-  setEmail: (val: string) => void;
-  notes: string;
-  setNotes: (val: string) => void;
   validationError: string;
   setValidationError: (val: string) => void;
   setBookingStep: (step: "catalog" | "schedule" | "details") => void;
-  handleProceedToSummaryFromSchedule: (e: React.MouseEvent) => void;
+  ensureLoggedIn: () => boolean; // redirects to login and returns false when logged out
 }
 
 export default function ScheduleView({
   selectedService,
   selectedDur,
+  selectedPrice,
+  serviceOptionId,
   activeTab,
   setActiveTab,
-  selectedDateNum,
-  setSelectedDateNum,
   selectedDate,
   setSelectedDate,
-  currentYearMonth,
-  setCurrentYearMonth,
   selectedTimeSlot,
   setSelectedTimeSlot,
-  fullName,
-  setFullName,
-  phone,
-  setPhone,
-  email,
-  setEmail,
-  notes,
-  setNotes,
   validationError,
   setValidationError,
   setBookingStep,
-  handleProceedToSummaryFromSchedule,
+  ensureLoggedIn,
 }: ScheduleViewProps) {
+  const { currentLocation } = useSpa();
+  const [windowStart, setWindowStart] = useState(startOfToday);
+  const today = startOfToday();
+  const visibleDays = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(windowStart, i));
+
+  // Branches offering this service; the booking branch is the site-wide location if it offers it
+  const { data: serviceOutlets, isLoading: outletsLoading, isError: outletsError } = useServiceOutlets(serviceOptionId);
+  // With an open cart the branch is locked to the cart's branch
+  const { cart, addToCart, isAdding, openCart } = useCart();
+  const cartOutlet = cart?.outlet ?? null;
+  const preferredOutletId = cartOutlet?.id ?? currentLocation?.id;
+  const bookingOutlet = serviceOutlets?.find((outlet) => outlet.id === preferredOutletId) ?? null;
+  const notOfferedAtCartOutlet = Boolean(cartOutlet && serviceOutlets && !bookingOutlet);
+
+  const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const handleAddToCart = async () => {
+    if (!ensureLoggedIn()) return;
+    if (!selectedService || !serviceOptionId || !bookingOutlet) return;
+    if (!selectedTimeSlot) {
+      setValidationError("Please choose a time slot.");
+      return;
+    }
+    setValidationError("");
+    try {
+      await addToCart({
+        outlet: bookingOutlet,
+        serviceId: serviceOptionId,
+        date: selectedDate,
+        time: selectedTimeSlot,
+        quantity,
+      });
+      setJustAdded(true);
+      setSelectedTimeSlot("");
+      setQuantity(1);
+    } catch (error) {
+      setValidationError(getApiErrorMessage(error, "Could not add this service to your cart. Please try again."));
+    }
+  };
+
+  const { data: slots, isLoading: slotsLoading, isError: slotsError } = useTimeSlots(
+    serviceOptionId,
+    bookingOutlet?.id,
+    selectedDate,
+  );
+  // Hide slots that have already started today
+  const now = new Date();
+  const visibleSlots = (slots ?? []).filter(
+    (slot) => !isBefore(parse(slot.start, "hh:mm a", parseISO(selectedDate)), now),
+  );
+
+  const slotNotice = notOfferedAtCartOutlet
+    ? `This service isn't offered at ${cartOutlet?.name}, where your cart is. Complete or clear your cart to book at another branch.`
+    : !bookingOutlet
+    ? outletsLoading
+      ? "Loading branches..."
+      : outletsError
+        ? "Could not load branches for this service. Please try again."
+        : "Choose a branch above to see available time slots"
+    : slotsLoading
+      ? "Loading time slots..."
+      : slotsError
+        ? "Could not load time slots. Please try again."
+        : visibleSlots.length === 0
+          ? "No slots available for selected date"
+          : null;
+
   return (
     <motion.div
       key="schedule-view"
@@ -114,10 +166,7 @@ export default function ScheduleView({
           {/* Service image card */}
           <div className="relative h-64 sm:h-80 w-full rounded-[24px] overflow-hidden shadow-md border border-[#ECE5DB]">
             <Image
-              src={
-                selectedService?.image ||
-                "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=800&auto=format&fit=crop"
-              }
+              src={selectedService?.image ?? SERVICE_FALLBACK_IMAGE}
               alt={selectedService?.title || "Treatment image"}
               fill
               className="object-cover"
@@ -274,37 +323,61 @@ export default function ScheduleView({
             </h2>
 
             {/* Branch Location Pill */}
-            <div className="inline-flex items-center gap-1 bg-white border border-[#E0D9CD] text-neutral-700 font-sans font-semibold text-[11px] sm:text-[12px] px-3.5 py-1.5 rounded-full shadow-xs uppercase tracking-wider self-start sm:self-auto select-none">
-              <MapPin className="w-3.5 h-3.5 text-[#555a55]" />
-              <span>Kathmandu - soaltee</span>
-            </div>
+            <LocationPill
+              className="self-start sm:self-auto"
+              outlets={serviceOutlets ?? []}
+              selected={cartOutlet ?? bookingOutlet}
+              placeholder={outletsLoading ? "Loading branches..." : "Select a branch"}
+              onSelect={() => setSelectedTimeSlot("")}
+            />
           </div>
+
+          {cartOutlet && (
+            <p className="text-[12.5px] text-[#556259] -mt-2">
+              Your cart is at <span className="font-semibold text-neutral-800">{cartOutlet.name}</span>, so new services are added there.
+              Complete or clear your cart to book at another branch.
+            </p>
+          )}
+
+          {justAdded && (
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[18px] bg-[#01652f]/5 border border-[#01652f]/20 px-5 py-4">
+              <p className="flex-1 flex items-center gap-2 text-[14px] font-semibold text-[#01652f]">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                Added to your cart
+              </p>
+              <div className="flex gap-2">
+                <Button variant="unstyled" size="auto"
+                  onClick={() => setBookingStep("catalog")}
+                  className="h-10 px-4 rounded-[12px] border border-[#DDD7CD] bg-white text-[13px] font-semibold text-neutral-800 hover:bg-neutral-50 transition cursor-pointer"
+                >
+                  Add Another Service
+                </Button>
+                <Button variant="unstyled" size="auto"
+                  onClick={openCart}
+                  className="h-10 px-4 rounded-[12px] bg-[#01652f] hover:bg-[#014e24] text-[13px] font-semibold text-white transition cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  View Cart
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Duration & Price Row */}
           <div className="flex flex-row items-center gap-6 text-neutral-850 font-sans text-[14.5px] sm:text-[15.5px] pt-1">
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#01652f]" />
-              <span>{selectedDur} mins</span>
-            </div>
+            {selectedDur > 0 && (
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-[#01652f]" />
+                <span>{formatDuration(selectedDur)}</span>
+              </div>
+            )}
             <div className="flex items-center gap-1.5">
               <Tag className="w-4 h-4 text-[#01652f]" />
               <span className="font-semibold text-neutral-800">
-                Rs{" "}
-                {selectedService
-                  ? selectedDur === 60
-                    ? selectedService.basePrice60
-                    : selectedDur === 90
-                      ? selectedService.basePrice90
-                      : selectedService.basePrice120
-                  : 4500}
+                Rs {selectedPrice}
               </span>
             </div>
           </div>
-
-          {/* Service Description */}
-          <p className="text-neutral-500 font-sans font-light text-[13.5px] sm:text-[14px] leading-relaxed">
-            {selectedService?.description}
-          </p>
 
           <div className="border-t border-[#E0D9CD]/50 my-2" />
 
@@ -318,24 +391,22 @@ export default function ScheduleView({
             <div className="flex items-center justify-between select-none">
               <div className="flex items-center gap-3">
                 <Button variant="unstyled" size="auto"
-                  onClick={() =>
-                    setCurrentYearMonth((prev) =>
-                      prev === "March 2026" ? "February 2026" : "March 2026",
-                    )
-                  }
-                  className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer"
+                  onClick={() => setWindowStart((prev) => {
+                    const earlier = addDays(prev, -DAYS_SHOWN);
+                    return isBefore(earlier, today) ? today : earlier;
+                  })}
+                  disabled={isSameDay(windowStart, today)}
+                  aria-label="Earlier dates"
+                  className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer disabled:opacity-30 disabled:cursor-default"
                 >
                   <ChevronLeft className="w-5 h-5 text-neutral-600" />
                 </Button>
                 <span className="font-sans font-bold text-[14px] text-neutral-800 uppercase tracking-widest min-w-[110px] text-center">
-                  {currentYearMonth}
+                  {format(windowStart, "MMMM yyyy")}
                 </span>
                 <Button variant="unstyled" size="auto"
-                  onClick={() =>
-                    setCurrentYearMonth((prev) =>
-                      prev === "March 2026" ? "April 2026" : "March 2026",
-                    )
-                  }
+                  onClick={() => setWindowStart((prev) => addDays(prev, DAYS_SHOWN))}
+                  aria-label="Later dates"
                   className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5 text-neutral-600" />
@@ -350,24 +421,15 @@ export default function ScheduleView({
 
             {/* Horizontal Date circles list */}
             <div className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-none scroll-smooth">
-              {[
-                { num: 11, label: "Wed", full: "Wednesday, March 11, 2026" },
-                { num: 12, label: "Wed", full: "Thursday, March 12, 2026" },
-                { num: 12, label: "Wed", full: "Friday, March 13, 2026" },
-                { num: 12, label: "Wed", full: "Saturday, March 14, 2026" },
-                { num: 12, label: "Wed", full: "Sunday, March 15, 2026" },
-                { num: 12, label: "Wed", full: "Monday, March 16, 2026" },
-                { num: 12, label: "Wed", full: "Tuesday, March 17, 2026" },
-                { num: 12, label: "Wed", full: "Wednesday, March 18, 2026" },
-                { num: 12, label: "Wed", full: "Thursday, March 19, 2026" },
-              ].map((day, index) => {
-                const isSel = selectedDateNum === index + 11;
+              {visibleDays.map((day) => {
+                const isoDate = format(day, "yyyy-MM-dd");
+                const isSel = selectedDate === isoDate;
                 return (
                   <Button variant="unstyled" size="auto"
-                    key={index}
+                    key={isoDate}
                     onClick={() => {
-                      setSelectedDateNum(index + 11);
-                      setSelectedDate(day.full);
+                      setSelectedDate(isoDate);
+                      setSelectedTimeSlot("");
                       setValidationError("");
                     }}
                     className={`w-12 h-12 rounded-full flex flex-col items-center justify-center shrink-0 border transition-all cursor-pointer select-none ${
@@ -377,12 +439,12 @@ export default function ScheduleView({
                     }`}
                   >
                     <span className="text-[11px] font-bold leading-none">
-                      {index + 11}
+                      {format(day, "d")}
                     </span>
                     <span
                       className={`text-[8.5px] uppercase mt-0.5 ${isSel ? "text-white/80" : "text-neutral-500"}`}
                     >
-                      {day.label}
+                      {format(day, "EEE")}
                     </span>
                   </Button>
                 );
@@ -391,120 +453,80 @@ export default function ScheduleView({
 
             {/* Available Slot display */}
             <div className="pt-2">
-              {selectedDateNum % 2 !== 0 ? (
+              {slotNotice ? (
+                <div className="text-center py-14 bg-white/60 rounded-2xl border border-dashed border-[#DDD7CD] text-neutral-500 font-sans font-light text-[14px]">
+                  {slotNotice}
+                </div>
+              ) : (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {[
-                      "2:15 PM",
-                      "2:30 PM",
-                      "2:45 PM",
-                      "3:00 PM",
-                      "2:15 PM",
-                      "2:30 PM",
-                      "2:45 PM",
-                      "3:00 PM",
-                      "2:15 PM",
-                      "2:30 PM",
-                      "2:45 PM",
-                      "3:00 PM",
-                    ].map((slot, index) => {
+                    {visibleSlots.map((slot) => {
                       return (
                         <Button variant="unstyled" size="auto"
-                          key={index}
+                          key={slot.start}
                           onClick={() => {
-                            setSelectedTimeSlot(slot);
+                            setJustAdded(false);
+                            setSelectedTimeSlot(slot.start);
                             setValidationError("");
                           }}
                           className={`py-2.5 px-2 rounded-md border text-[13px] font-sans font-medium transition-all text-center cursor-pointer ${
-                            selectedTimeSlot === slot
+                            selectedTimeSlot === slot.start
                               ? "bg-white text-[#01652f] border-[#01652f] font-bold shadow-sm"
                               : "bg-white text-neutral-800 border-[#DDD7CD] hover:bg-neutral-50"
                           }`}
                         >
-                          {slot}
+                          {slot.start}
                         </Button>
                       );
                     })}
                   </div>
 
-                  {/* Guest details form integrated smoothly right below the selected timeslot */}
-                  <div className="bg-white/80 backdrop-blur-xs rounded-[24px] border border-[#ECE5DB] p-6 sm:p-7 shadow-[0_4px_20px_rgba(224,218,206,0.18)] text-left space-y-4">
-                    <h4 className="text-neutral-800 font-sans font-bold text-base uppercase tracking-wider">
-                      Guest Information
-                    </h4>
-                    <p className="text-xs text-neutral-500 leading-relaxed font-light">
-                      Please fill in your secure contact information below to
-                      complete reservation block.
-                    </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-neutral-800 font-sans">
+                  {/* Number of guests (pax). The API doesn't expose remaining capacity, so we just send it. */}
+                  <div className="flex items-center justify-between gap-4 bg-white rounded-[16px] border border-[#E0D9CD] px-5 py-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <Users className="w-5 h-5 text-[#01652f]" />
                       <div>
-                        <span className="text-neutral-500 font-medium block mb-1">
-                          Full Name *
-                        </span>
-                        <input
-                          type="text"
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          className="w-full bg-white border border-[#DDD7CD] rounded-lg p-2.5 focus:outline-none focus:border-[#01652f] text-neutral-800 font-medium"
-                          placeholder="Pragya Manandhar"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-neutral-500 font-medium block mb-1">
-                          Phone Number *
-                        </span>
-                        <input
-                          type="text"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          className="w-full bg-white border border-[#DDD7CD] rounded-lg p-2.5 focus:outline-none focus:border-[#01652f] text-neutral-800 font-mono font-medium"
-                          placeholder="9841234567"
-                        />
-                      </div>
-                      <div className="col-span-1 sm:col-span-2">
-                        <span className="text-neutral-500 font-medium block mb-1">
-                          Email Address *
-                        </span>
-                        <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          className="w-full bg-white border border-[#DDD7CD] rounded-lg p-2.5 focus:outline-none focus:border-[#01652f] text-neutral-800 font-mono font-medium"
-                          placeholder="pragya@gmail.com"
-                        />
-                      </div>
-                      <div className="col-span-1 sm:col-span-2">
-                        <span className="text-neutral-500 font-medium block mb-1">
-                          Special Precautions / Notes (Optional)
-                        </span>
-                        <Textarea
-                          value={notes}
-                          onChange={(e) => setNotes(e.target.value)}
-                          className="w-full bg-white border border-[#DDD7CD] rounded-lg p-2.5 h-16 resize-none focus:outline-none focus:border-[#01652f] text-neutral-800"
-                          placeholder="E.g. room temperature preference, focus areas, allergies..."
-                        />
+                        <p className="text-[14px] font-semibold text-neutral-800">Guests</p>
+                        <p className="text-[12px] text-neutral-500">Number of people for this service</p>
                       </div>
                     </div>
-
-                    {validationError && (
-                      <p className="text-xs text-red-650 font-semibold flex items-center gap-1">
-                        ⚠️ {validationError}
-                      </p>
-                    )}
-
-                    {/* Action CTA Button */}
-                    <Button variant="unstyled" size="auto"
-                      onClick={handleProceedToSummaryFromSchedule}
-                      className="w-full bg-[#01652f] hover:bg-[#014e24] text-white text-xs font-bold uppercase tracking-widest py-3.5 rounded-lg shadow-md transition-all active:scale-[0.98] cursor-pointer flex justify-center items-center h-12 font-lato"
-                    >
-                      Confirm & Proceed to Checkout
-                    </Button>
+                    <div className="flex items-center gap-3 select-none">
+                      <Button variant="unstyled" size="auto"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1}
+                        aria-label="Fewer guests"
+                        className="w-9 h-9 rounded-full border border-[#DDD7CD] bg-white flex items-center justify-center text-neutral-700 hover:bg-neutral-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </Button>
+                      <span className="w-6 text-center text-[16px] font-bold text-neutral-900" aria-live="polite">
+                        {quantity}
+                      </span>
+                      <Button variant="unstyled" size="auto"
+                        onClick={() => setQuantity((q) => Math.min(MAX_GUESTS, q + 1))}
+                        disabled={quantity >= MAX_GUESTS}
+                        aria-label="More guests"
+                        className="w-9 h-9 rounded-full border border-[#DDD7CD] bg-white flex items-center justify-center text-neutral-700 hover:bg-neutral-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="text-center py-14 bg-white/60 rounded-2xl border border-dashed border-[#DDD7CD] text-neutral-500 font-sans font-light text-[14px]">
-                  No slots available for selected date
+
+                  {validationError && (
+                    <p className="text-xs text-red-600 font-semibold flex items-center gap-1">
+                      ⚠️ {validationError}
+                    </p>
+                  )}
+
+                  <Button variant="unstyled" size="auto"
+                    onClick={handleAddToCart}
+                    disabled={isAdding}
+                    className="w-full bg-[#01652f] hover:bg-[#014e24] disabled:bg-neutral-300 text-white text-xs font-bold uppercase tracking-widest py-3.5 rounded-lg shadow-md transition-all active:scale-[0.98] cursor-pointer flex justify-center items-center gap-2 h-12 font-lato"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    {isAdding ? "Adding to cart..." : `Add to Cart · Rs ${selectedPrice * quantity}`}
+                  </Button>
                 </div>
               )}
             </div>

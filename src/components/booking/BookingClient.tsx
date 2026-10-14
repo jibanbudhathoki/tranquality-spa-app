@@ -5,49 +5,53 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import { useSpa } from '@/providers/spa-provider';
-import { SPA_OUTLETS } from '@/data/spa.data';
 import { AnimatePresence } from 'motion/react';
 import CatalogView from '@/components/booking/CatalogView';
 import ScheduleView from '@/components/booking/ScheduleView';
 import CheckoutView from '@/components/booking/CheckoutView';
 import ScheduleModal from '@/components/booking/ScheduleModal';
 import SuccessModal from '@/components/booking/SuccessModal';
-import { SPA_CATALOG_SERVICES,
-  FILTER_CATEGORIES, 
-  TIME_SLOTS } from '@/data/booking.data';
-import { ServiceCardData } from '@/types/booking.types';
+import { FILTER_CATEGORIES } from '@/data/booking.data';
+import { Service, ServiceOption } from '@/types/service.types';
 import { getZodErrorMessage } from '@/schemas/utils.schema';
 import { validateBookingPayload } from '@/services/booking.service';
 import { Container } from '@/components/ui/Container';
+import { formatDuration, loginUrl } from '@/lib/utils';
+import { useSession } from '@/hooks/use-auth';
+import { format, parseISO } from 'date-fns';
 
-export function BookingPageContent() {
+export function BookingPageContent({ services }: { services: Service[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { currentLocation, user, addBooking } = useSpa();
+  const { isPending: isSessionLoading } = useSession();
+
+  // Booking needs a logged-in customer; send guests to login and back to this service afterwards
+  const redirectToLogin = (serviceOptionId?: number) => {
+    router.push(loginUrl(serviceOptionId ? `/booking?serviceId=${serviceOptionId}` : '/booking'));
+  };
 
   // Unified dynamic view state: 'catalog' | 'schedule' | 'details'
-  const [bookingStep, setBookingStep] = useState<'catalog' | 'schedule' | 'details'>('schedule');
+  const [bookingStep, setBookingStep] = useState<'catalog' | 'schedule' | 'details'>('catalog');
 
   // Schedule page interactive states
   const [activeTab, setActiveTab] = useState<'benefits' | 'expect'>('benefits');
-  const [selectedDateNum, setSelectedDateNum] = useState<number>(11);
-  const [currentYearMonth, setCurrentYearMonth] = useState('March 2026');
 
   // Interactive search & filter state
-  const [activeLocation, setActiveLocation] = useState('soaltee');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
-  // Selected durations per card (defaults to 90 min to match Screenshot 1 which features "Rs 6150")
-  const [selectedDurations, setSelectedDurations] = useState<Record<string, 60 | 90 | 120>>({});
+  // Selected option (duration) per card, keyed by service id
+  const [selectedOptionIds, setSelectedOptionIds] = useState<Record<string, number>>({});
 
   // Active reservation values
-  const [selectedService, setSelectedService] = useState<ServiceCardData | null>(SPA_CATALOG_SERVICES[0]);
-  const [selectedDur, setSelectedDur] = useState<number>(60);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedOption, setSelectedOption] = useState<ServiceOption | null>(null);
+  const selectedDur = selectedOption?.duration ?? 0;
 
   // Scheduler input modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState('Wednesday, March 11, 2026');
+  const [selectedDate, setSelectedDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [selectedTimeSlot, setSelectedTimeSlot] = useState('');
   const [fullName, setFullName] = useState(user?.fullName || 'Pragya Manandhar');
   const [email, setEmail] = useState(user?.email || 'pragya.spa@gmail.com');
@@ -62,17 +66,24 @@ export function BookingPageContent() {
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [latestBookingId, setLatestBookingId] = useState('');
 
-  // Handle happy hour or member preset URL
+  // ?serviceId= is an API service id; open the schedule step for it (after login)
   useEffect(() => {
-    const urlService = searchParams?.get('serviceId');
-    if (urlService) {
-      const match = SPA_CATALOG_SERVICES.find(s => s.id === urlService);
-      if (match) {
-        setSelectedService(match);
-        setSelectedDur(match.basePrice90 ? 90 : 60);
+    const urlServiceId = Number(searchParams?.get('serviceId'));
+    if (!urlServiceId || isSessionLoading) return;
+    if (!user) {
+      router.replace(loginUrl(`/booking?serviceId=${urlServiceId}`));
+      return;
+    }
+    for (const service of services) {
+      const option = service.options.find(o => o.id === urlServiceId);
+      if (option) {
+        setSelectedService(service);
+        setSelectedOption(option);
+        setBookingStep('schedule');
+        return;
       }
     }
-  }, [searchParams]);
+  }, [searchParams, services, isSessionLoading, user, router]);
 
   // Sync user details if logged in
   useEffect(() => {
@@ -98,26 +109,28 @@ export function BookingPageContent() {
     availableDates.push({ value: valueStr, label, dayName, fullString });
   }
 
-  // Filter local standard catalog of services based on UI selection
-  const filteredServices = SPA_CATALOG_SERVICES.filter(service => {
-    const matchesCategory = activeCategory === 'All' || service.category === activeCategory;
-    const matchesSearch = service.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          service.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // The API has no categories or per-branch services yet, so every category and branch shows everything
+  const filteredServices = services.filter(service =>
+    service.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   // Handle change in duration pill selection inside a card
-  const handleDurationChange = (serviceId: string, dur: 60 | 90 | 120) => {
-    setSelectedDurations(prev => ({
+  const handleOptionChange = (serviceId: string, optionId: number) => {
+    setSelectedOptionIds(prev => ({
       ...prev,
-      [serviceId]: dur
+      [serviceId]: optionId
     }));
   };
 
   // Open scheduler detailed layout
-  const handleOpenBookingModal = (service: ServiceCardData, dur: number) => {
+  const handleOpenBookingModal = (service: Service, option: ServiceOption) => {
+    if (!user) {
+      redirectToLogin(option.id);
+      return;
+    }
     setSelectedService(service);
-    setSelectedDur(dur);
+    setSelectedOption(option);
+    setSelectedTimeSlot('');
     setValidationError('');
     setBookingStep('schedule');
     if (typeof window !== 'undefined') {
@@ -146,17 +159,6 @@ export function BookingPageContent() {
     setBookingStep('details');
   };
 
-  const handleProceedToSummaryFromSchedule = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!validateBooking()) {
-      return;
-    }
-    setBookingStep('details');
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
   // Process Coupon activation
   const handleApplyCoupon = () => {
     setCouponError('');
@@ -176,27 +178,22 @@ export function BookingPageContent() {
   };
 
   // Pricing calculations
-  const getSelectedBasePrice = () => {
-    if (!selectedService) return 0;
-    const durVal = selectedDur;
-    if (durVal === 60) return selectedService.basePrice60;
-    if (durVal === 120) return selectedService.basePrice120;
-    return selectedService.basePrice90; // default 90 min
-  };
-
-  const basePrice = getSelectedBasePrice();
+  const basePrice = selectedOption?.price ?? 0;
   const couponDiscountAmount = Math.round(basePrice * (couponDiscountPercent / 100));
   const netServicePrice = basePrice - couponDiscountAmount;
   const taxAmount = netServicePrice * 0.13; // 13% VAT matching Screenshot 3
   const totalAmount = netServicePrice + taxAmount;
 
+  // yyyy-MM-dd -> "Wednesday, October 15, 2026"
+  const formatSelectedDate = (isoDate: string) => format(parseISO(isoDate), 'EEEE, MMMM d, yyyy');
+
   // Confirm final booking & payment (Screenshot 3 "Make Payment" action)
   const handleMakePayment = () => {
-    if (!selectedService) return;
+    if (!selectedService || !selectedOption) return;
 
-    const chosenLocationObj = SPA_OUTLETS.find(o => o.id === activeLocation) || SPA_OUTLETS[0];
-    const dateObj = availableDates.find(d => d.value === selectedDate);
-    const dateFormattedString = dateObj ? dateObj.fullString : selectedDate;
+    const chosenLocationObj = currentLocation;
+    if (!chosenLocationObj) return;
+    const dateFormattedString = formatSelectedDate(selectedDate);
 
     const freshBooking = addBooking({
       fullName,
@@ -204,8 +201,8 @@ export function BookingPageContent() {
       phone,
       locationId: chosenLocationObj.id,
       locationName: chosenLocationObj.name,
-      serviceId: selectedService.id,
-      serviceTitle: `${selectedService.title} ${selectedDur} Mins`,
+      serviceId: String(selectedOption.id),
+      serviceTitle: [selectedService.title, formatDuration(selectedDur)].filter(Boolean).join(' '),
       servicePrice: parseFloat(totalAmount.toFixed(2)),
       date: dateFormattedString,
       timeSlot: selectedTimeSlot,
@@ -217,16 +214,9 @@ export function BookingPageContent() {
       email: email,
       phone: phone,
       amount: totalAmount.toFixed(2),
-      reason: `Treatment Reservation: ${selectedService.title} (${selectedDur} mins)`
+      reason: `Treatment Reservation: ${[selectedService.title, formatDuration(selectedDur)].filter(Boolean).join(' ')}`
     });
     router.push(`/payment?${queryParams.toString()}`);
-  };
-
-  // Format dynamic dates beautifully
-  const formatSelectedDate = (dateValString: string) => {
-    const match = availableDates.find(d => d.value === dateValString);
-    if (match) return match.fullString;
-    return dateValString;
   };
 
   return (
@@ -246,16 +236,14 @@ export function BookingPageContent() {
           {bookingStep === 'catalog' ? (
             
             <CatalogView
-              activeLocation={activeLocation}
-              setActiveLocation={setActiveLocation}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               activeCategory={activeCategory}
               setActiveCategory={setActiveCategory}
               filterCategories={FILTER_CATEGORIES}
               filteredServices={filteredServices}
-              selectedDurations={selectedDurations}
-              handleDurationChange={handleDurationChange}
+              selectedOptionIds={selectedOptionIds}
+              handleOptionChange={handleOptionChange}
               handleOpenBookingModal={handleOpenBookingModal}
             />
           ) : bookingStep === 'schedule' ? (
@@ -263,28 +251,22 @@ export function BookingPageContent() {
             <ScheduleView
               selectedService={selectedService}
               selectedDur={selectedDur}
+              selectedPrice={basePrice}
+              serviceOptionId={selectedOption?.id}
               activeTab={activeTab}
               setActiveTab={setActiveTab}
-              selectedDateNum={selectedDateNum}
-              setSelectedDateNum={setSelectedDateNum}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
-              currentYearMonth={currentYearMonth}
-              setCurrentYearMonth={setCurrentYearMonth}
               selectedTimeSlot={selectedTimeSlot}
               setSelectedTimeSlot={setSelectedTimeSlot}
-              fullName={fullName}
-              setFullName={setFullName}
-              phone={phone}
-              setPhone={setPhone}
-              email={email}
-              setEmail={setEmail}
-              notes={notes}
-              setNotes={setNotes}
               validationError={validationError}
               setValidationError={setValidationError}
               setBookingStep={setBookingStep}
-              handleProceedToSummaryFromSchedule={handleProceedToSummaryFromSchedule}
+              ensureLoggedIn={() => {
+                if (user) return true;
+                redirectToLogin(selectedOption?.id);
+                return false;
+              }}
             />
           ) : (
             

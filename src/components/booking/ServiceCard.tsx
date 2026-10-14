@@ -3,27 +3,27 @@
 import React from 'react';
 import { Button } from "@/components/ui/Button";
 import Image from 'next/image';
-import { Clock, Tag } from 'lucide-react';
-import { ServiceCardData } from '@/types/booking.types';
+import { Clock, Tag, ShoppingBag } from 'lucide-react';
+import { Service, ServiceOption } from '@/types/service.types';
+import { formatDuration } from '@/lib/utils';
+
+export const SERVICE_FALLBACK_IMAGE = '/assets/relax.jpg';
 
 interface BookingServiceCardProps {
-  service: ServiceCardData;
-  selectedDur: 60 | 90 | 120;
-  handleDurationChange: (serviceId: string, dur: 60 | 90 | 120) => void;
-  handleOpenBookingModal: (service: ServiceCardData, dur: number) => void;
+  service: Service;
+  selectedOption: ServiceOption;
+  handleOptionChange: (serviceId: string, optionId: number) => void;
+  handleOpenBookingModal: (service: Service, option: ServiceOption) => void;
 }
 
 export default function BookingServiceCard({
   service,
-  selectedDur,
-  handleDurationChange,
+  selectedOption,
+  handleOptionChange,
   handleOpenBookingModal,
 }: BookingServiceCardProps) {
-  const displayPrice = selectedDur === 60
-    ? service.basePrice60
-    : selectedDur === 90
-      ? service.basePrice90
-      : service.basePrice120;
+  const durationLabel = formatDuration(selectedOption.duration);
+  const showDurationPicker = service.options.some((option) => option.duration > 0);
 
   return (
     <div
@@ -32,7 +32,7 @@ export default function BookingServiceCard({
     >
       <div className="relative h-48 w-full overflow-hidden shrink-0 select-none">
         <Image
-          src={service.image}
+          src={service.image ?? SERVICE_FALLBACK_IMAGE}
           alt={service.title}
           fill
           className="object-cover transition-transform duration-700 hover:scale-104"
@@ -43,57 +43,58 @@ export default function BookingServiceCard({
           <h4 className="text-white font-sans font-semibold text-base sm:text-[17px] tracking-tight leading-tight mb-1.5 drop-shadow-sm">
             {service.title}
           </h4>
-          <div className="flex items-center gap-1 text-white/90 text-xs font-normal">
-            <Clock className="w-3.5 h-3.5 stroke-[2]" />
-            <span>{selectedDur} mins</span>
-          </div>
+          {durationLabel && (
+            <div className="flex items-center gap-1 text-white/90 text-xs font-normal">
+              <Clock className="w-3.5 h-3.5 stroke-[2]" />
+              <span>{durationLabel}</span>
+            </div>
+          )}
         </div>
       </div>
 
       <div className="p-5 flex flex-col flex-grow justify-between gap-5 text-left bg-[#FFFFFF]">
         <div className="space-y-4">
-          <p className="text-[13px] text-[#555a55] font-light leading-relaxed">
-            {service.description}
-          </p>
-
+          {showDurationPicker && (
           <div className="space-y-1.5">
             <span className="text-[11px] font-semibold text-[#8C928C] uppercase tracking-widest block">
               Duration
             </span>
-            <div className="flex gap-2 select-none">
-              {[60, 90, 120].map((dur) => {
-                const isSelected = selectedDur === dur;
+            <div className="flex flex-wrap gap-2 select-none">
+              {service.options.map((option) => {
+                const isSelected = selectedOption.id === option.id;
                 return (
                   <Button variant="unstyled" size="auto"
-                    key={dur}
-                    onClick={() => handleDurationChange(service.id, dur as any)}
+                    key={option.id}
+                    onClick={() => handleOptionChange(service.id, option.id)}
                     className={`text-[12px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[#01652f] text-white border border-[#01652f] shadow-sm'
                         : 'bg-neutral-50 hover:bg-neutral-100 border border-[#DDD7CD] text-neutral-700'
                     }`}
                   >
-                    {dur} min
+                    {option.duration > 0 ? `${option.duration} min` : 'Standard'}
                   </Button>
                 );
               })}
             </div>
           </div>
+          )}
         </div>
 
         <div className="pt-4 border-t border-[#F1EBE0] flex items-center justify-between select-none">
           <div className="flex items-center gap-2 text-[#01652f]">
             <Tag className="w-4 h-4 text-[#01652f] fill-[#01652f]/10" />
             <span className="text-[15.5px] font-extrabold tracking-tight">
-              Rs {displayPrice}
+              Rs {selectedOption.price}
             </span>
           </div>
 
           <Button variant="unstyled" size="auto"
-            onClick={() => handleOpenBookingModal(service, selectedDur)}
-            className="bg-[#01652f] hover:bg-[#014e24] text-white text-[12.5px] font-semibold leading-none py-2.5 px-4 rounded-xl transition duration-200 cursor-pointer shadow-sm active:scale-95"
+            onClick={() => handleOpenBookingModal(service, selectedOption)}
+            className="bg-[#01652f] hover:bg-[#014e24] text-white text-[12.5px] font-semibold leading-none py-2.5 px-4 rounded-xl transition duration-200 cursor-pointer shadow-sm active:scale-95 inline-flex items-center gap-1.5"
           >
-            Book now
+            <ShoppingBag className="size-3.5" />
+            Add to Cart
           </Button>
         </div>
       </div>

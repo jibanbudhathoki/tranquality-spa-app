@@ -1,46 +1,50 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { login, signup, logout } from "@/api/auth.api";
-import { LoginPayload, SignupPayload } from "@/types/auth.types";
-import { queryKeys } from "@/constants/query-keys";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { forgotPassword, getSession, login, logout, register, resetPassword, updateProfile } from '@/api/auth.api';
+import { queryKeys } from '@/constants/query-keys';
+import { UserSession } from '@/types/auth.types';
 
-export function useLogin() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationKey: queryKeys.auth.login,
-    mutationFn: (payload: LoginPayload) => login(payload),
-    onSuccess: (data) => {
-      if (typeof window !== "undefined") {
-        localStorage.setItem("accessToken", data.token);
-      }
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.user });
-    },
+// The logged-in customer, or null
+export function useSession() {
+  return useQuery({
+    queryKey: queryKeys.auth.user,
+    queryFn: getSession,
+    staleTime: 1000 * 60 * 5,
   });
 }
 
-export function useSignup() {
+function useSetSessionUser() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationKey: queryKeys.auth.signup,
-    mutationFn: (payload: SignupPayload) => signup(payload),
-    onSuccess: (data) => {
-      if (typeof window !== "undefined") {
-        localStorage.setItem("accessToken", data.token);
-      }
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.user });
-    },
-  });
+  return (user: UserSession | null) => {
+    queryClient.setQueryData(queryKeys.auth.user, user);
+    // The cart belongs to the booking customer, which may have changed (login, logout, new phone number)
+    queryClient.removeQueries({ queryKey: queryKeys.cart });
+  };
+}
+
+export function useLogin() {
+  const setUser = useSetSessionUser();
+  return useMutation({ mutationKey: queryKeys.auth.login, mutationFn: login, onSuccess: setUser });
+}
+
+export function useRegister() {
+  const setUser = useSetSessionUser();
+  return useMutation({ mutationKey: queryKeys.auth.signup, mutationFn: register, onSuccess: setUser });
 }
 
 export function useLogout() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationKey: queryKeys.auth.logout,
-    mutationFn: () => logout(),
-    onSuccess: () => {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("accessToken");
-      }
-      queryClient.clear();
-    },
-  });
+  const setUser = useSetSessionUser();
+  return useMutation({ mutationKey: queryKeys.auth.logout, mutationFn: logout, onSettled: () => setUser(null) });
+}
+
+export function useForgotPassword() {
+  return useMutation({ mutationFn: forgotPassword });
+}
+
+export function useResetPassword() {
+  return useMutation({ mutationFn: resetPassword });
+}
+
+export function useUpdateProfile() {
+  const setUser = useSetSessionUser();
+  return useMutation({ mutationFn: updateProfile, onSuccess: setUser });
 }

@@ -3,20 +3,11 @@
 import React from 'react';
 import { Button } from "@/components/ui/Button";
 import { motion } from 'motion/react';
-
-interface ServiceCardData {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  basePrice60: number;
-  basePrice90: number;
-  basePrice120: number;
-}
+import { Service } from '@/types/service.types';
+import { formatDuration } from '@/lib/utils';
 
 interface CheckoutViewProps {
-  selectedService: ServiceCardData | null;
+  selectedService: Service | null;
   selectedDur: number;
   selectedTimeSlot: string;
   formatSelectedDate: (dateVal: string) => string;
@@ -87,7 +78,7 @@ export default function CheckoutView({
                   Service :
                 </span>
                 <span className="font-sans text-[13.5px] text-neutral-800 font-bold mt-1 sm:mt-0 tracking-tight">
-                  {selectedService?.title} {selectedDur} Minutes
+                  {selectedService?.title} {formatDuration(selectedDur)}
                 </span>
               </div>
 

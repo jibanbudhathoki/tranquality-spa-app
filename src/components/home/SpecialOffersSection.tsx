@@ -62,9 +62,7 @@ export default function SpecialOffersSection({
             <div className="flex items-center gap-2.5 text-neutral-800 font-medium text-sm">
               <MapPin className="w-4 h-4 text-black shrink-0" />
               <span className="font-sans font-normal text-neutral-800 tracking-wide text-left">
-                {currentLocation.id === "soaltee"
-                  ? "Kathmandu - soalteee hotel"
-                  : `${currentLocation.city} - ${currentLocation.hotelName.toLowerCase()}`}
+                {currentLocation?.name ?? "Select a location"}
               </span>
             </div>
             <Button variant="unstyled" size="auto"

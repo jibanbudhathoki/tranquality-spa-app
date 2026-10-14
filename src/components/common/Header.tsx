@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useSpa } from '@/providers/spa-provider';
+import { useCart } from '@/providers/cart-provider';
 import {
   Menu,
   X,
@@ -15,6 +16,8 @@ import {
   Calendar,
   Award,
   Gift,
+  UserRound,
+  ShoppingBag,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Container } from "@/components/ui/Container";
@@ -22,6 +25,22 @@ import { Container } from "@/components/ui/Container";
 export default function Header() {
   const pathname = usePathname();
   const { user, logoutUser, currentLocation } = useSpa();
+  const { itemCount, openCart } = useCart();
+
+  const cartButton = user && (
+    <Button variant="unstyled" size="auto"
+      onClick={openCart}
+      aria-label={`Open cart (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`}
+      className="relative p-1.5 rounded-full text-[#1A1A1A] hover:text-primary hover:bg-neutral-50 transition"
+    >
+      <ShoppingBag className="size-5" />
+      {itemCount > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#01652F] text-white text-[10px] font-bold leading-[17px] text-center">
+          {itemCount}
+        </span>
+      )}
+    </Button>
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -88,6 +107,8 @@ export default function Header() {
               );
             })}
 
+            {cartButton}
+
             {/* Account Link/Toggle matching the ACCOUNT design in the Mockup */}
             {user ? (
               <div className="relative">
@@ -115,15 +136,17 @@ export default function Header() {
                         <p className="text-[10px] text-neutral-500 font-mono mt-0.5 truncate">
                           {user.email}
                         </p>
-                        {user.memberId && (
-                          <div className="mt-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-[8px] font-mono text-amber-700">
-                            <Award className="w-2.5 h-2.5" />
-                            {user.memberId}
-                          </div>
-                        )}
                       </div>
 
                       <div className="p-1 space-y-0.5">
+                        <Link
+                          href="/account/profile"
+                          onClick={handleLinkClick}
+                          className="flex items-center gap-2 px-3 py-2 text-xs text-neutral-700 hover:bg-[#01652F]/5 hover:text-primary rounded"
+                        >
+                          <UserRound className="w-4 h-4 text-neutral-400" />
+                          <span>My Profile</span>
+                        </Link>
                         <Link
                           href="/booking"
                           onClick={handleLinkClick}
@@ -181,9 +204,13 @@ export default function Header() {
           {/* Mobile hamburger menu button */}
           <div className="flex xl:hidden items-center gap-3">
             {/* Display location on mobile with a small dot */}
-            <div className="bg-[#01652F]/5 px-2 py-1 rounded text-[9px] uppercase font-bold text-primary truncate max-w-[120px]">
-              {currentLocation.city} Outlet
-            </div>
+            {currentLocation && (
+              <div className="bg-[#01652F]/5 px-2 py-1 rounded text-[9px] uppercase font-bold text-primary truncate max-w-[120px]">
+                {currentLocation.name} Outlet
+              </div>
+            )}
+
+            {cartButton}
 
             <Button variant="unstyled" size="auto"
               id="mobile-menu-trigger"
@@ -233,19 +260,23 @@ export default function Header() {
                 })}
               </div>
 
-              <div className="border-t border-neutral-100 pt-4">
-                <span className="text-[10px] tracking-wider text-neutral-400 font-bold uppercase block px-3 mb-2">
-                  Active Sanctuary Location
-                </span>
-                <div className="mx-3 bg-[#01652F]/5 p-3 rounded-lg border border-[#01652F]/15">
-                  <p className="text-xs font-bold text-primary uppercase">
-                    {currentLocation.name}
-                  </p>
-                  <p className="text-[10px] text-neutral-500 mt-1">
-                    {currentLocation.address}
-                  </p>
+              {currentLocation && (
+                <div className="border-t border-neutral-100 pt-4">
+                  <span className="text-[10px] tracking-wider text-neutral-400 font-bold uppercase block px-3 mb-2">
+                    Active Sanctuary Location
+                  </span>
+                  <div className="mx-3 bg-[#01652F]/5 p-3 rounded-lg border border-[#01652F]/15">
+                    <p className="text-xs font-bold text-primary uppercase">
+                      {currentLocation.name}
+                    </p>
+                    {currentLocation.address && (
+                      <p className="text-[10px] text-neutral-500 mt-1">
+                        {currentLocation.address}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="border-t border-neutral-100 pt-4 flex flex-col gap-2">
                 {user ? (
@@ -266,7 +297,14 @@ export default function Header() {
                         </p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-bold tracking-wider">
+                    <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold tracking-wider">
+                      <Link
+                        href="/account/profile"
+                        onClick={handleLinkClick}
+                        className="bg-neutral-50 hover:bg-[#01652F]/5 text-neutral-700 border border-neutral-200 p-2 rounded flex items-center justify-center gap-1"
+                      >
+                        Profile
+                      </Link>
                       <Link
                         href="/booking"
                         onClick={handleLinkClick}

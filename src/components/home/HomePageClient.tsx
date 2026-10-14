@@ -16,8 +16,9 @@ import TrustedBrandsSection from '@/components/home/TrustedBrandsSection';
 import WarmCtaBanner from '@/components/home/WarmCtaBanner';
 import GuestTestimonialsSection from '@/components/home/GuestTestimonialsSection';
 import AppPromoSection from '@/components/home/AppPromoSection';
+import { Service } from '@/types/service.types';
 
-export function HomePageContent() {
+export function HomePageContent({ signatureServices }: { signatureServices: Service[] }) {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   const handleOpenLocationModal = () => setIsLocationModalOpen(true);
@@ -31,7 +32,7 @@ export function HomePageContent() {
       <SpecialOffersSection onOpenLocationModal={handleOpenLocationModal} />
       <MembershipPrivilegesSection />
       <FindSpaNearMeSection />
-      <SignatureServicesSection onOpenLocationModal={handleOpenLocationModal} />
+      <SignatureServicesSection services={signatureServices} onOpenLocationModal={handleOpenLocationModal} />
       <DualActionBannerSection />
       <TrustedBrandsSection />
       <WarmCtaBanner />

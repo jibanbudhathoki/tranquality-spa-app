@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 export default function MembershipPaymentForm() {
   const { id } = useParams() as { id: string };
-  const { user, loginUser } = useSpa();
+  const { user } = useSpa();
   const [tier, setTier] = useState<any | null>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -82,12 +82,6 @@ export default function MembershipPaymentForm() {
       setIsSubmitting(true);
       await submitMembershipPayment(validatedPayload);
 
-      loginUser({
-        fullName: validatedPayload.fullName,
-        email: validatedPayload.email,
-        phone: validatedPayload.phone,
-        membershipType: tier?.title || 'Tranquility Membership',
-      });
       setPurchaseSuccess(true);
     } catch (error) {
       setValidationError(error instanceof Error ? error.message : 'Please check the form fields.');

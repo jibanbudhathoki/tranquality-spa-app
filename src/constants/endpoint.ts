@@ -1,8 +1,12 @@
 export const ENDPOINTS = {
   auth: {
+    session: '/auth/session',
     login: '/auth/login',
-    signup: '/auth/signup',
+    register: '/auth/register',
     logout: '/auth/logout',
+    forgotPassword: '/auth/forgot-password',
+    resetPassword: '/auth/reset-password',
+    profile: '/auth/profile',
   },
   bookings: {
     list: '/bookings',
@@ -15,6 +19,14 @@ export const ENDPOINTS = {
     detail: (id: string) => `/memberships/${id}`,
     purchase: '/memberships/purchase',
   },
+  // Next.js route handlers in src/app/api (proxy the Appointment Service server-side)
+  serviceOutlets: '/service-outlets',
+  cart: {
+    root: '/cart',
+    items: '/cart/items',
+    item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
+  },
+  timeSlots: '/time-slots',
   insights: {
     list: '/insights',
     detail: (id: string) => `/insights/${id}`,

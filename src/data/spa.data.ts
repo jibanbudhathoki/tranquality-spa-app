@@ -1,22 +1,8 @@
 import { z } from 'zod';
 
 import { SpaService } from '@/types/spa.types';
-import { SpaLocation } from '@/types/spa.types';
 import { SpaMembership } from '@/types/membership.types';
 import { Testimonial } from '@/types/spa.types';
-
-// Nepali locations base of Tranquility Spa
-export const SPA_OUTLETS: SpaLocation[] = [
-  { id: 'soaltee', name: 'Tranquility Spa - The Soaltee Hotel', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'The Soaltee Kathmandu', address: 'Tahachal, Kathmandu' },
-  { id: 'radisson', name: 'Tranquility Spa - Radisson Hotel', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'Radisson Hotel Kathmandu', address: 'Lazimpat, Kathmandu' },
-  { id: 'shanker', name: 'Tranquility Spa - Hotel Shanker', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'Hotel Shanker', address: 'Lazimpat, Kathmandu' },
-  { id: 'ramada', name: 'Tranquility Spa - Ramada Encore', city: 'Kathmandu', type: '4-Star Hotel' as any, hotelName: 'Ramada Encore Kathmandu', address: 'Thamel, Kathmandu' },
-  { id: 'royaltulip', name: 'Tranquility Spa - Royal Tulip', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'Royal Tulip Kathmandu', address: 'Jhamsikhel, Lalitpur' },
-  { id: 'crowne', name: 'Tranquility Spa - Hotel Crowne Imperial', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'Hotel Crowne Imperial', address: 'Rabi Bhawan, Kathmandu' },
-  { id: 'sarowar', name: 'Tranquility Spa - Waterfront Resort / Hotel Sarowar', city: 'Pokhara', type: 'Resort', hotelName: 'Hotel Sarowar Pokhara', address: 'Lakeside, Pokhara' },
-  { id: 'chandragiri', name: 'Tranquility Spa - Chandragiri Hills Resort', city: 'Chandragiri', type: 'Resort', hotelName: 'Chandragiri Hills Resort', address: 'Chandragiri, Kathmandu Outskirts' },
-  { id: 'marriott', name: 'Tranquility Spa - Kathmandu Marriott', city: 'Kathmandu', type: '5-Star Hotel', hotelName: 'Kathmandu Marriott Hotel', address: 'Naxal, Kathmandu' },
-];
 
 export const SPECIAL_OFFERS: SpaService[] = [
   {
@@ -58,45 +44,6 @@ export const SPECIAL_OFFERS: SpaService[] = [
     discountPrice: 6500,
     category: 'Stone Therapy',
     imageUrl: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?q=80&w=800&auto=format&fit=crop'
-  }
-];
-
-export const SIGNATURE_SERVICES: SpaService[] = [
-  {
-    id: 'sig-1',
-    title: 'Rejuvenation Massage 90 Min',
-    description: 'A Balinese massage that refreshes the body and uplifts the spirit using natural fragrant oils and deep rhythmic strokes.',
-    duration: 90,
-    price: 8000,
-    category: 'Massage',
-    imageUrl: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'sig-2',
-    title: 'Balinese Traditional Massage 60 Min',
-    description: 'Deep pressure massage that works the muscle layers to dissolve blockages and promote circulation using classic Indonesian methods.',
-    duration: 60,
-    price: 6500,
-    category: 'Massage',
-    imageUrl: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'sig-3',
-    title: 'Deep Tissue Sports Therapy 90 Min',
-    description: 'An intense physical therapy that addresses chronic muscle knots, releases trigger points, and re-aligns deep muscle layers.',
-    duration: 90,
-    price: 9000,
-    category: 'Therapy',
-    imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'sig-4',
-    title: 'Detoxifying Facial Spa 60 Min',
-    description: 'Nourish your skin cells with premium organic botanicals, gentle steam, a cleansing honey scrub, and mineral mask for absolute glow.',
-    duration: 60,
-    price: 5500,
-    category: 'Facial',
-    imageUrl: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=600&auto=format&fit=crop'
   }
 ];
 

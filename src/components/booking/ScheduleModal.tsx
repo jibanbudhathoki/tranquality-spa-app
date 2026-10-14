@@ -3,13 +3,14 @@ import { Button } from "@/components/ui/Button";
 import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, X } from 'lucide-react';
 import { TIME_SLOTS } from '@/data/booking.data';
-import { ServiceCardData } from '@/types/booking.types';
+import { Service } from '@/types/service.types';
+import { formatDuration } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 
 interface ScheduleModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedService: ServiceCardData | null;
+  selectedService: Service | null;
   selectedDur: number;
   availableDates: { value: string; label: string; dayName: string; fullString: string }[];
   selectedDate: string;
@@ -91,7 +92,7 @@ export default function ScheduleModal({
               {/* Outlined Service and duration selection */}
               <div className="bg-[#F5F2EB]/65 p-3.5 rounded-xl border border-[#E4DED5] text-xs">
                 <p className="text-neutral-450 font-medium">Selected Treatment:</p>
-                <p className="font-bold text-neutral-800 text-sm mt-0.5">{selectedService.title} @ {selectedDur} Mins</p>
+                <p className="font-bold text-neutral-800 text-sm mt-0.5">{selectedService.title}{selectedDur > 0 && ` @ ${formatDuration(selectedDur)}`}</p>
               </div>
 
               {/* Date slot section pills */}
