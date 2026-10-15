@@ -30,7 +30,7 @@ export default function BookingServiceCard({
       className="bg-white rounded-[24px] overflow-hidden shadow-[0_5px_22px_rgba(224,218,206,0.32)] border border-[#EBE5DC] flex flex-col justify-between transition-all hover:shadow-[0_10px_35px_rgba(224,218,206,0.48)] w-full"
       id={`booking-service-card-${service.id}`}
     >
-      <div className="relative h-48 w-full overflow-hidden shrink-0 select-none">
+      <div className="relative h-80 w-full overflow-hidden shrink-0 select-none">
         <Image
           src={service.image ?? SERVICE_FALLBACK_IMAGE}
           alt={service.title}
