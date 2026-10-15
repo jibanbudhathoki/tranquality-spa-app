@@ -1,34 +1,63 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import { AnimatePresence } from 'motion/react';
 import CareerHero from '@/components/career/CareerHero';
-import CareerFilters from '@/components/career/CareerFilters';
+import CareerFilters, { FilterGroup } from '@/components/career/CareerFilters';
 import CareerOpenings from '@/components/career/CareerOpenings';
 import CareerModal from '@/components/career/CareerModal';
-import { INITIAL_JOBS } from '@/data/career.data';
+import { Career } from '@/types/cms.types';
 import { validateCareerApplicationPayload, submitCareerApplication } from '@/services/career.service';
 import { Container } from '@/components/ui/Container';
 
-export function CareerPageContent() {
-  const router = useRouter();
-  
-  const [jobTypeChecked, setJobTypeChecked] = useState(true);
-  const [hospitalityChecked, setHospitalityChecked] = useState(true);
-  const [retailChecked, setRetailChecked] = useState(true);
-  const [kathmanduChecked, setKathmanduChecked] = useState(true);
-  const [pokharaChecked, setPokharaChecked] = useState(true);
-  const [nepalChecked, setNepalChecked] = useState(true);
+const groupOptions = (values: (string | undefined)[]) => {
+  const counts = new Map<string, number>();
+  for (const value of values) if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value));
+};
 
+// Field each filter group reads from a job
+const FILTER_FIELDS = {
+  jobType: (job: Career) => job.jobType,
+  department: (job: Career) => job.department,
+  location: (job: Career) => job.location,
+} as const;
+
+export function CareerPageContent({ jobs }: { jobs: Career[] }) {
+  const [excluded, setExcluded] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
 
-  const [filteredJobs, setFilteredJobs] = useState(INITIAL_JOBS);
+  const filterGroups: FilterGroup[] = [
+    { key: 'jobType', label: 'Job Type', options: groupOptions(jobs.map(FILTER_FIELDS.jobType)) },
+    { key: 'department', label: 'Department', options: groupOptions(jobs.map(FILTER_FIELDS.department)) },
+    { key: 'location', label: 'Location', options: groupOptions(jobs.map(FILTER_FIELDS.location)) },
+  ];
 
-  const [selectedJob, setSelectedJob] = useState<any | null>(null);
+  const handleToggleFilter = (groupKey: string, value: string, checked: boolean) => {
+    setExcluded((prev) => {
+      const current = prev[groupKey] ?? [];
+      return { ...prev, [groupKey]: checked ? current.filter((v) => v !== value) : [...current, value] };
+    });
+  };
+
+  const query = searchQuery.trim().toLowerCase();
+  const location = locationQuery.trim().toLowerCase();
+  const filteredJobs = jobs.filter((job) => {
+    for (const [key, read] of Object.entries(FILTER_FIELDS)) {
+      const value = read(job);
+      if (value && excluded[key]?.includes(value)) return false;
+    }
+    if (query && ![job.title, job.department, job.summary].some((field) => field?.toLowerCase().includes(query))) {
+      return false;
+    }
+    if (location && !job.location?.toLowerCase().includes(location)) return false;
+    return true;
+  });
+
+  const [selectedJob, setSelectedJob] = useState<Career | null>(null);
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [submittingApp, setSubmittingApp] = useState(false);
   const [applicationError, setApplicationError] = useState('');
@@ -38,59 +67,6 @@ export function CareerPageContent() {
   const [applicantPhone, setApplicantPhone] = useState('');
   const [applicantMessage, setApplicantMessage] = useState('');
   const [resumeFile, setResumeFile] = useState<File | null>(null);
-
-  useEffect(() => {
-    let result = INITIAL_JOBS;
-
-    if (!jobTypeChecked) {
-      result = result.filter(j => j.type !== 'Full time');
-    }
-
-    result = result.filter(j => {
-      if (j.industry === 'Hospitality' && !hospitalityChecked) return false;
-      if (j.industry === 'Retail' && !retailChecked) return false;
-      return true;
-    });
-
-    result = result.filter(j => {
-      if (j.city === 'Kathmandu' && !kathmanduChecked) return false;
-      if (j.city === 'Pokhara' && !pokharaChecked) return false;
-      return true;
-    });
-
-    if (!nepalChecked) {
-      result = result.filter(j => j.country !== 'Nepal');
-    }
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(j => 
-        j.title.toLowerCase().includes(q) || 
-        j.summary.toLowerCase().includes(q) ||
-        j.industry.toLowerCase().includes(q)
-      );
-    }
-
-    if (locationQuery.trim()) {
-      const loc = locationQuery.toLowerCase();
-      result = result.filter(j => 
-        j.location.toLowerCase().includes(loc) ||
-        j.city.toLowerCase().includes(loc) ||
-        j.country.toLowerCase().includes(loc)
-      );
-    }
-
-    setFilteredJobs(result);
-  }, [
-    jobTypeChecked, 
-    hospitalityChecked, 
-    retailChecked, 
-    kathmanduChecked, 
-    pokharaChecked, 
-    nepalChecked,
-    searchQuery,
-    locationQuery
-  ]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,20 +125,7 @@ export function CareerPageContent() {
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
           
-          <CareerFilters
-            jobTypeChecked={jobTypeChecked}
-            setJobTypeChecked={setJobTypeChecked}
-            hospitalityChecked={hospitalityChecked}
-            setHospitalityChecked={setHospitalityChecked}
-            retailChecked={retailChecked}
-            setRetailChecked={setRetailChecked}
-            kathmanduChecked={kathmanduChecked}
-            setKathmanduChecked={setKathmanduChecked}
-            pokharaChecked={pokharaChecked}
-            setPokharaChecked={setPokharaChecked}
-            nepalChecked={nepalChecked}
-            setNepalChecked={setNepalChecked}
-          />
+          <CareerFilters groups={filterGroups} excluded={excluded} onToggle={handleToggleFilter} />
 
           <CareerOpenings
             searchQuery={searchQuery}

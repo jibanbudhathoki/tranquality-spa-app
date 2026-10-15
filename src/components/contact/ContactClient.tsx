@@ -6,8 +6,10 @@ import Footer from '@/components/common/Footer';
 import ContactInfoCard from '@/components/contact/ContactInfoCard';
 import ContactMessageForm from '@/components/contact/ContactMessageForm';
 import { Container } from '@/components/ui/Container';
+import FaqSection from '@/components/contact/FaqSection';
+import { Faq } from '@/types/cms.types';
 
-export function ContactPageContent() {
+export function ContactPageContent({ faqs }: { faqs: Faq[] }) {
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] flex flex-col font-sans" id="contact-page-root">
       <Header />
@@ -17,6 +19,8 @@ export function ContactPageContent() {
           <ContactInfoCard />
           <ContactMessageForm />
         </div>
+
+        <FaqSection faqs={faqs} />
       </Container>
 
       <Footer />

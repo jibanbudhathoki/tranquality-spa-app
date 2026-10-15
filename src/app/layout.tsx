@@ -4,6 +4,7 @@ import './globals.css'; // Global styles
 import Providers from '@/providers/app-providers';
 import { cn } from "@/lib/utils";
 import { getOutlets } from '@/server/outlets';
+import { getSiteSettings } from '@/server/cms-content';
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -20,12 +21,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({children}: {children: React.ReactNode}) {
-  const outlets = await getOutlets();
+  const [outlets, settings] = await Promise.all([getOutlets(), getSiteSettings()]);
 
   return (
     <html lang="en" className={cn(lato.variable, "font-sans", geist.variable)}>
       <body suppressHydrationWarning className="bg-neutral-50 antialiased selection:bg-primary/20 selection:text-primary">
-        <Providers outlets={outlets}>
+        <Providers outlets={outlets} settings={settings}>
           {children}
         </Providers>
       </body>

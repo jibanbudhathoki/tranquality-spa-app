@@ -97,7 +97,7 @@ export default function SignatureServicesSection({
                   {/* Add to cart — opens slot selection; the cart needs a branch, date and time */}
                   <Link
                     id={`book-service-${service.id}`}
-                    href={`/booking?serviceId=${service.options[0].id}`}
+                    href={`/booking/${service.options[0].id}`}
                     className="w-full max-w-[230px] bg-[#01652F] hover:bg-[#014E24] text-white text-[16px] font-medium font-lato py-4 rounded-[14px] text-center transition duration-200 shadow-sm block"
                   >
                     Add to Cart

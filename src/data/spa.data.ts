@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { SpaService } from '@/types/spa.types';
 import { SpaMembership } from '@/types/membership.types';
-import { Testimonial } from '@/types/spa.types';
 
 export const SPECIAL_OFFERS: SpaService[] = [
   {
@@ -90,41 +89,6 @@ export const MEMBERSHIPS: SpaMembership[] = [
     terms: 'Offer and discounts are applicable only at selected standard Tranquility Spa locations. Prior reservations are recommended.',
     badge: 'Luxury Club'
   }
-];
-
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    id: 'test-1',
-    name: 'Denzil Noronha',
-    rating: 5,
-    comment: 'The therapy at Radisson branch was exceptional! Experiencing authentic deep tissue touch from very skilled practitioners helped my shoulder alignment completely.',
-    imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop'
-  },
-  {
-    id: 'test-2',
-    name: 'Pragya Manandhar',
-    rating: 5,
-    comment: 'I am an esteemed Tranquility member and highly advise buying their premium package. Getting flat 45% discounts makes relaxing on weekends extremely affordable inside the five-star hotels!',
-    imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop'
-  },
-  {
-    id: 'test-3',
-    name: 'Rohan Shrestha',
-    rating: 5,
-    comment: 'Outstanding hospitality and cleanliness at The Soaltee Hotel. Their therapists have immense knowledge of acupressure and traditional Balinese styles. Perfect retreat!',
-    imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop'
-  }
-];
-
-export const BRAND_LOGOS = [
-  { name: 'RAMADA BY WYNDHAM', subtitle: 'KATHMANDU DHUMBARAHI', imageUrl: '/brands/ramada.png' },
-  { name: 'HOTEL SHANKER', subtitle: 'OLD WORLD ELEGANCE', imageUrl: '/brands/shankhar.png' },
-  { name: 'RADISSON HOTEL & RESIDENCES', subtitle: 'KATHMANDU', imageUrl: '/brands/radisson.png' },
-  { name: 'ROYAL TULIP', subtitle: 'KATHMANDU', imageUrl: '/brands/royal.png' },
-  { name: 'HOTEL CROWNE IMPERIAL', subtitle: 'KATHMANDU', imageUrl: '/brands/crown.png' },
-  { name: 'CHANDRAGIRI HILLS', subtitle: 'RESORT', imageUrl: '/brands/chandra.png' },
-  { name: 'SAROWAR POKHARA', subtitle: 'WATERFRONT SENSATION', imageUrl: '/brands/saro.png' },
-  { name: 'THE SOALTEE KATHMANDU', subtitle: 'AUTOGRAPH COLLECTION HOTELS', imageUrl: '/brands/shankhar.png' } // using shankhar as fallback for missing 8th image
 ];
 
 // Zod validation schemas

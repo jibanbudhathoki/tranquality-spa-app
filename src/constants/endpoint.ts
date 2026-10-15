@@ -21,6 +21,9 @@ export const ENDPOINTS = {
   },
   // Next.js route handlers in src/app/api (proxy the Appointment Service server-side)
   serviceOutlets: '/service-outlets',
+  appointments: {
+    upcoming: '/appointments/upcoming',
+  },
   cart: {
     root: '/cart',
     confirm: '/cart/confirm',
@@ -29,8 +32,4 @@ export const ENDPOINTS = {
     item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
   },
   timeSlots: '/time-slots',
-  insights: {
-    list: '/insights',
-    detail: (id: string) => `/insights/${id}`,
-  },
 };

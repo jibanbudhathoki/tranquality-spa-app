@@ -8,11 +8,3 @@ export interface SpaService {
   category: string;
   imageUrl: string;
 }
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  rating: number;
-  comment: string;
-  imageUrl: string;
-}

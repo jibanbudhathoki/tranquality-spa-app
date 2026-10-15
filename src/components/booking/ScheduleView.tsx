@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { addDays, format, isBefore, isSameDay, parse, parseISO, startOfToday } from "date-fns";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
@@ -52,7 +53,6 @@ interface ScheduleViewProps {
   setSelectedTimeSlot: (slot: string) => void;
   validationError: string;
   setValidationError: (val: string) => void;
-  setBookingStep: (step: "catalog" | "schedule" | "details") => void;
   ensureLoggedIn: () => boolean; // redirects to login and returns false when logged out
 }
 
@@ -69,7 +69,6 @@ export default function ScheduleView({
   setSelectedTimeSlot,
   validationError,
   setValidationError,
-  setBookingStep,
   ensureLoggedIn,
 }: ScheduleViewProps) {
   const { currentLocation } = useSpa();
@@ -157,13 +156,13 @@ export default function ScheduleView({
     >
       {/* Back navigation button */}
       <div className="text-left">
-        <Button variant="unstyled" size="auto"
-          onClick={() => setBookingStep("catalog")}
+        <Link
+          href="/booking"
           className="inline-flex items-center gap-2 text-xs text-[#01652f] hover:underline font-bold tracking-widest uppercase transition select-none"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Services Catalog</span>
-        </Button>
+        </Link>
       </div>
 
       {/* Two columns layout */}
@@ -353,12 +352,12 @@ export default function ScheduleView({
                 Added to your cart
               </p>
               <div className="flex gap-2">
-                <Button variant="unstyled" size="auto"
-                  onClick={() => setBookingStep("catalog")}
-                  className="h-10 px-4 rounded-[12px] border border-[#DDD7CD] bg-white text-[13px] font-semibold text-neutral-800 hover:bg-neutral-50 transition cursor-pointer"
+                <Link
+                  href="/booking"
+                  className="h-10 leading-10 px-4 rounded-[12px] border border-[#DDD7CD] bg-white text-[13px] font-semibold text-neutral-800 hover:bg-neutral-50 transition"
                 >
                   Add Another Service
-                </Button>
+                </Link>
                 <Button variant="unstyled" size="auto"
                   onClick={openCart}
                   className="h-10 px-4 rounded-[12px] bg-[#01652f] hover:bg-[#014e24] text-[13px] font-semibold text-white transition cursor-pointer inline-flex items-center gap-1.5"
@@ -385,6 +384,34 @@ export default function ScheduleView({
               </span>
             </div>
           </div>
+
+          {/* Other durations of this treatment each have their own page */}
+          {selectedService && selectedService.options.filter((o) => o.duration > 0).length > 1 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[12px] font-semibold text-[#8C928C] uppercase tracking-widest mr-1">Duration</span>
+              {selectedService.options
+                .filter((o) => o.duration > 0)
+                .map((o) => {
+                  const isSelected = o.id === serviceOptionId;
+                  return (
+                    <Link
+                      key={o.id}
+                      href={`/booking/${o.id}`}
+                      replace
+                      scroll={false}
+                      aria-current={isSelected ? "page" : undefined}
+                      className={`text-[12.5px] px-3.5 py-1.5 rounded-lg font-semibold transition-all ${
+                        isSelected
+                          ? "bg-[#01652f] text-white border border-[#01652f] shadow-sm"
+                          : "bg-white hover:bg-neutral-50 border border-[#DDD7CD] text-neutral-700"
+                      }`}
+                    >
+                      {o.duration} min
+                    </Link>
+                  );
+                })}
+            </div>
+          )}
 
           <div className="border-t border-[#E0D9CD]/50 my-2" />
 

@@ -2,21 +2,19 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import { Mail, ChevronRight, Share2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ChevronRight } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import CareerDetailModal from '@/components/career/careerDetail/CareerDetailModal';
 import CareerDetailHero from '@/components/career/careerDetail/CareerDetailHero';
 import CareerDetailContent from '@/components/career/careerDetail/CareerDetailContent';
 import CareerDetailInfo from '@/components/career/careerDetail/CareerDetailInfo';
 import { validateCareerApplicationPayload, submitCareerApplication } from '@/services/career.service';
 import { Container } from '@/components/ui/Container';
+import { Career } from '@/types/cms.types';
 
-export function CareerDetailPageContent() {
-  const router = useRouter();
-
+export function CareerDetailPageContent({ job }: { job: Career }) {
   const [isApplying, setIsApplying] = useState(false);
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [submittingApp, setSubmittingApp] = useState(false);
@@ -35,7 +33,9 @@ export function CareerDetailPageContent() {
     setTimeout(() => {
       setShareSuccess(false);
     }, 2000);
-    window.location.href = `mailto:?subject=Job vacancy at Tranquility Spa: Spa Manager&body=Check out this job opening at Tranquility Spa Kalanki for Spa Manager: ${window.location.href}`;
+    const subject = encodeURIComponent(`Job vacancy at Tranquility Spa: ${job.title}`);
+    const body = encodeURIComponent(`Check out this job opening at Tranquility Spa for ${job.title}: ${window.location.href}`);
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
   const handleApplySubmit = async (e: React.FormEvent) => {
@@ -78,8 +78,9 @@ export function CareerDetailPageContent() {
       
       <Header />
 
-      <CareerDetailHero 
-        setIsApplying={setIsApplying} 
+      <CareerDetailHero
+        job={job}
+        setIsApplying={setIsApplying}
         handleShareEmail={handleShareEmail} 
         shareSuccess={shareSuccess} 
       />
@@ -91,12 +92,12 @@ export function CareerDetailPageContent() {
             Job listing
           </Link>
           <ChevronRight className="w-3 h-3 text-neutral-400" />
-          <span className="text-neutral-800 font-normal">Job details</span>
+          <span className="text-neutral-800 font-normal">{job.title}</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start" id="career-split-sections">
-          <CareerDetailContent />
-          <CareerDetailInfo />
+          <CareerDetailContent job={job} />
+          <CareerDetailInfo job={job} />
         </div>
 
       </Container>

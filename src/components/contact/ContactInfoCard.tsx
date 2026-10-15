@@ -1,7 +1,13 @@
+'use client';
+
 import React from 'react';
 import { Home, Mail, Phone, MapPin } from 'lucide-react';
+import { useSpa } from '@/providers/spa-provider';
 
+// Contact details come from the CMS settings
 export default function ContactInfoCard() {
+  const { settings } = useSpa();
+
   return (
     <div className="lg:col-span-5 flex" id="contact-left-panel">
       <div className="w-full bg-[#F5F5F7] rounded-[32px] p-8 md:p-12 shadow-[0_24px_50px_rgba(0,0,0,0.04)] flex flex-col justify-between">
@@ -22,7 +28,7 @@ export default function ContactInfoCard() {
               </div>
               <div>
                 <h3 className="text-[#1A1A1A] text-[17px] font-bold tracking-tight">
-                  Tranquility SPA
+                  {settings.title}
                 </h3>
               </div>
             </div>
@@ -36,9 +42,13 @@ export default function ContactInfoCard() {
                 <h3 className="text-[#1A1A1A] text-[16px] font-bold tracking-tight">
                   Email Address
                 </h3>
-                <p className="text-neutral-500 text-[14px] font-normal mt-0.5 tracking-wide">
-                  info@tranquilityspa.com.np
-                </p>
+                {settings.email ? (
+                  <a href={`mailto:${settings.email}`} className="block text-neutral-500 hover:text-[#01652f] text-[14px] font-normal mt-0.5 tracking-wide break-all">
+                    {settings.email}
+                  </a>
+                ) : (
+                  <p className="text-neutral-400 text-[14px] mt-0.5">Not available</p>
+                )}
               </div>
             </div>
 
@@ -51,9 +61,13 @@ export default function ContactInfoCard() {
                 <h3 className="text-[#1A1A1A] text-[16px] font-bold tracking-tight">
                   Phone Number
                 </h3>
-                <p className="text-neutral-500 text-[14px] font-normal mt-0.5 tracking-wide">
-                  977-9802365118
-                </p>
+                {settings.phone ? (
+                  <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="block text-neutral-500 hover:text-[#01652f] text-[14px] font-normal mt-0.5 tracking-wide">
+                    {settings.phone}
+                  </a>
+                ) : (
+                  <p className="text-neutral-400 text-[14px] mt-0.5">Not available</p>
+                )}
               </div>
             </div>
 
@@ -67,7 +81,7 @@ export default function ContactInfoCard() {
                   Head Office
                 </h3>
                 <p className="text-neutral-500 text-[14px] font-normal mt-0.5 tracking-wide">
-                  Kathmandu 44600, Nepal
+                  {settings.address ?? 'Not available'}
                 </p>
               </div>
             </div>

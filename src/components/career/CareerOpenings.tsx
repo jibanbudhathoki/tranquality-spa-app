@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/Button";
 import { useRouter } from 'next/navigation';
 import { Search, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Career } from '@/types/cms.types';
+import { formatPublishedDate } from '@/lib/utils';
 
 interface CareerOpeningsProps {
   searchQuery: string;
@@ -10,7 +12,7 @@ interface CareerOpeningsProps {
   locationQuery: string;
   setLocationQuery: (query: string) => void;
   handleSearchSubmit: (e: React.FormEvent) => void;
-  filteredJobs: any[];
+  filteredJobs: Career[];
 }
 
 export default function CareerOpenings({
@@ -91,14 +93,14 @@ export default function CareerOpenings({
           {filteredJobs.length > 0 ? (
             filteredJobs.map((job) => (
               <motion.div
-                key={job.id}
+                key={job.slug}
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                onClick={() => router.push(`/career/${job.id}`)}
+                onClick={() => router.push(`/career/${job.slug}`)}
                 className="bg-white hover:bg-neutral-50/50 p-6 border-b border-[#EDE9E1] transition duration-200 cursor-pointer flex justify-between items-start group relative first:rounded-t-[14px]"
-                id={`vacancy-card-${job.id}`}
+                id={`vacancy-card-${job.slug}`}
               >
                 <div className="space-y-3.5 pr-4 flex-1 text-left">
                   {/* Title Row */}
@@ -106,25 +108,26 @@ export default function CareerOpenings({
                     {job.title}
                   </h4>
 
-                  {/* Location Subline */}
+                  {/* Location and department */}
                   <p className="text-neutral-500 font-medium text-xs sm:text-[13.5px] leading-none">
-                    {job.location}
+                    {[job.location, job.department].filter(Boolean).join(' · ')}
                   </p>
 
-                  {/* Wording exact content replicating typo */}
-                  <pre className="text-neutral-700 text-xs sm:text-[13px] leading-relaxed font-sans whitespace-pre-wrap break-all pr-4 font-light">
+                  <p className="text-neutral-700 text-xs sm:text-[13px] leading-relaxed font-sans pr-4 font-light">
                     {job.summary}
-                  </pre>
+                  </p>
                 </div>
 
                 {/* Right Align Metadata */}
                 <div className="text-right flex flex-col justify-start items-end shrink-0 py-0.5 space-y-1.5 md:space-y-2 select-none">
                   <span className="text-[12.5px] text-neutral-800 font-bold tracking-wide">
-                    {job.type}
+                    {job.jobType}
                   </span>
-                  <span className="text-[12.5px] text-neutral-500 font-light font-mono leading-none">
-                    {job.date}
-                  </span>
+                  {job.deadline && (
+                    <span className="text-[12px] text-neutral-500 font-light leading-none">
+                      Apply by {formatPublishedDate(job.deadline)}
+                    </span>
+                  )}
                 </div>
 
               </motion.div>

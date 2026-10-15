@@ -3,21 +3,14 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/Button";
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import InsightCard from './InsightCard';
-
-interface InsightItem {
-  id: string;
-  title: string;
-  date: string;
-  image: string;
-  alt: string;
-}
+import InsightCard, { ArticleCardData } from './InsightCard';
 
 interface InsightCarouselProps {
-  insights: InsightItem[];
+  articles: ArticleCardData[];
+  emptyMessage?: string;
 }
 
-export default function InsightCarousel({ insights }: InsightCarouselProps) {
+export default function InsightCarousel({ articles, emptyMessage = 'Nothing published yet.' }: InsightCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -44,7 +37,7 @@ export default function InsightCarousel({ insights }: InsightCarouselProps) {
       if (el) el.removeEventListener('scroll', checkScrollState);
       window.removeEventListener('resize', checkScrollState);
     };
-  }, []);
+  }, [articles]);
 
   // Handle click scroll buttons
   const scrollLeft = () => {
@@ -101,9 +94,11 @@ export default function InsightCarousel({ insights }: InsightCarouselProps) {
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         id="insights-cards-scroller"
       >
-        {insights.map((insight) => (
-          <InsightCard key={insight.id} insight={insight} />
-        ))}
+        {articles.length > 0 ? (
+          articles.map((article) => <InsightCard key={article.key} article={article} />)
+        ) : (
+          <p className="text-neutral-500 text-sm py-10">{emptyMessage}</p>
+        )}
       </div>
 
     </div>

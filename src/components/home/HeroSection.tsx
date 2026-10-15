@@ -6,31 +6,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { Banner } from "@/types/cms.types";
 
-export default function HeroSection() {
+// Shown when the CMS has no banners (or is unreachable)
+const FALLBACK_SLIDE = {
+  title: "Reconnect with Your Inner Calm",
+  subtitle:
+    "Escape the noise. Our sanctuary is designed to restore your natural rhythm through intentional touch and curated stillness. Step inside and rediscover the art of doing nothing at all.",
+  bgImage: "/assets/hero1.jpg",
+};
+
+export default function HeroSection({ banners }: { banners: Banner[] }) {
   const [heroIndex, setHeroIndex] = useState(0);
-  const heroSlides = [
-    {
-      title: "Reconnect with Your Inner Calm",
-      subtitle:
-        "Escape the noise. Our sanctuary is designed to restore your natural rhythm through intentional touch and curated stillness. Step inside and rediscover the art of doing nothing at all.",
-      bgImage: "/assets/hero1.jpg",
-    },
-    {
-      title: "Revive Your Mind, Body & Soul",
-      subtitle:
-        "Experience high-altitude herbal oils and hot basalt therapies inside elite 5-star spa outlets across Nepal. Let our expert practitioners guide your wellness retreat today.",
-      bgImage:
-        "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1920&auto=format&fit=crop",
-    },
-    {
-      title: "Botanical Aromatherapy Escape",
-      subtitle:
-        "Indulge in 100% organic, hand-milled flower treatments, facial steaming, and traditional Balinese massage methods tailored perfectly for complete spiritual renewal.",
-      bgImage:
-        "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?q=80&w=1920&auto=format&fit=crop",
-    },
-  ];
+  const heroSlides =
+    banners.length > 0
+      ? banners.map((banner) => ({
+          title: banner.title,
+          subtitle: banner.shortNote ?? "",
+          bgImage: banner.image ?? FALLBACK_SLIDE.bgImage,
+        }))
+      : [FALLBACK_SLIDE];
+  const hasMultipleSlides = heroSlides.length > 1;
 
   const nextHero = () => setHeroIndex((prev) => (prev + 1) % heroSlides.length);
   const prevHero = () =>
@@ -84,6 +80,8 @@ export default function HeroSection() {
         </div>
       </Container>
 
+      {hasMultipleSlides && (
+        <>
       {/* Sliders arrows */}
       <Button variant="unstyled" size="auto"
         onClick={prevHero}
@@ -113,6 +111,8 @@ export default function HeroSection() {
           />
         ))}
       </div>
+        </>
+      )}
     </section>
   );
 }

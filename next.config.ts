@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
+        // CMS content images (banners, partners, insights, posts, testimonials)
+        protocol: 'https',
+        hostname: 'tranquility-cms-api.hpmt.net',
+        port: '',
+        pathname: '/uploads/**',
+      },
+      {
         // Service images from IMS Web POS
         protocol: 'https',
         hostname: 'tranquilitycentral.inv.imswebpos.com',

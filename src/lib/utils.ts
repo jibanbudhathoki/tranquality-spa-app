@@ -18,3 +18,12 @@ export function getSafeRedirect(value: string | null | undefined, fallback = '/b
 export function loginUrl(redirectTo: string): string {
   return `/account/login?redirect=${encodeURIComponent(redirectTo)}`;
 }
+
+// "2026-10-15" -> "October 15, 2026" (CMS published dates)
+export function formatPublishedDate(isoDate?: string): string | undefined {
+  if (!isoDate) return undefined;
+  const date = new Date(`${isoDate.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? undefined
+    : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}

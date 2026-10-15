@@ -1,23 +1,17 @@
-import React, { Suspense } from 'react';
-import Header from '@/components/common/Header';
-import Footer from '@/components/common/Footer';
+import React from 'react';
+import { redirect } from 'next/navigation';
 import { BookingPageContent } from '@/components/booking/BookingClient';
 import { getServices } from '@/server/services';
 
-export default async function BookingPage() {
-  const services = await getServices();
+interface BookingPageProps {
+  searchParams: Promise<{ serviceId?: string }>;
+}
 
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#F5F2EB] flex flex-col font-sans">
-        <Header />
-        <div className="flex-grow flex items-center justify-center p-8 text-center text-xs font-bold text-neutral-400">
-          Loading reservation schedule...
-        </div>
-        <Footer />
-      </div>
-    }>
-      <BookingPageContent services={services} />
-    </Suspense>
-  );
+export default async function BookingPage({ searchParams }: BookingPageProps) {
+  // Old links used /booking?serviceId=1; services now have their own page
+  const { serviceId } = await searchParams;
+  if (serviceId && /^\d+$/.test(serviceId)) redirect(`/booking/${serviceId}`);
+
+  const services = await getServices();
+  return <BookingPageContent services={services} />;
 }

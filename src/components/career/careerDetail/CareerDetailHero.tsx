@@ -2,14 +2,17 @@ import React from 'react';
 import { Button } from "@/components/ui/Button";
 import Image from 'next/image';
 import { Container } from '@/components/ui/Container';
+import { Career } from '@/types/cms.types';
+import { formatPublishedDate } from '@/lib/utils';
 
 interface CareerDetailHeroProps {
+  job: Career;
   setIsApplying: (val: boolean) => void;
   handleShareEmail: () => void;
   shareSuccess: boolean;
 }
 
-export default function CareerDetailHero({ setIsApplying, handleShareEmail, shareSuccess }: CareerDetailHeroProps) {
+export default function CareerDetailHero({ job, setIsApplying, handleShareEmail, shareSuccess }: CareerDetailHeroProps) {
   return (
     <div className="relative w-full overflow-hidden bg-neutral-900 border-b border-neutral-100" id="detail-hero">
       <div className="absolute inset-0 z-0">
@@ -30,17 +33,19 @@ export default function CareerDetailHero({ setIsApplying, handleShareEmail, shar
         <div className="space-y-4 max-w-4xl mx-auto">
           {/* Top subtitle exactly as screenshot: Tranquility spa and wellness | Full time */}
           <p className="text-white/90 text-xs sm:text-[14px] tracking-wide font-normal">
-            Tranquility spa and wellness | Full time
+            {['Tranquility Spa and Wellness', job.jobType, job.department].filter(Boolean).join(' | ')}
           </p>
 
           {/* Title exactly as screenshot: Spa Manager */}
           <h1 className="text-white text-3xl sm:text-[40px] font-medium leading-none tracking-tight">
-            Spa Manager
+            {job.title}
           </h1>
 
           {/* Sub-details exactly as screenshot: Kalanki , Kathmandu   Posted on 05/20/2026 */}
           <div className="text-white/90 text-xs sm:text-[14px] font-normal tracking-wide space-y-1">
-            <span>Kalanki , Kathmandu   Posted on 05/20/2026</span>
+            <span>
+              {[job.location, job.deadline && `Apply by ${formatPublishedDate(job.deadline)}`].filter(Boolean).join('   ·   ')}
+            </span>
           </div>
 
           {/* Side-by-side Button Actions exactly as screenshot */}

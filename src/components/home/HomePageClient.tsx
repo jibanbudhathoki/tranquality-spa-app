@@ -17,8 +17,16 @@ import WarmCtaBanner from '@/components/home/WarmCtaBanner';
 import GuestTestimonialsSection from '@/components/home/GuestTestimonialsSection';
 import AppPromoSection from '@/components/home/AppPromoSection';
 import { Service } from '@/types/service.types';
+import { Banner, Partner, Testimonial } from '@/types/cms.types';
 
-export function HomePageContent({ signatureServices }: { signatureServices: Service[] }) {
+interface HomePageContentProps {
+  signatureServices: Service[];
+  banners: Banner[];
+  testimonials: Testimonial[];
+  partners: Partner[];
+}
+
+export function HomePageContent({ signatureServices, banners, testimonials, partners }: HomePageContentProps) {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   const handleOpenLocationModal = () => setIsLocationModalOpen(true);
@@ -27,16 +35,16 @@ export function HomePageContent({ signatureServices }: { signatureServices: Serv
     <div className="min-h-screen bg-neutral-50 flex flex-col font-sans" id="homepage-root">
       <Header />
 
-      <HeroSection />
+      <HeroSection banners={banners} />
       <TranquilityAndWellnessSection />
       <SpecialOffersSection onOpenLocationModal={handleOpenLocationModal} />
       <MembershipPrivilegesSection />
       <FindSpaNearMeSection />
       <SignatureServicesSection services={signatureServices} onOpenLocationModal={handleOpenLocationModal} />
       <DualActionBannerSection />
-      <TrustedBrandsSection />
+      <TrustedBrandsSection partners={partners} />
       <WarmCtaBanner />
-      <GuestTestimonialsSection />
+      <GuestTestimonialsSection testimonials={testimonials} />
       <AppPromoSection />
 
       <Footer />

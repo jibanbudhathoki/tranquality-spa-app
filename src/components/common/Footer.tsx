@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import Link from "next/link";
 import Image from "next/image";
+import { useSpa } from "@/providers/spa-provider";
+import { SiteSettings } from "@/types/cms.types";
 import {
   Facebook,
   Instagram,
@@ -15,7 +17,20 @@ import {
   Mail,
 } from "lucide-react";
 
+const SOCIAL_ICONS: Record<SiteSettings['socialLinks'][number]['network'], React.ReactNode> = {
+  facebook: <Facebook className="w-5 h-5 fill-current" />,
+  instagram: <Instagram className="w-5 h-5" />,
+  linkedin: <Linkedin className="w-5 h-5 fill-current" />,
+  youtube: <Youtube className="w-6 h-6 fill-current" />,
+  tiktok: (
+    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z" />
+    </svg>
+  ),
+};
+
 export default function Footer() {
+  const { settings } = useSpa();
   const currentYear = new Date().getFullYear();
 
   const handleScrollToTop = () => {
@@ -110,37 +125,23 @@ export default function Footer() {
               </a>
             </div>
 
-            {/* Social Icons matching mockup layout */}
-            <div className="flex items-center space-x-5 pt-4">
-              {[
-                {
-                  icon: <Facebook className="w-5 h-5 fill-current" />,
-                  href: "https://facebook.com",
-                },
-                {
-                  icon: <Instagram className="w-5 h-5" />,
-                  href: "https://instagram.com",
-                },
-                {
-                  icon: <Linkedin className="w-5 h-5 fill-current" />,
-                  href: "https://linkedin.com",
-                },
-                {
-                  icon: <Youtube className="w-6 h-6 fill-current" />,
-                  href: "https://youtube.com",
-                },
-              ].map((social, index) => (
-                <a
-                  key={index}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-neutral-500 hover:text-neutral-800 transition-colors duration-200"
-                >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
+            {/* Social links from CMS settings */}
+            {settings.socialLinks.length > 0 && (
+              <div className="flex items-center space-x-5 pt-4">
+                {settings.socialLinks.map((social) => (
+                  <a
+                    key={social.network}
+                    href={social.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.network}
+                    className="text-neutral-500 hover:text-neutral-800 transition-colors duration-200"
+                  >
+                    {SOCIAL_ICONS[social.network]}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Spacer columns */}
@@ -190,7 +191,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/insight" className="hover:text-primary transition">
+                <Link href="/blog" className="hover:text-primary transition">
                   Blogs
                 </Link>
               </li>
@@ -208,28 +209,34 @@ export default function Footer() {
               Contact Us
             </span>
             <ul className="space-y-5 text-[15px] font-sans text-neutral-500">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-neutral-500 shrink-0 mt-0.5" />
-                <span className="leading-tight">Kathmandu 44600, Nepal</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-neutral-500 shrink-0" />
-                <a
-                  href="tel:988776654433"
-                  className="hover:text-primary transition font-sans"
-                >
-                  988776654433
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-neutral-500 shrink-0" />
-                <a
-                  href="mailto:info@tranquilityspa.com.np"
-                  className="hover:text-primary transition font-sans"
-                >
-                  info@tranquility spa
-                </a>
-              </li>
+              {settings.address && (
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-neutral-500 shrink-0 mt-0.5" />
+                  <span className="leading-tight">{settings.address}</span>
+                </li>
+              )}
+              {settings.phone && (
+                <li className="flex items-center gap-3">
+                  <Phone className="w-5 h-5 text-neutral-500 shrink-0" />
+                  <a
+                    href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                    className="hover:text-primary transition font-sans"
+                  >
+                    {settings.phone}
+                  </a>
+                </li>
+              )}
+              {settings.email && (
+                <li className="flex items-center gap-3">
+                  <Mail className="w-5 h-5 text-neutral-500 shrink-0" />
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="hover:text-primary transition font-sans break-all"
+                  >
+                    {settings.email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

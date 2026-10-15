@@ -16,7 +16,7 @@ interface LocationModalProps {
 }
 
 export default function LocationModal({ isOpen, onClose, outlets: outletsOverride, onSelect }: LocationModalProps) {
-  const { outlets: allOutlets, currentLocation, setCurrentLocation } = useSpa();
+  const { outlets: allOutlets, currentLocation, setCurrentLocation, settings } = useSpa();
   const outlets = outletsOverride ?? allOutlets;
   const { lockedOutlet, lockMessage } = useCart();
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -154,7 +154,7 @@ export default function LocationModal({ isOpen, onClose, outlets: outletsOverrid
         {/* Footer */}
         <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-100 text-center">
           <p className="text-[10px] text-[#7F7F7F] font-normal uppercase tracking-widest">
-            Tranquility Spa Nationwide Booking Network • Helpline: 9887765433
+            Tranquility Spa Nationwide Booking Network{settings.phone && ` • Helpline: ${settings.phone}`}
           </p>
         </div>
       </motion.div>

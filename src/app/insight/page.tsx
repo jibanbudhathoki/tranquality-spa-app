@@ -2,10 +2,20 @@ import React from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import InsightCarousel from '@/components/insight/InsightCarousel';
-import { INSIGHTS_DATA } from '@/data/insight.data';
 import { Container } from '@/components/ui/Container';
+import { getInsights } from '@/server/cms-content';
+import { formatPublishedDate } from '@/lib/utils';
 
-export default function InsightListingPage() {
+export default async function InsightListingPage() {
+  const insights = await getInsights();
+  const articles = insights.map((insight) => ({
+    key: insight.slug,
+    href: `/insight/${insight.slug}`,
+    title: insight.title,
+    date: formatPublishedDate(insight.publishedAt),
+    image: insight.image,
+  }));
+
   return (
     <div className="min-h-screen bg-[#EFE9DF] text-[#1A1A1A] flex flex-col font-sans" id="insights-list-root">
       <Header />
@@ -15,7 +25,7 @@ export default function InsightListingPage() {
           Insights
         </h1>
 
-        <InsightCarousel insights={INSIGHTS_DATA} />
+        <InsightCarousel articles={articles} emptyMessage="No insights published yet." />
       </Container>
 
       <Footer />
