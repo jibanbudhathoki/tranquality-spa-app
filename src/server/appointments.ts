@@ -24,7 +24,11 @@ export async function getUpcomingAppointments(customerId: string): Promise<Appoi
   }
 
   const services = await getServices();
-  return (response.result ?? [])
+  // Sort on the API's 24h "HH:mm" (the display time's AM/PM doesn't sort as text)
+  return [...(response.result ?? [])]
+    .sort((a, b) =>
+      `${a.appoinmentDate.slice(0, 10)} ${a.appoinmentTime}`.localeCompare(`${b.appoinmentDate.slice(0, 10)} ${b.appoinmentTime}`),
+    )
     .map((raw): Appointment => {
       // The grouped service gives the friendly title, image and duration
       const service = services.find((s) => s.options.some((o) => o.id === raw.service.id));
@@ -39,6 +43,5 @@ export async function getUpcomingAppointments(customerId: string): Promise<Appoi
         date: raw.appoinmentDate.slice(0, 10),
         time: toDisplayTime(raw.appoinmentTime),
       };
-    })
-    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+    });
 }

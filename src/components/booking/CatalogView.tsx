@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Search } from 'lucide-react';
 import LocationPill from '@/components/common/LocationPill';
 import { motion } from 'motion/react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import BookingServiceCard from '@/components/booking/ServiceCard';
 import { Service, ServiceOption } from '@/types/service.types';
 
@@ -15,6 +17,11 @@ interface CatalogViewProps {
   setActiveCategory: (val: string) => void;
   filterCategories: string[];
   filteredServices: Service[];
+  branchName?: string; // the branch whose services are listed
+  hasServices: boolean; // the branch offers at least one service (before the search filter)
+  isLoading: boolean; // first load, nothing to show yet
+  isRefreshing: boolean; // switching branch; the previous branch's list is still shown
+  isError: boolean;
   selectedOptionIds: Record<string, number>;
   handleOptionChange: (serviceId: string, optionId: number) => void;
   handleOpenBookingModal: (service: Service, option: ServiceOption) => void;
@@ -27,6 +34,11 @@ export default function CatalogView({
   setActiveCategory,
   filterCategories,
   filteredServices,
+  branchName,
+  hasServices,
+  isLoading,
+  isRefreshing,
+  isError,
   selectedOptionIds,
   handleOptionChange,
   handleOpenBookingModal,
@@ -91,11 +103,19 @@ export default function CatalogView({
         <h3 className="text-xl sm:text-2xl font-bold font-sans text-neutral-900 tracking-tight">
           {activeCategory === 'All' ? 'Our Complete Collection' : activeCategory}
         </h3>
+        {branchName && (
+          <p className="mt-1 text-[13px] text-neutral-500">Treatments offered at {branchName}</p>
+        )}
       </div>
 
       {/* High-Fidelity Interactive Grid of Service Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
-        {filteredServices.length > 0 ? (
+      <div
+        aria-busy={isLoading || isRefreshing}
+        className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 transition-opacity', isRefreshing && 'opacity-50')}
+      >
+        {isLoading ? (
+          Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[420px] rounded-[24px] bg-white/70" />)
+        ) : filteredServices.length > 0 ? (
           filteredServices.map((service) => {
             const selectedOption =
               service.options.find(o => o.id === selectedOptionIds[service.id]) ?? service.options[0];
@@ -111,13 +131,24 @@ export default function CatalogView({
           })
         ) : (
           <div className="col-span-1 md:col-span-3 text-center py-14 bg-white/75 rounded-2xl border border-[#E9E4D9] p-8">
-            <p className="text-neutral-400 font-medium text-sm">No treatments matched your search phrase.</p>
-            <Button variant="unstyled" size="auto"
-              onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}
-              className="mt-3 text-xs text-[#01652f] font-bold underline cursor-pointer"
-            >
-              Clear Search Filter
-            </Button>
+            {isError ? (
+              <p className="text-neutral-400 font-medium text-sm">Could not load services. Please try again.</p>
+            ) : !hasServices ? (
+              <p className="text-neutral-400 font-medium text-sm">
+                {branchName ? `No services are available at ${branchName} yet.` : 'No services are available yet.'}{' '}
+                Try another branch.
+              </p>
+            ) : (
+              <>
+                <p className="text-neutral-400 font-medium text-sm">No treatments matched your search phrase.</p>
+                <Button variant="unstyled" size="auto"
+                  onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}
+                  className="mt-3 text-xs text-[#01652f] font-bold underline cursor-pointer"
+                >
+                  Clear Search Filter
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>

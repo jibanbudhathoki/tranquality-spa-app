@@ -1,22 +1,22 @@
 import React from 'react';
 import { HomePageContent } from '@/components/home/HomePageClient';
 import { getServices } from '@/server/services';
+import { getOutlets } from '@/server/outlets';
 import { getBanners, getPartners, getTestimonials } from '@/server/cms-content';
 
-const SIGNATURE_SERVICE_COUNT = 3;
-
 export default async function HomePage() {
+  // Pre-render the default branch's services (the site-wide location starts at the first outlet)
+  const defaultBranchId = (await getOutlets())[0]?.id;
   const [services, banners, testimonials, partners] = await Promise.all([
-    getServices(),
+    getServices(defaultBranchId),
     getBanners(),
     getTestimonials(),
     getPartners(),
   ]);
-  const signatureServices = services.filter((service) => service.image).slice(0, SIGNATURE_SERVICE_COUNT);
 
   return (
     <HomePageContent
-      signatureServices={signatureServices}
+      initialServices={{ branchId: defaultBranchId, services }}
       banners={banners}
       testimonials={testimonials}
       partners={partners}

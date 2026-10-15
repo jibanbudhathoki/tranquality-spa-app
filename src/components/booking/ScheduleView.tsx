@@ -86,8 +86,11 @@ export default function ScheduleView({
   const selectedDate = cartDate ?? chosenDate;
   const cartDateHasPassed = Boolean(cartDate && isBefore(parseISO(cartDate), startOfToday()));
   const preferredOutletId = cartOutlet?.id ?? currentLocation?.id;
-  const bookingOutlet = serviceOutlets?.find((outlet) => outlet.id === preferredOutletId) ?? null;
+  // When only one branch offers the service (and there's no cart), book there
+  const onlyOutlet = !cartOutlet && serviceOutlets?.length === 1 ? serviceOutlets[0] : null;
+  const bookingOutlet = serviceOutlets?.find((outlet) => outlet.id === preferredOutletId) ?? onlyOutlet;
   const notOfferedAtCartOutlet = Boolean(cartOutlet && serviceOutlets && !bookingOutlet);
+  const notOfferedAtLocation = Boolean(!cartOutlet && currentLocation && serviceOutlets && !bookingOutlet);
 
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -136,7 +139,11 @@ export default function ScheduleView({
       ? "Loading branches..."
       : outletsError
         ? "Could not load branches for this service. Please try again."
-        : "Choose a branch above to see available time slots"
+        : serviceOutlets?.length === 0
+          ? "This service isn't available at any branch right now."
+          : notOfferedAtLocation
+            ? `This service isn't offered at ${currentLocation?.name}. Choose another branch above to see available time slots.`
+            : "Choose a branch above to see available time slots"
     : slotsLoading
       ? "Loading time slots..."
       : slotsError

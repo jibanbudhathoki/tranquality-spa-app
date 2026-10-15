@@ -2,6 +2,7 @@ import 'server-only';
 
 import { Service, ServiceResponse } from '@/types/service.types';
 import { appointmentServiceFetch } from './appointment-service';
+import { ApiError } from './http';
 
 const SERVICES_REVALIDATE_SECONDS = 60 * 60;
 
@@ -45,14 +46,20 @@ export function groupServices(raw: ServiceResponse[]): Service[] {
   }));
 }
 
+// All services, or only those a branch offers (GET /GetServiceListForApp?branchId=TSN).
 // Returns [] when the API is unreachable so the page still renders.
-export async function getServices(): Promise<Service[]> {
+export async function getServices(branchId?: string): Promise<Service[]> {
+  const path = branchId
+    ? `/GetServiceListForApp?branchId=${encodeURIComponent(branchId)}`
+    : '/GetServiceListForApp';
   try {
-    const services = await appointmentServiceFetch<ServiceResponse[]>('/GetServiceListForApp', {
+    const services = await appointmentServiceFetch<ServiceResponse[]>(path, {
       next: { revalidate: SERVICES_REVALIDATE_SECONDS, tags: ['services'] },
     });
     return groupServices(services);
   } catch (error) {
+    // A branch with no services answers 400 "No Services found."
+    if (branchId && error instanceof ApiError && error.status === 400) return [];
     console.error('Failed to load services', error);
     return [];
   }

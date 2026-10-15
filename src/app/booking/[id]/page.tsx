@@ -1,8 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ServiceDetailPageContent } from '@/components/booking/ServiceDetailClient';
 import { getServices } from '@/server/services';
+import { getSessionToken } from '@/server/session';
+import { loginUrl } from '@/lib/utils';
 
 interface ServiceDetailPageProps {
   params: Promise<{ id: string }>; // API service id of one duration, e.g. "1" = Balinese 90 min
@@ -24,7 +26,11 @@ export async function generateMetadata({ params }: ServiceDetailPageProps): Prom
 }
 
 export default async function ServiceDetailPage({ params }: ServiceDetailPageProps) {
-  const found = await findService((await params).id);
+  const { id } = await params;
+  // Booking needs an account, so send guests to log in first and bring them back here
+  if (!(await getSessionToken())) redirect(loginUrl(`/booking/${id}`));
+
+  const found = await findService(id);
   if (!found) notFound();
   return <ServiceDetailPageContent service={found.service} option={found.option} />;
 }

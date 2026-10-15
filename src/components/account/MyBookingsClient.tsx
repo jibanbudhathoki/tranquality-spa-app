@@ -1,18 +1,20 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
-import { format, parseISO } from 'date-fns';
-import { CalendarDays, CheckCircle2, Clock, Hourglass, MapPin, ShoppingBag, Users } from 'lucide-react';
+import { format, formatDistanceToNowStrict, isBefore, isToday, isTomorrow, parse, parseISO } from 'date-fns';
+import { CalendarDays, CheckCircle2, Clock, Hourglass, MapPin, ShoppingBag, Sparkles, Users } from 'lucide-react';
 import AccountPageLayout from '@/components/account/AccountPageLayout';
+import BookingDateFilter, { ALL_DATES, DateFilter, isFiltering, matchesDateFilter } from '@/components/account/BookingDateFilter';
+import { Button } from '@/components/ui/Button';
 import { SERVICE_FALLBACK_IMAGE } from '@/components/booking/ServiceCard';
 import { useSession } from '@/hooks/use-auth';
 import { usePendingCarts, useUpcomingAppointments } from '@/hooks/use-my-bookings';
 import { getApiErrorMessage } from '@/api/client';
-import { formatDuration, loginUrl } from '@/lib/utils';
+import { cn, formatDuration, loginUrl } from '@/lib/utils';
 import { Cart } from '@/types/cart.types';
 import { Appointment } from '@/types/appointment.types';
 
@@ -97,7 +99,7 @@ function BookingCard({ booking }: { booking: Cart }) {
   );
 }
 
-function AppointmentCard({ appointment }: { appointment: Appointment }) {
+function AppointmentCard({ appointment, showDate = true }: { appointment: Appointment; showDate?: boolean }) {
   return (
     <div className={`${CARD_CLASS} p-4 sm:p-5 flex items-center gap-4`}>
       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[16px] overflow-hidden shrink-0 bg-neutral-100">
@@ -118,10 +120,12 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
           </span>
         </div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-neutral-600">
-          <span className="flex items-center gap-1.5">
-            <CalendarDays className="w-3.5 h-3.5 text-[#01652f]" />
-            {format(parseISO(appointment.date), 'EEE, d MMMM yyyy')}
-          </span>
+          {showDate && (
+            <span className="flex items-center gap-1.5">
+              <CalendarDays className="w-3.5 h-3.5 text-[#01652f]" />
+              {format(parseISO(appointment.date), 'EEE, d MMMM yyyy')}
+            </span>
+          )}
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#01652f]" />
             {appointment.time}
@@ -137,14 +141,89 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
   );
 }
 
-function SectionHeading({ title, count }: { title: string; count?: number }) {
+// "06:00 AM" on its date, for "in 3 hours"
+function appointmentStart(appointment: Appointment): Date {
+  return parse(appointment.time, 'hh:mm a', parseISO(appointment.date));
+}
+
+function dayLabel(date: string): string {
+  const day = parseISO(date);
+  if (isToday(day)) return `Today · ${format(day, 'EEE, d MMMM')}`;
+  if (isTomorrow(day)) return `Tomorrow · ${format(day, 'EEE, d MMMM')}`;
+  return format(day, 'EEEE, d MMMM yyyy');
+}
+
+// The soonest appointment that hasn't started, highlighted above the list
+function NextAppointmentCard({ appointment }: { appointment: Appointment }) {
+  const start = appointmentStart(appointment);
+  const startsIn = Number.isNaN(start.getTime()) ? null : formatDistanceToNowStrict(start, { addSuffix: true });
+
   return (
-    <h2 className="text-left text-[17px] font-semibold text-neutral-900 flex items-center gap-2">
-      {title}
-      {count !== undefined && count > 0 && (
-        <span className="px-2 py-0.5 rounded-full bg-[#01652f]/10 text-[#01652f] text-[11.5px] font-bold">{count}</span>
+    <div className="rounded-[28px] bg-[#01652f] text-white p-5 sm:p-6 shadow-[0_24px_64px_rgba(1,101,47,0.25)] text-left flex items-center gap-4 sm:gap-5">
+      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[16px] overflow-hidden shrink-0 bg-white/10">
+        <Image src={appointment.image ?? SERVICE_FALLBACK_IMAGE} alt={appointment.title} fill sizes="80px" className="object-cover" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/75">
+          <Sparkles className="size-3.5" />
+          Next appointment{startsIn && ` · ${startsIn}`}
+        </p>
+        <p className="mt-1 text-[18px] sm:text-[20px] font-semibold truncate">{appointment.title}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-white/85">
+          <span className="flex items-center gap-1.5">
+            <CalendarDays className="w-3.5 h-3.5" />
+            {format(parseISO(appointment.date), 'EEE, d MMMM')} at {appointment.time}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            {appointment.outlet.name}
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+type BookingsTab = 'upcoming' | 'pending';
+
+function TabButton({
+  active,
+  count,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  count?: number;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="unstyled"
+      size="auto"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cn(
+        'relative flex-1 h-11 rounded-full text-[13.5px] font-semibold transition cursor-pointer select-none inline-flex items-center justify-center gap-2',
+        active ? 'text-white' : 'text-neutral-600 hover:text-neutral-900',
       )}
-    </h2>
+    >
+      {active && (
+        <motion.span layoutId="bookingsTab" className="absolute inset-0 rounded-full bg-[#01652f] shadow-sm" />
+      )}
+      <span className="relative">{children}</span>
+      {count !== undefined && (
+        <span
+          className={cn(
+            'relative min-w-5 px-1.5 py-0.5 rounded-full text-[11px] font-bold',
+            active ? 'bg-white/20 text-white' : 'bg-[#01652f]/10 text-[#01652f]',
+          )}
+        >
+          {count}
+        </span>
+      )}
+    </Button>
   );
 }
 
@@ -156,12 +235,35 @@ function SectionMessage({ children, tone = 'muted' }: { children: React.ReactNod
   );
 }
 
+function ClearFilterMessage({ children, onClear }: { children: React.ReactNode; onClear: () => void }) {
+  return (
+    <div className={`${CARD_CLASS} px-6 py-10 text-center`}>
+      <p className="text-[13px] text-neutral-500">{children}</p>
+      <Button
+        variant="unstyled"
+        size="auto"
+        onClick={onClear}
+        className="mt-3 text-[12.5px] text-[#01652f] font-bold underline cursor-pointer"
+      >
+        Show all dates
+      </Button>
+    </div>
+  );
+}
+
 export function MyBookingsPageContent() {
   const router = useRouter();
-  const justConfirmed = useSearchParams().get('confirmed') === '1';
+  const searchParams = useSearchParams();
+  const justConfirmed = searchParams.get('confirmed') === '1';
   const { data: user, isPending: isSessionLoading } = useSession();
   const appointmentsQuery = useUpcomingAppointments(Boolean(user));
   const pendingQuery = usePendingCarts(Boolean(user));
+
+  // A just-confirmed cart is awaiting approval, so open that tab
+  const [tab, setTab] = useState<BookingsTab>(
+    justConfirmed || searchParams.get('tab') === 'pending' ? 'pending' : 'upcoming',
+  );
+  const [dateFilter, setDateFilter] = useState<DateFilter>(ALL_DATES);
 
   useEffect(() => {
     if (!isSessionLoading && !user) router.replace(loginUrl('/account/bookings'));
@@ -172,6 +274,20 @@ export function MyBookingsPageContent() {
   const isLoaded = Boolean(user) && !appointmentsQuery.isPending && !pendingQuery.isPending;
   const hasNothing =
     isLoaded && !appointmentsQuery.error && !pendingQuery.error && appointments.length === 0 && pending.length === 0;
+
+  const filtering = isFiltering(dateFilter);
+  const shownAppointments = appointments.filter((a) => matchesDateFilter(a.date, dateFilter));
+  const shownPending = pending.filter((b) => matchesDateFilter(b.date, dateFilter));
+
+  // Appointments arrive soonest first; group them by day
+  const appointmentDays = shownAppointments.reduce<{ date: string; items: Appointment[] }[]>((days, appointment) => {
+    const last = days[days.length - 1];
+    if (last?.date === appointment.date) last.items.push(appointment);
+    else days.push({ date: appointment.date, items: [appointment] });
+    return days;
+  }, []);
+  const now = new Date();
+  const nextAppointment = appointments.find((a) => !isBefore(appointmentStart(a), now));
 
   return (
     <AccountPageLayout id="my-bookings-page-root">
@@ -222,33 +338,75 @@ export function MyBookingsPageContent() {
           </div>
         ) : (
           <>
-            {/* Approved by the spa */}
-            <section className="space-y-3">
-              <SectionHeading title="Upcoming Appointments" count={appointments.length} />
-              {appointmentsQuery.error ? (
-                <SectionMessage tone="error">
-                  {getApiErrorMessage(appointmentsQuery.error, 'Could not load your appointments. Please try again.')}
-                </SectionMessage>
-              ) : appointments.length === 0 ? (
-                <SectionMessage>No upcoming appointments yet. They appear here once the spa approves a booking.</SectionMessage>
-              ) : (
-                appointments.map((appointment) => <AppointmentCard key={appointment.id} appointment={appointment} />)
-              )}
-            </section>
+            {/* Upcoming (approved) vs awaiting approval; counts follow the date filter */}
+            <div role="tablist" aria-label="Bookings" className="flex gap-1 p-1 rounded-full bg-white border border-[#ECE5DB] shadow-xs">
+              <TabButton active={tab === 'upcoming'} count={shownAppointments.length} onClick={() => setTab('upcoming')}>
+                Upcoming
+              </TabButton>
+              <TabButton active={tab === 'pending'} count={shownPending.length} onClick={() => setTab('pending')}>
+                Awaiting Approval
+              </TabButton>
+            </div>
 
-            {/* Confirmed carts still waiting for staff */}
-            <section className="space-y-3 pt-2">
-              <SectionHeading title="Awaiting Approval" count={pending.length} />
-              {pendingQuery.error ? (
-                <SectionMessage tone="error">
-                  {getApiErrorMessage(pendingQuery.error, 'Could not load your bookings. Please try again.')}
-                </SectionMessage>
-              ) : pending.length === 0 ? (
-                <SectionMessage>Nothing waiting for approval.</SectionMessage>
-              ) : (
-                pending.map((booking) => <BookingCard key={booking.id} booking={booking} />)
-              )}
-            </section>
+            <BookingDateFilter value={dateFilter} onChange={setDateFilter} />
+
+            {tab === 'upcoming' ? (
+              <section role="tabpanel" aria-label="Upcoming appointments" className="space-y-5">
+                {appointmentsQuery.error ? (
+                  <SectionMessage tone="error">
+                    {getApiErrorMessage(appointmentsQuery.error, 'Could not load your appointments. Please try again.')}
+                  </SectionMessage>
+                ) : appointments.length === 0 ? (
+                  <SectionMessage>
+                    No upcoming appointments yet. They appear here once the spa approves a booking.
+                    {pending.length > 0 && ` You have ${pending.length} awaiting approval.`}
+                  </SectionMessage>
+                ) : shownAppointments.length === 0 ? (
+                  <ClearFilterMessage onClear={() => setDateFilter(ALL_DATES)}>
+                    No appointments in these dates.
+                  </ClearFilterMessage>
+                ) : (
+                  <>
+                    {!filtering && nextAppointment && <NextAppointmentCard appointment={nextAppointment} />}
+                    {appointmentDays.map((day) => (
+                      <div key={day.date} className="space-y-2.5">
+                        <h2 className="text-left text-[13px] font-bold uppercase tracking-widest text-[#556259] flex items-center gap-2">
+                          <CalendarDays className="w-4 h-4 text-[#01652f]" />
+                          {dayLabel(day.date)}
+                          <span className="font-semibold normal-case tracking-normal text-neutral-400">
+                            · {day.items.length} {day.items.length === 1 ? 'appointment' : 'appointments'}
+                          </span>
+                        </h2>
+                        {day.items.map((appointment) => (
+                          <AppointmentCard key={appointment.id} appointment={appointment} showDate={false} />
+                        ))}
+                      </div>
+                    ))}
+                  </>
+                )}
+              </section>
+            ) : (
+              <section role="tabpanel" aria-label="Awaiting approval" className="space-y-3">
+                {pendingQuery.error ? (
+                  <SectionMessage tone="error">
+                    {getApiErrorMessage(pendingQuery.error, 'Could not load your bookings. Please try again.')}
+                  </SectionMessage>
+                ) : pending.length === 0 ? (
+                  <SectionMessage>Nothing waiting for approval.</SectionMessage>
+                ) : shownPending.length === 0 ? (
+                  <ClearFilterMessage onClear={() => setDateFilter(ALL_DATES)}>
+                    No bookings awaiting approval in these dates.
+                  </ClearFilterMessage>
+                ) : (
+                  <>
+                    <p className="text-left text-[12.5px] text-[#556259]">
+                      The spa reviews each booking. Once approved it moves to Upcoming and you can pay.
+                    </p>
+                    {shownPending.map((booking) => <BookingCard key={booking.id} booking={booking} />)}
+                  </>
+                )}
+              </section>
+            )}
           </>
         )}
       </motion.div>

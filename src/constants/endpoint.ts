@@ -20,6 +20,7 @@ export const ENDPOINTS = {
     purchase: '/memberships/purchase',
   },
   // Next.js route handlers in src/app/api (proxy the Appointment Service server-side)
+  services: '/services',
   serviceOutlets: '/service-outlets',
   appointments: {
     upcoming: '/appointments/upcoming',

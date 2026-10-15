@@ -8,17 +8,23 @@ import { MapPin } from "lucide-react";
 import { useSpa } from "@/providers/spa-provider";
 import { Service } from "@/types/service.types";
 import { Container } from "@/components/ui/Container";
+import { useBranchServices } from "@/hooks/use-services";
+
+const SIGNATURE_SERVICE_COUNT = 3;
 
 interface SignatureServicesSectionProps {
-  services: Service[];
+  initialServices: { branchId?: string; services: Service[] }; // server-rendered list for the default branch
   onOpenLocationModal: () => void;
 }
 
 export default function SignatureServicesSection({
-  services,
+  initialServices,
   onOpenLocationModal,
 }: SignatureServicesSectionProps) {
   const { currentLocation } = useSpa();
+  // Services offered at the selected location; the first few with images are the signature ones
+  const { data: branchServices = [] } = useBranchServices(currentLocation?.id, initialServices);
+  const services = branchServices.filter((service) => service.image).slice(0, SIGNATURE_SERVICE_COUNT);
 
   return (
     <section className="py-20 bg-[#ECEEEF]" id="signature-services">

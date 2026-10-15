@@ -20,13 +20,13 @@ import { Service } from '@/types/service.types';
 import { Banner, Partner, Testimonial } from '@/types/cms.types';
 
 interface HomePageContentProps {
-  signatureServices: Service[];
+  initialServices: { branchId?: string; services: Service[] }; // server-rendered list for the default branch
   banners: Banner[];
   testimonials: Testimonial[];
   partners: Partner[];
 }
 
-export function HomePageContent({ signatureServices, banners, testimonials, partners }: HomePageContentProps) {
+export function HomePageContent({ initialServices, banners, testimonials, partners }: HomePageContentProps) {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   const handleOpenLocationModal = () => setIsLocationModalOpen(true);
@@ -40,7 +40,7 @@ export function HomePageContent({ signatureServices, banners, testimonials, part
       <SpecialOffersSection onOpenLocationModal={handleOpenLocationModal} />
       <MembershipPrivilegesSection />
       <FindSpaNearMeSection />
-      <SignatureServicesSection services={signatureServices} onOpenLocationModal={handleOpenLocationModal} />
+      <SignatureServicesSection initialServices={initialServices} onOpenLocationModal={handleOpenLocationModal} />
       <DualActionBannerSection />
       <TrustedBrandsSection partners={partners} />
       <WarmCtaBanner />

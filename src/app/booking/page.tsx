@@ -1,6 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 import { BookingPageContent } from '@/components/booking/BookingClient';
+import { getOutlets } from '@/server/outlets';
 import { getServices } from '@/server/services';
 
 interface BookingPageProps {
@@ -12,6 +13,8 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   const { serviceId } = await searchParams;
   if (serviceId && /^\d+$/.test(serviceId)) redirect(`/booking/${serviceId}`);
 
-  const services = await getServices();
-  return <BookingPageContent services={services} />;
+  // Pre-render the default branch's services (the site-wide location starts at the first outlet)
+  const defaultBranchId = (await getOutlets())[0]?.id;
+  const services = await getServices(defaultBranchId);
+  return <BookingPageContent initialServices={{ branchId: defaultBranchId, services }} />;
 }

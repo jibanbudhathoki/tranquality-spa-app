@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import ScheduleView from '@/components/booking/ScheduleView';
 import BookingPageShell from '@/components/booking/BookingPageShell';
-import { useSpa } from '@/providers/spa-provider';
+import { useSession } from '@/hooks/use-auth';
 import { loginUrl } from '@/lib/utils';
 import { Service, ServiceOption } from '@/types/service.types';
 
@@ -17,7 +17,13 @@ interface ServiceDetailPageContentProps {
 // A service's own page: choose branch, date, time and guests, then add it to the cart
 export function ServiceDetailPageContent({ service, option }: ServiceDetailPageContentProps) {
   const router = useRouter();
-  const { user } = useSpa();
+  const { data: user, isPending: isSessionLoading } = useSession();
+  const loginRedirect = loginUrl(`/booking/${option.id}`);
+
+  // The page already redirects guests server-side; this catches an expired session cookie (session returns null)
+  useEffect(() => {
+    if (!isSessionLoading && user === null) router.replace(loginRedirect);
+  }, [isSessionLoading, user, router, loginRedirect]);
 
   const [activeTab, setActiveTab] = useState<'benefits' | 'expect'>('benefits');
   const [selectedDate, setSelectedDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
@@ -41,7 +47,7 @@ export function ServiceDetailPageContent({ service, option }: ServiceDetailPageC
         setValidationError={setValidationError}
         ensureLoggedIn={() => {
           if (user) return true;
-          router.push(loginUrl(`/booking/${option.id}`));
+          router.push(loginRedirect);
           return false;
         }}
       />
