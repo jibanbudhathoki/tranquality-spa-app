@@ -23,6 +23,8 @@ export const ENDPOINTS = {
   serviceOutlets: '/service-outlets',
   cart: {
     root: '/cart',
+    confirm: '/cart/confirm',
+    pending: '/cart/pending',
     items: '/cart/items',
     item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
   },

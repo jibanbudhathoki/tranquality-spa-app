@@ -148,12 +148,12 @@ export default function Header() {
                           <span>My Profile</span>
                         </Link>
                         <Link
-                          href="/booking"
+                          href="/account/bookings"
                           onClick={handleLinkClick}
                           className="flex items-center gap-2 px-3 py-2 text-xs text-neutral-700 hover:bg-[#01652F]/5 hover:text-primary rounded"
                         >
                           <Calendar className="w-4 h-4 text-neutral-400" />
-                          <span>My Appointments</span>
+                          <span>My Bookings</span>
                         </Link>
                         <Link
                           href="/membership"
@@ -306,11 +306,11 @@ export default function Header() {
                         Profile
                       </Link>
                       <Link
-                        href="/booking"
+                        href="/account/bookings"
                         onClick={handleLinkClick}
                         className="bg-neutral-50 hover:bg-[#01652F]/5 text-neutral-700 border border-neutral-200 p-2 rounded flex items-center justify-center gap-1"
                       >
-                        Appointments
+                        Bookings
                       </Link>
                       <Button variant="unstyled" size="auto"
                         onClick={() => {

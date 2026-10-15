@@ -23,6 +23,7 @@ import {
   Plus,
   Users,
   CheckCircle2,
+  Lock,
   ShoppingBag,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -62,7 +63,7 @@ export default function ScheduleView({
   serviceOptionId,
   activeTab,
   setActiveTab,
-  selectedDate,
+  selectedDate: chosenDate,
   setSelectedDate,
   selectedTimeSlot,
   setSelectedTimeSlot,
@@ -81,6 +82,10 @@ export default function ScheduleView({
   // With an open cart the branch is locked to the cart's branch
   const { cart, addToCart, isAdding, openCart } = useCart();
   const cartOutlet = cart?.outlet ?? null;
+  // With an open cart the date is locked to the cart's date too
+  const cartDate = cart?.date || null;
+  const selectedDate = cartDate ?? chosenDate;
+  const cartDateHasPassed = Boolean(cartDate && isBefore(parseISO(cartDate), startOfToday()));
   const preferredOutletId = cartOutlet?.id ?? currentLocation?.id;
   const bookingOutlet = serviceOutlets?.find((outlet) => outlet.id === preferredOutletId) ?? null;
   const notOfferedAtCartOutlet = Boolean(cartOutlet && serviceOutlets && !bookingOutlet);
@@ -123,7 +128,9 @@ export default function ScheduleView({
     (slot) => !isBefore(parse(slot.start, "hh:mm a", parseISO(selectedDate)), now),
   );
 
-  const slotNotice = notOfferedAtCartOutlet
+  const slotNotice = cartDateHasPassed
+    ? "Your cart's date has already passed. Clear your cart to choose a new date."
+    : notOfferedAtCartOutlet
     ? `This service isn't offered at ${cartOutlet?.name}, where your cart is. Complete or clear your cart to book at another branch.`
     : !bookingOutlet
     ? outletsLoading
@@ -387,69 +394,84 @@ export default function ScheduleView({
               Select Slot
             </h3>
 
-            {/* Month header control */}
-            <div className="flex items-center justify-between select-none">
-              <div className="flex items-center gap-3">
-                <Button variant="unstyled" size="auto"
-                  onClick={() => setWindowStart((prev) => {
-                    const earlier = addDays(prev, -DAYS_SHOWN);
-                    return isBefore(earlier, today) ? today : earlier;
-                  })}
-                  disabled={isSameDay(windowStart, today)}
-                  aria-label="Earlier dates"
-                  className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer disabled:opacity-30 disabled:cursor-default"
-                >
-                  <ChevronLeft className="w-5 h-5 text-neutral-600" />
-                </Button>
-                <span className="font-sans font-bold text-[14px] text-neutral-800 uppercase tracking-widest min-w-[110px] text-center">
-                  {format(windowStart, "MMMM yyyy")}
-                </span>
-                <Button variant="unstyled" size="auto"
-                  onClick={() => setWindowStart((prev) => addDays(prev, DAYS_SHOWN))}
-                  aria-label="Later dates"
-                  className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5 text-neutral-600" />
-                </Button>
+            {cartDate ? (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="inline-flex items-center gap-3 self-start bg-[#01652f] text-white rounded-full pl-4 pr-5 py-2.5 shadow-md select-none">
+                  <Calendar className="w-4 h-4" />
+                  <span className="text-[13.5px] font-semibold">{format(parseISO(cartDate), "EEEE, d MMMM yyyy")}</span>
+                  <Lock className="w-3.5 h-3.5 text-white/80" />
+                </div>
+                <p className="text-[12.5px] text-[#556259]">
+                  Your cart is booked for this date. Complete or clear your cart to choose another date.
+                </p>
               </div>
-
-              {/* Green Calendar Icon */}
-              <div className="p-1.5 rounded-lg bg-[#01652f]/5 text-[#01652f]">
-                <Calendar className="w-5 h-5" />
-              </div>
-            </div>
-
-            {/* Horizontal Date circles list */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-none scroll-smooth">
-              {visibleDays.map((day) => {
-                const isoDate = format(day, "yyyy-MM-dd");
-                const isSel = selectedDate === isoDate;
-                return (
+            ) : (
+              <>
+              {/* Month header control */}
+              <div className="flex items-center justify-between select-none">
+                <div className="flex items-center gap-3">
                   <Button variant="unstyled" size="auto"
-                    key={isoDate}
-                    onClick={() => {
-                      setSelectedDate(isoDate);
-                      setSelectedTimeSlot("");
-                      setValidationError("");
-                    }}
-                    className={`w-12 h-12 rounded-full flex flex-col items-center justify-center shrink-0 border transition-all cursor-pointer select-none ${
-                      isSel
-                        ? "bg-[#01652f] text-white border-[#01652f] font-bold shadow-md scale-102"
-                        : "bg-white text-neutral-800 border-[#DDD7CD] hover:bg-neutral-50"
-                    }`}
+                    onClick={() => setWindowStart((prev) => {
+                      const earlier = addDays(prev, -DAYS_SHOWN);
+                      return isBefore(earlier, today) ? today : earlier;
+                    })}
+                    disabled={isSameDay(windowStart, today)}
+                    aria-label="Earlier dates"
+                    className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer disabled:opacity-30 disabled:cursor-default"
                   >
-                    <span className="text-[11px] font-bold leading-none">
-                      {format(day, "d")}
-                    </span>
-                    <span
-                      className={`text-[8.5px] uppercase mt-0.5 ${isSel ? "text-white/80" : "text-neutral-500"}`}
-                    >
-                      {format(day, "EEE")}
-                    </span>
+                    <ChevronLeft className="w-5 h-5 text-neutral-600" />
                   </Button>
-                );
-              })}
-            </div>
+                  <span className="font-sans font-bold text-[14px] text-neutral-800 uppercase tracking-widest min-w-[110px] text-center">
+                    {format(windowStart, "MMMM yyyy")}
+                  </span>
+                  <Button variant="unstyled" size="auto"
+                    onClick={() => setWindowStart((prev) => addDays(prev, DAYS_SHOWN))}
+                    aria-label="Later dates"
+                    className="p-1 hover:bg-[#EAE5DB]/65 rounded-full transition cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5 text-neutral-600" />
+                  </Button>
+                </div>
+
+                {/* Green Calendar Icon */}
+                <div className="p-1.5 rounded-lg bg-[#01652f]/5 text-[#01652f]">
+                  <Calendar className="w-5 h-5" />
+                </div>
+              </div>
+
+              {/* Horizontal Date circles list */}
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-none scroll-smooth">
+                {visibleDays.map((day) => {
+                  const isoDate = format(day, "yyyy-MM-dd");
+                  const isSel = selectedDate === isoDate;
+                  return (
+                    <Button variant="unstyled" size="auto"
+                      key={isoDate}
+                      onClick={() => {
+                        setSelectedDate(isoDate);
+                        setSelectedTimeSlot("");
+                        setValidationError("");
+                      }}
+                      className={`w-12 h-12 rounded-full flex flex-col items-center justify-center shrink-0 border transition-all cursor-pointer select-none ${
+                        isSel
+                          ? "bg-[#01652f] text-white border-[#01652f] font-bold shadow-md scale-102"
+                          : "bg-white text-neutral-800 border-[#DDD7CD] hover:bg-neutral-50"
+                      }`}
+                    >
+                      <span className="text-[11px] font-bold leading-none">
+                        {format(day, "d")}
+                      </span>
+                      <span
+                        className={`text-[8.5px] uppercase mt-0.5 ${isSel ? "text-white/80" : "text-neutral-500"}`}
+                      >
+                        {format(day, "EEE")}
+                      </span>
+                    </Button>
+                  );
+                })}
+              </div>
+              </>
+            )}
 
             {/* Available Slot display */}
             <div className="pt-2">

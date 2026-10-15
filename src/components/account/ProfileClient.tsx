@@ -13,7 +13,7 @@ import { loginUrl } from '@/lib/utils';
 import { UserSession } from '@/types/auth.types';
 
 const QUICK_LINKS = [
-  { href: '/booking', label: 'My Appointments', icon: Calendar },
+  { href: '/account/bookings', label: 'My Bookings', icon: Calendar },
   { href: '/membership', label: 'My Memberships', icon: Award },
   { href: '/gift-cards', label: 'Gift Wellness Cards', icon: Gift },
 ];

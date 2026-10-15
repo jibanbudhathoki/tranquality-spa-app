@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addCartItem, clearCart, getCart, removeCartItem, updateCartItem } from '@/api/cart.api';
+import { format, parseISO } from 'date-fns';
+import { addCartItem, clearCart, confirmCart, getCart, removeCartItem, updateCartItem } from '@/api/cart.api';
 import { queryKeys } from '@/constants/query-keys';
 import { useSpa } from '@/providers/spa-provider';
 import { Cart } from '@/types/cart.types';
@@ -29,6 +30,8 @@ interface CartContextProps {
   updateItemQuantity: (serviceId: number, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   clearCart: () => Promise<void>;
+  confirmCart: () => Promise<void>; // submit for staff approval
+  isConfirming: boolean;
   isUpdating: boolean; // an update, remove or clear is in progress
   isOpen: boolean;
   openCart: () => void;
@@ -58,6 +61,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateMutation = useMutation({ mutationFn: updateCartItem, onSettled: refreshCart });
   const removeMutation = useMutation({ mutationFn: removeCartItem, onSettled: refreshCart });
   const clearMutation = useMutation({ mutationFn: clearCart, onSettled: refreshCart });
+  // A confirmed cart leaves GetCart (unlocking branch and date) and appears in the pending list
+  const confirmMutation = useMutation({
+    mutationFn: confirmCart,
+    onSettled: () => {
+      refreshCart();
+      queryClient.invalidateQueries({ queryKey: queryKeys.pendingCarts });
+    },
+  });
 
   const addToCart = async ({ outlet, serviceId, date, time, quantity }: AddToCartInput) => {
     if (!user) throw new Error('Please log in to book.');
@@ -65,6 +76,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const current = await queryClient.fetchQuery({ queryKey: queryKeys.cart, queryFn: getCart, staleTime: 0 });
     if (current && current.outlet.id !== outlet.id) {
       throw new Error(`Your cart is at ${current.outlet.name}. Complete or clear it to book at another branch.`);
+    }
+    if (current?.date && current.date !== date) {
+      throw new Error('Your cart is booked for another date. Complete or clear it to book a different date.');
     }
 
     await mutateAsync({ serviceId, outletId: outlet.id, date, time, quantity, newCart: !current });
@@ -78,7 +92,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ? (outlets.find((outlet) => outlet.id === activeCart.outlet.id) ?? activeCart.outlet)
     : null;
   const lockMessage = lockedOutlet
-    ? `Your cart is at ${lockedOutlet.name}. Complete or clear your cart to choose another branch.`
+    ? `Your cart is at ${lockedOutlet.name}${activeCart?.date ? ` on ${format(parseISO(activeCart.date), 'd MMM yyyy')}` : ''}. Complete or clear your cart to choose another branch or date.`
     : null;
 
   // Keep the site-wide location on the cart's branch
@@ -106,6 +120,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart: async () => {
           await clearMutation.mutateAsync();
         },
+        confirmCart: async () => {
+          await confirmMutation.mutateAsync();
+        },
+        isConfirming: confirmMutation.isPending,
         isUpdating: updateMutation.isPending || removeMutation.isPending || clearMutation.isPending,
         isOpen,
         openCart: () => setOpen(true),

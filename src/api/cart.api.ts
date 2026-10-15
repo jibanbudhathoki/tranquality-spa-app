@@ -22,3 +22,12 @@ export const removeCartItem = async (itemId: string): Promise<void> => {
 export const clearCart = async (): Promise<void> => {
   await api.delete(ENDPOINTS.cart.root);
 };
+
+export const confirmCart = async (): Promise<void> => {
+  await api.post(ENDPOINTS.cart.confirm);
+};
+
+export const getPendingCarts = async (): Promise<Cart[]> => {
+  const response = await api.get<{ carts: Cart[] }>(ENDPOINTS.cart.pending);
+  return response.data.carts;
+};

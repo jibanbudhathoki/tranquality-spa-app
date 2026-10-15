@@ -14,6 +14,7 @@ export const queryKeys = {
     detail: (id: string | undefined) => ['membership', id] as const,
   },
   cart: ['cart'] as const,
+  pendingCarts: ['pending-carts'] as const,
   serviceOutlets: (serviceId: number | undefined) => ['service-outlets', serviceId] as const,
   timeSlots: (serviceId: number | undefined, outletId: string | undefined, date: string | undefined) =>
     ['time-slots', serviceId, outletId, date] as const,

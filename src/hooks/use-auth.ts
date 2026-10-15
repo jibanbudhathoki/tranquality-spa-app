@@ -18,6 +18,7 @@ function useSetSessionUser() {
     queryClient.setQueryData(queryKeys.auth.user, user);
     // The cart belongs to the booking customer, which may have changed (login, logout, new phone number)
     queryClient.removeQueries({ queryKey: queryKeys.cart });
+    queryClient.removeQueries({ queryKey: queryKeys.pendingCarts });
   };
 }
 

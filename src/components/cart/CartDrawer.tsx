@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -86,20 +87,33 @@ function CartItemRow({ item, disabled, onChangeGuests, onRemove }: CartItemRowPr
             <Plus className="size-3.5" />
           </Button>
         </div>
-        <p className="text-[14px] font-bold text-[#01652f] whitespace-nowrap">Rs {item.price * item.quantity}</p>
+        <p className="text-[14px] font-bold text-[#01652f] whitespace-nowrap">Rs {item.total}</p>
       </div>
     </div>
   );
 }
 
 export default function CartDrawer() {
-  const { cart, isOpen, setOpen, isCartLoading, cartError, updateItemQuantity, removeItem, clearCart, isUpdating } =
-    useCart();
+  const router = useRouter();
+  const {
+    cart,
+    isOpen,
+    setOpen,
+    isCartLoading,
+    cartError,
+    updateItemQuantity,
+    removeItem,
+    clearCart,
+    confirmCart,
+    isConfirming,
+    isUpdating,
+  } = useCart();
   const [actionError, setActionError] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
 
   const items = cart?.items ?? [];
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = cart?.total ?? 0;
+  const isBusy = isUpdating || isConfirming;
 
   const run = async (action: () => Promise<void>, fallback: string) => {
     setActionError('');
@@ -156,11 +170,11 @@ export default function CartDrawer() {
               <p className="mt-1 text-[12.5px] text-neutral-500">Choose a treatment and time to get started.</p>
             </div>
           ) : (
-            items.map((item) => (
+            items.map((item, index) => (
               <CartItemRow
-                key={item.id}
+                key={`${item.id}-${index}`}
                 item={item}
-                disabled={isUpdating}
+                disabled={isBusy}
                 onChangeGuests={(quantity) =>
                   run(() => updateItemQuantity(item.serviceOptionId, quantity), 'Could not update this item. Please try again.')
                 }
@@ -189,16 +203,24 @@ export default function CartDrawer() {
           </Link>
           {items.length > 0 && (
             <>
-              {/* TODO: wire up confirmCart once that API is integrated */}
               <Button
                 variant="unstyled"
                 size="auto"
-                disabled
-                className="w-full h-[48px] rounded-[14px] bg-[#01652f] text-white text-[14px] font-semibold disabled:bg-neutral-300 disabled:cursor-not-allowed"
+                disabled={isBusy}
+                onClick={() =>
+                  run(async () => {
+                    await confirmCart();
+                    handleOpenChange(false);
+                    router.push('/account/bookings?confirmed=1');
+                  }, 'Could not confirm your booking. Please try again.')
+                }
+                className="w-full h-[48px] rounded-[14px] bg-[#01652f] hover:bg-[#014e24] text-white text-[14px] font-semibold shadow-md transition cursor-pointer disabled:bg-neutral-300 disabled:cursor-default"
               >
-                Proceed to Checkout
+                {isConfirming ? 'Confirming...' : 'Confirm Booking'}
               </Button>
-              <p className="text-[11.5px] text-neutral-500 text-center">Checkout is coming soon.</p>
+              <p className="text-[11.5px] text-neutral-500 text-center">
+                The spa will review your booking. You can pay once it&apos;s approved.
+              </p>
             </>
           )}
 
@@ -212,7 +234,7 @@ export default function CartDrawer() {
                     variant="unstyled"
                     size="auto"
                     onClick={() => setConfirmClear(false)}
-                    disabled={isUpdating}
+                    disabled={isBusy}
                     className="h-8 px-3 rounded-[10px] bg-white border border-[#DDD7CD] text-[12px] font-semibold text-neutral-700 cursor-pointer"
                   >
                     Cancel
@@ -226,7 +248,7 @@ export default function CartDrawer() {
                         setConfirmClear(false);
                       }, 'Could not clear your cart. Please try again.')
                     }
-                    disabled={isUpdating}
+                    disabled={isBusy}
                     className="h-8 px-3 rounded-[10px] bg-red-600 hover:bg-red-700 text-[12px] font-semibold text-white cursor-pointer disabled:opacity-60"
                   >
                     {isUpdating ? 'Clearing...' : 'Clear Cart'}
@@ -238,7 +260,7 @@ export default function CartDrawer() {
                 variant="unstyled"
                 size="auto"
                 onClick={() => setConfirmClear(true)}
-                disabled={isUpdating}
+                disabled={isBusy}
                 className="w-full text-[12.5px] font-semibold text-red-600 hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="size-3.5" />

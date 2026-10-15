@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { format, parse } from 'date-fns';
-import { Cart, CartItem, CartResponse } from '@/types/cart.types';
+import { Cart, CartItem, CartItemResponse, CartResponse } from '@/types/cart.types';
 import { Service } from '@/types/service.types';
 import { appointmentServiceFetch } from './appointment-service';
 import { ApiError } from './http';
@@ -63,37 +63,44 @@ export function clearCart(customerId: string) {
   return cartRequest('/clearCart', customerId);
 }
 
-// First present field among candidate names (the item shape isn't documented yet)
-function pick<T>(raw: Record<string, unknown>, keys: string[]): T | undefined {
-  for (const key of keys) {
-    if (raw[key] !== undefined && raw[key] !== null) return raw[key] as T;
-  }
-  return undefined;
-}
-
 // "13:00" -> "01:00 PM"; leaves anything else as-is
 function toDisplayTime(value: string): string {
   const parsed = parse(value, 'HH:mm', new Date());
   return Number.isNaN(parsed.getTime()) ? value : format(parsed, 'hh:mm a');
 }
 
-function mapCartItem(raw: Record<string, unknown>, services: Service[], cartDate: string): CartItem {
-  const serviceId = Number(pick(raw, ['serviceId', 'ServiceId', 'SERVICEID']));
-  // Title, image, duration and price come from the service list
-  const service = services.find((s) => s.options.some((o) => o.id === serviceId));
-  const option = service?.options.find((o) => o.id === serviceId);
-  const date = String(pick(raw, ['appointmentDate', 'AppointmentDate']) ?? cartDate).slice(0, 10);
+function mapCartItem(raw: CartItemResponse, services: Service[], date: string): CartItem {
+  // The grouped service gives the friendly title and duration ("Balinese", 90 min)
+  const service = services.find((s) => s.options.some((o) => o.id === raw.serviceId));
+  const option = service?.options.find((o) => o.id === raw.serviceId);
+  const price = raw.unitPrice ?? option?.price ?? 0;
 
   return {
-    id: String(pick(raw, ['itemId', 'cartItemId', 'id', 'Id', 'ID']) ?? serviceId),
-    serviceOptionId: serviceId,
-    title: service?.title ?? String(pick(raw, ['serviceName', 'ServiceName', 'name']) ?? `Service #${serviceId}`),
-    image: service?.image,
-    duration: option?.duration ?? Number(pick(raw, ['serviceDuration', 'duration']) ?? 0),
-    price: option?.price ?? Number(pick(raw, ['rate', 'price', 'mrp', 'amount']) ?? 0),
-    quantity: Number(pick(raw, ['quantity', 'Quantity', 'qty']) ?? 1),
+    id: String(raw.serviceId),
+    serviceOptionId: raw.serviceId,
+    title: service?.title ?? raw.serviceName?.trim() ?? `Service #${raw.serviceId}`,
+    image: raw.imagePath ? encodeURI(raw.imagePath) : service?.image,
+    duration: option?.duration ?? 0,
+    price,
+    quantity: raw.quantity,
     date,
-    time: toDisplayTime(String(pick(raw, ['appointmentTime', 'AppointmentTime', 'time']) ?? '')),
+    time: raw.displayTime ?? toDisplayTime(raw.appointmentTime ?? ''),
+    total: raw.totalPrice ?? price * raw.quantity,
+  };
+}
+
+function mapCart(raw: CartResponse, services: Service[]): Cart | null {
+  if (!raw?.cartId || !raw.outlet) return null;
+  const date = (raw.appointmentDate ?? '').slice(0, 10);
+  const items = (raw.items ?? []).map((item) => mapCartItem(item, services, date));
+  return {
+    id: raw.cartId,
+    outlet: mapOutlet(raw.outlet),
+    date,
+    items,
+    status: raw.status ?? 0,
+    createdAt: raw.createdAt,
+    total: items.reduce((sum, item) => sum + item.total, 0),
   };
 }
 
@@ -106,19 +113,27 @@ export async function getCart(customerId: string): Promise<Cart | null> {
       headers: { 'x-customer-id': customerId },
     });
   } catch (error) {
-    // TODO: confirm what GetCart returns when there is no cart; treat 400/404 as "no cart"
+    // Treat 400/404 as "no cart"
     if (error instanceof ApiError && (error.status === 400 || error.status === 404)) return null;
     throw error;
   }
+  return mapCart(response, await getServices());
+}
 
-  if (!response?.cartId || !response.outlet) return null;
+// POST /confirmCart (empty body): submits the open cart for staff approval
+export function confirmCart(customerId: string) {
+  return cartRequest('/confirmCart', customerId, {});
+}
 
-  const date = (response.appointmentDate ?? '').slice(0, 10);
+// GET /getApprovalPendingCarts: the customer's confirmed carts waiting for staff approval, newest first
+export async function getPendingCarts(customerId: string): Promise<Cart[]> {
+  const response = await appointmentServiceFetch<CartResponse[]>('/getApprovalPendingCarts', {
+    cache: 'no-store',
+    headers: { 'x-customer-id': customerId },
+  });
   const services = await getServices();
-  return {
-    id: response.cartId,
-    outlet: mapOutlet(response.outlet),
-    date,
-    items: (response.items ?? []).map((item) => mapCartItem(item, services, date)),
-  };
+  return (Array.isArray(response) ? response : [])
+    .map((raw) => mapCart(raw, services))
+    .filter((cart): cart is Cart => cart !== null)
+    .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
 }
