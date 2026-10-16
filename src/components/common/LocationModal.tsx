@@ -5,19 +5,29 @@ import { Button } from "@/components/ui/Button";
 import { useSpa } from '@/providers/spa-provider';
 import { useCart } from '@/providers/cart-provider';
 import { Outlet } from '@/types/outlet.types';
-import { X, MapPin, Search, Hotel, Lock } from 'lucide-react';
+import { X, MapPin, Search, Hotel, Lock, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface LocationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  outlets?: Outlet[]; // restrict the list, e.g. to branches offering a service
+  availableOutletIds?: string[]; // e.g. branches offering a service; the others are listed but disabled
+  availabilityLoading?: boolean; // availableOutletIds is still loading, so nothing can be chosen yet
   onSelect?: (outlet: Outlet) => void;
 }
 
-export default function LocationModal({ isOpen, onClose, outlets: outletsOverride, onSelect }: LocationModalProps) {
+export default function LocationModal({
+  isOpen,
+  onClose,
+  availableOutletIds,
+  availabilityLoading = false,
+  onSelect,
+}: LocationModalProps) {
   const { outlets: allOutlets, currentLocation, setCurrentLocation, settings } = useSpa();
-  const outlets = outletsOverride ?? allOutlets;
+  const available = availableOutletIds ? new Set(availableOutletIds) : null;
+  const isUnavailable = (outlet: Outlet) => Boolean(available && !available.has(outlet.id));
+  // Branches that can be chosen first; sort is stable, so each group keeps the API's order
+  const outlets = available ? [...allOutlets].sort((a, b) => Number(isUnavailable(a)) - Number(isUnavailable(b))) : allOutlets;
   const { lockedOutlet, lockMessage } = useCart();
   const [searchTerm, setSearchTerm] = React.useState('');
 
@@ -32,6 +42,7 @@ export default function LocationModal({ isOpen, onClose, outlets: outletsOverrid
   );
 
   const handleSelect = (outlet: Outlet) => {
+    if (availabilityLoading || isUnavailable(outlet)) return;
     if (lockedOutlet && outlet.id !== lockedOutlet.id) return;
     setCurrentLocation(outlet);
     onSelect?.(outlet);
@@ -96,12 +107,21 @@ export default function LocationModal({ isOpen, onClose, outlets: outletsOverrid
           </div>
         )}
 
+        {availabilityLoading && (
+          <div className="mx-4 mt-4 flex items-center gap-2.5 rounded-xl bg-[#01652F]/5 border border-[#01652F]/15 px-4 py-3 text-xs text-[#01652F]" aria-live="polite">
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+            <p>Checking which branches offer this service...</p>
+          </div>
+        )}
+
         {/* Options List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {filteredOutlets.length > 0 ? (
             filteredOutlets.map((outlet) => {
               const isSelected = outlet.id === currentLocation?.id;
-              const isDisabled = Boolean(lockedOutlet) && outlet.id !== lockedOutlet?.id;
+              const notOffered = isUnavailable(outlet);
+              const isDisabled =
+                availabilityLoading || notOffered || (Boolean(lockedOutlet) && outlet.id !== lockedOutlet?.id);
               return (
                 <Button variant="unstyled" size="auto"
                   key={outlet.id}
@@ -135,7 +155,11 @@ export default function LocationModal({ isOpen, onClose, outlets: outletsOverrid
                     )}
                   </div>
 
-                  {isSelected && (
+                  {notOffered ? (
+                    <span className="text-[10px] font-bold font-lato uppercase tracking-wider bg-neutral-100 text-neutral-500 border border-neutral-200 py-1 px-2.5 rounded-full mt-2 whitespace-nowrap">
+                      Not offered
+                    </span>
+                  ) : isSelected && (
                     <span className="text-xs font-bold font-lato uppercase tracking-wider bg-primary text-white py-1 px-2.5 rounded-full mt-2">
                       Active
                     </span>

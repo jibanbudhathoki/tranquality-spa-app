@@ -1,11 +1,8 @@
 import React from 'react';
 import { Button } from "@/components/ui/Button";
 import { Info } from 'lucide-react';
-import { Textarea } from '@/components/ui/textarea';
 
 interface GiftCardPreviewProps {
-  personalMessage: string;
-  setPersonalMessage: (val: string) => void;
   customAmount: string;
   recipientName: string;
   deliveryDate: string;
@@ -14,8 +11,6 @@ interface GiftCardPreviewProps {
 }
 
 export default function GiftCardPreview({
-  personalMessage,
-  setPersonalMessage,
   customAmount,
   recipientName,
   deliveryDate,
@@ -28,20 +23,6 @@ export default function GiftCardPreview({
       id="giftcard-right-preview-card"
     >
       <div className="space-y-6">
-        {/* Optional greeting message block */}
-        <div className="space-y-2">
-          <label className="text-[13px] font-medium text-neutral-700 block">
-            Message (Optional)
-          </label>
-          <Textarea
-            rows={4}
-            placeholder="Write a personal message"
-            value={personalMessage}
-            onChange={(e) => setPersonalMessage(e.target.value)}
-            className="w-full bg-[#FFFFFF] border border-[#DDD7CD] rounded-xl px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#01652f]/60 focus:ring-1 focus:ring-[#01652f]/45 transition shadow-sm resize-none"
-          />
-        </div>
-
         {/* Selector label */}
         <div className="space-y-3">
           <label className="text-[13.5px] font-medium text-neutral-700 block">

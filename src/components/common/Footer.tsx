@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSpa } from "@/providers/spa-provider";
 import { SiteSettings } from "@/types/cms.types";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/constants/app-links";
 import {
   Facebook,
   Instagram,
@@ -40,7 +41,8 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="bg-white text-neutral-700 pt-16 pb-8 border-t border-neutral-200"
+      // relative + z-10 so page background glows (absolute, z-0) never paint over the footer
+      className="relative z-10 bg-white text-neutral-700 pt-16 pb-8 border-t border-neutral-200"
     >
       <Container>
         {/* Main Columns Grid */}
@@ -66,9 +68,11 @@ export default function Footer() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {/* App Store Badge */}
               <a
-                href="#"
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Download on the App Store"
                 className="flex items-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 px-3 py-1.5 rounded-lg transition shadow-sm"
-                onClick={(e) => e.preventDefault()}
               >
                 <div className="bg-[#007AFF] text-white w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -87,9 +91,11 @@ export default function Footer() {
 
               {/* Google Play Badge */}
               <a
-                href="#"
+                href={GOOGLE_PLAY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get it on Google Play"
                 className="flex items-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 px-3 py-1.5 rounded-lg transition shadow-sm"
-                onClick={(e) => e.preventDefault()}
               >
                 <svg
                   className="w-7 h-7 shrink-0"

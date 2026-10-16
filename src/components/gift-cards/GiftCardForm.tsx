@@ -7,13 +7,21 @@ import GiftCardConfig from '@/components/gift-cards/GiftCardConfig';
 import GiftCardPreview from '@/components/gift-cards/GiftCardPreview';
 import { PRESET_VALUES, OCCASIONS } from '@/data/gift-card.data';
 import { getGiftCardCheckoutUrl, validateGiftCardPayload } from '@/services/gift-card.service';
+import { ServiceValidationError } from '@/services/base.service';
+
+// Schema field -> key the config card shows the error under
+const ERROR_KEYS: Record<string, string> = {
+  customAmount: 'amount',
+  recipientName: 'recipientName',
+  recipientEmail: 'recipientEmail',
+};
 
 export default function GiftCardForm() {
   const router = useRouter();
   const { user } = useSpa();
 
+  // The amount comes only from the preset dropdown ('' until one is chosen)
   const [selectedPreset, setSelectedPreset] = useState('');
-  const [customAmount, setCustomAmount] = useState('');
   const [selectedOccasion, setSelectedOccasion] = useState(0);
   const [recipientName, setRecipientName] = useState(user?.fullName || '');
   const [recipientEmail, setRecipientEmail] = useState(user?.email || '');
@@ -22,22 +30,17 @@ export default function GiftCardForm() {
   const [deliveryDate, setDeliveryDate] = useState('now');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handlePresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    setSelectedPreset(val);
-    if (val) {
-      setCustomAmount(val);
-    }
-  };
+  // Editing a field clears its error
+  const clearError = (key: string) =>
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
 
-  const handleAmountInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setCustomAmount(val);
-    if (['2000', '5000', '10000', '15000', '20000'].includes(val)) {
-      setSelectedPreset(val);
-    } else {
-      setSelectedPreset('');
-    }
+  const handlePresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedPreset(e.target.value);
   };
 
   const handlePaySubmit = (e: React.FormEvent) => {
@@ -45,7 +48,7 @@ export default function GiftCardForm() {
 
     try {
       const validatedPayload = validateGiftCardPayload({
-        customAmount,
+        customAmount: selectedPreset,
         recipientName,
         recipientEmail,
         recipientPhone,
@@ -56,10 +59,16 @@ export default function GiftCardForm() {
       const checkoutUrl = getGiftCardCheckoutUrl(validatedPayload);
       router.push(checkoutUrl);
     } catch (error) {
-      if (error instanceof Error) {
-        setErrors({ form: error.message });
+      // Show each problem under its own field
+      if (error instanceof ServiceValidationError && error.issues.length > 0) {
+        const fieldErrors: Record<string, string> = {};
+        for (const issue of error.issues) {
+          const key = ERROR_KEYS[String(issue.path[0])] ?? 'form';
+          fieldErrors[key] ??= issue.message;
+        }
+        setErrors(fieldErrors);
       } else {
-        setErrors({ form: 'Please check the form fields.' });
+        setErrors({ form: error instanceof Error ? error.message : 'Please check the form fields.' });
       }
     }
   };
@@ -68,31 +77,37 @@ export default function GiftCardForm() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
       <GiftCardConfig
         selectedPreset={selectedPreset}
-        handlePresetChange={handlePresetChange}
+        handlePresetChange={(e) => {
+          handlePresetChange(e);
+          clearError('amount');
+        }}
         PRESET_VALUES={PRESET_VALUES}
-        customAmount={customAmount}
-        handleAmountInput={handleAmountInput}
         errors={errors}
         OCCASIONS={OCCASIONS}
         selectedOccasion={selectedOccasion}
         setSelectedOccasion={setSelectedOccasion}
         recipientName={recipientName}
-        setRecipientName={setRecipientName}
+        setRecipientName={(value) => {
+          setRecipientName(value);
+          clearError('recipientName');
+        }}
         recipientEmail={recipientEmail}
-        setRecipientEmail={setRecipientEmail}
+        setRecipientEmail={(value) => {
+          setRecipientEmail(value);
+          clearError('recipientEmail');
+        }}
         recipientPhone={recipientPhone}
         setRecipientPhone={setRecipientPhone}
-      />
-
-      {errors.form && (
-        <div className="text-sm text-red-600 font-medium mb-4">
-          {errors.form}
-        </div>
-      )}
-      <GiftCardPreview
         personalMessage={personalMessage}
         setPersonalMessage={setPersonalMessage}
-        customAmount={customAmount}
+      />
+
+      {/* Anything not tied to a field; spans both columns so the preview stays beside the form */}
+      {errors.form && (
+        <p className="lg:col-span-2 lg:order-first text-sm text-red-600 font-medium">{errors.form}</p>
+      )}
+      <GiftCardPreview
+        customAmount={selectedPreset}
         recipientName={recipientName}
         deliveryDate={deliveryDate}
         setDeliveryDate={setDeliveryDate}

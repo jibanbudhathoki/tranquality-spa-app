@@ -63,6 +63,16 @@ export function clearCart(customerId: string) {
   return cartRequest('/clearCart', customerId);
 }
 
+// Removes a line, then deletes the cart if that was the last one, so an empty cart
+// doesn't keep the customer locked to its branch and date. Returns true when the cart was cleared.
+export async function removeCartItemAndClearIfEmpty(customerId: string, itemId: string): Promise<boolean> {
+  await removeCartItem(customerId, itemId);
+  const cart = await getCart(customerId);
+  if (!cart || cart.items.length > 0) return false;
+  await clearCart(customerId);
+  return true;
+}
+
 // "13:00" -> "01:00 PM"; leaves anything else as-is
 function toDisplayTime(value: string): string {
   const parsed = parse(value, 'HH:mm', new Date());

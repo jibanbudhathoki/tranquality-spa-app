@@ -167,7 +167,7 @@ export default function PaymentDetailsForm() {
               <label className="text-[13px] font-medium text-neutral-700 block">Additional Notes</label>
               <Textarea
                 rows={3}
-                placeholder="Enter your email address"
+                placeholder="Anything we should know about this payment? (optional)"
                 value={additionalNotes}
                 onChange={(e) => setAdditionalNotes(e.target.value)}
                 className="w-full bg-[#FFFFFF] border border-[#DDD7CD] rounded-xl px-4 py-3 text-[13.5px] text-neutral-800 placeholder-neutral-450 focus:outline-none focus:border-[#01652f]/60 focus:ring-1 focus:ring-[#01652f]/45 transition shadow-sm resize-none"

@@ -338,9 +338,10 @@ export default function ScheduleView({
             {/* Branch Location Pill */}
             <LocationPill
               className="self-start sm:self-auto"
-              outlets={serviceOutlets ?? []}
+              availableOutletIds={serviceOutlets?.map((outlet) => outlet.id)}
+              availabilityLoading={outletsLoading}
               selected={cartOutlet ?? bookingOutlet}
-              placeholder={outletsLoading ? "Loading branches..." : "Select a branch"}
+              placeholder={outletsLoading ? "Checking branches..." : "Select a branch"}
               onSelect={() => setSelectedTimeSlot("")}
             />
           </div>

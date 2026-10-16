@@ -17,7 +17,7 @@ interface BookingPageContentProps {
 export function BookingPageContent({ initialServices }: BookingPageContentProps) {
   const router = useRouter();
   const { currentLocation } = useSpa();
-  const { data: services = [], isPending, isError, isPlaceholderData } = useBranchServices(
+  const { data: services = [], isPending, isError } = useBranchServices(
     currentLocation?.id,
     initialServices,
   );
@@ -44,7 +44,6 @@ export function BookingPageContent({ initialServices }: BookingPageContentProps)
         branchName={currentLocation?.name}
         hasServices={services.length > 0}
         isLoading={isPending}
-        isRefreshing={isPlaceholderData}
         isError={isError}
         selectedOptionIds={selectedOptionIds}
         handleOptionChange={(serviceId, optionId) =>

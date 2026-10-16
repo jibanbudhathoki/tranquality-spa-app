@@ -2,12 +2,10 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/Button";
-import { Search } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import LocationPill from '@/components/common/LocationPill';
 import { motion } from 'motion/react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import BookingServiceCard from '@/components/booking/ServiceCard';
+import BookingServiceCard, { ServiceCardSkeleton } from '@/components/booking/ServiceCard';
 import { Service, ServiceOption } from '@/types/service.types';
 
 interface CatalogViewProps {
@@ -19,8 +17,7 @@ interface CatalogViewProps {
   filteredServices: Service[];
   branchName?: string; // the branch whose services are listed
   hasServices: boolean; // the branch offers at least one service (before the search filter)
-  isLoading: boolean; // first load, nothing to show yet
-  isRefreshing: boolean; // switching branch; the previous branch's list is still shown
+  isLoading: boolean; // loading the selected branch's services
   isError: boolean;
   selectedOptionIds: Record<string, number>;
   handleOptionChange: (serviceId: string, optionId: number) => void;
@@ -37,7 +34,6 @@ export default function CatalogView({
   branchName,
   hasServices,
   isLoading,
-  isRefreshing,
   isError,
   selectedOptionIds,
   handleOptionChange,
@@ -59,7 +55,7 @@ export default function CatalogView({
             Discover Our Services
           </h2>
           
-          <LocationPill />
+          <LocationPill isLoading={isLoading} />
         </div>
 
         {/* Styled Search input box */}
@@ -77,7 +73,7 @@ export default function CatalogView({
         </div>
       </div>
 
-      {/* Dynamic Categories selection list */}
+      {/* Category chips hidden for now: the API has no service categories yet, so every chip showed everything.
       <div className="flex flex-wrap items-center gap-2.5 my-8 select-none">
         {filterCategories.map((cat) => {
           const isActive = activeCategory === cat;
@@ -96,25 +92,35 @@ export default function CatalogView({
           );
         })}
       </div>
+      */}
 
-      {/* Category head label */}
-      <div className="mb-6 text-left">
+      {/* Category head label (mt-8 keeps the gap the hidden category chips used to give) */}
+      <div className="mt-8 mb-6 text-left">
         <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">Sanctuary Treatments</span>
         <h3 className="text-xl sm:text-2xl font-bold font-sans text-neutral-900 tracking-tight">
           {activeCategory === 'All' ? 'Our Complete Collection' : activeCategory}
         </h3>
         {branchName && (
-          <p className="mt-1 text-[13px] text-neutral-500">Treatments offered at {branchName}</p>
+          <p className="mt-1 text-[13px] text-neutral-500 flex items-center gap-1.5" aria-live="polite">
+            {isLoading ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#01652f]" />
+                Loading treatments at {branchName}...
+              </>
+            ) : (
+              <>Treatments offered at {branchName}</>
+            )}
+          </p>
         )}
       </div>
 
       {/* High-Fidelity Interactive Grid of Service Cards */}
       <div
-        aria-busy={isLoading || isRefreshing}
-        className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 transition-opacity', isRefreshing && 'opacity-50')}
+        aria-busy={isLoading}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2"
       >
         {isLoading ? (
-          Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[420px] rounded-[24px] bg-white/70" />)
+          Array.from({ length: 6 }, (_, i) => <ServiceCardSkeleton key={i} />)
         ) : filteredServices.length > 0 ? (
           filteredServices.map((service) => {
             const selectedOption =

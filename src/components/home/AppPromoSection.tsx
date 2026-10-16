@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/app-links';
 
 export default function AppPromoSection() {
   return (
@@ -18,8 +19,10 @@ export default function AppPromoSection() {
         <div className="flex flex-wrap items-center gap-4 pt-4 select-none">
           {/* App Store */}
           <a 
-            href="#" 
-            onClick={(e) => e.preventDefault()}
+            href={APP_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download on the App Store"
             className="flex items-center gap-3 bg-black text-white pl-3 pr-5 py-2.5 rounded-xl transition hover:bg-neutral-900"
           >
             <div className="w-[34px] h-[34px] bg-[#149FFA] rounded-lg flex items-center justify-center text-white shadow-sm">
@@ -35,8 +38,10 @@ export default function AppPromoSection() {
 
           {/* Google Play */}
           <a 
-            href="#" 
-            onClick={(e) => e.preventDefault()}
+            href={GOOGLE_PLAY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Get it on Google Play"
             className="flex items-center gap-3 bg-black text-white pl-3 pr-5 py-2.5 rounded-xl transition hover:bg-neutral-900"
           >
             <div className="w-[34px] h-[34px] flex items-center justify-center">

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Clock, Tag, ShoppingBag } from 'lucide-react';
 import { Service, ServiceOption } from '@/types/service.types';
 import { formatDuration } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export const SERVICE_FALLBACK_IMAGE = '/assets/relax.jpg';
 
@@ -96,6 +97,32 @@ export default function BookingServiceCard({
             <ShoppingBag className="size-3.5" />
             Add to Cart
           </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Same footprint as a service card, shown while a branch's services load
+export function ServiceCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="bg-white rounded-[24px] overflow-hidden shadow-[0_5px_22px_rgba(224,218,206,0.32)] border border-[#EBE5DC] flex flex-col w-full"
+    >
+      <Skeleton className="h-80 w-full rounded-none bg-[#EFEAE1]" />
+      <div className="p-5 space-y-5">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-16 bg-[#F1EDE5]" />
+          <div className="flex gap-2">
+            <Skeleton className="h-7 w-16 rounded-lg bg-[#F1EDE5]" />
+            <Skeleton className="h-7 w-16 rounded-lg bg-[#F1EDE5]" />
+            <Skeleton className="h-7 w-16 rounded-lg bg-[#F1EDE5]" />
+          </div>
+        </div>
+        <div className="pt-4 border-t border-[#F1EBE0] flex items-center justify-between">
+          <Skeleton className="h-5 w-20 bg-[#F1EDE5]" />
+          <Skeleton className="h-9 w-28 rounded-xl bg-[#F1EDE5]" />
         </div>
       </div>
     </div>

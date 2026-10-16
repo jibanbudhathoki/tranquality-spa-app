@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown, Loader2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import LocationModal from '@/components/common/LocationModal';
 import { useSpa } from '@/providers/spa-provider';
@@ -12,7 +12,9 @@ import { Outlet } from '@/types/outlet.types';
 
 interface LocationPillProps {
   className?: string;
-  outlets?: Outlet[]; // restrict the choices; defaults to all outlets
+  availableOutletIds?: string[]; // only these can be chosen; the others are listed but disabled
+  availabilityLoading?: boolean; // still working out availableOutletIds
+  isLoading?: boolean; // show a spinner, e.g. while the selected branch's services load
   selected?: Outlet | null; // what to display; defaults to the site-wide location
   placeholder?: string;
   onSelect?: (outlet: Outlet) => void;
@@ -23,7 +25,9 @@ interface LocationPillProps {
 // Outlet selector pill used outside the homepage; opens the shared LocationModal.
 export default function LocationPill({
   className,
-  outlets,
+  availableOutletIds,
+  availabilityLoading = false,
+  isLoading = false,
   selected,
   placeholder = 'Select a location',
   onSelect,
@@ -65,7 +69,9 @@ export default function LocationPill({
             {shown?.name ?? placeholder}
           </span>
         </span>
-        {isLocked ? (
+        {isLoading || availabilityLoading ? (
+          <Loader2 className="size-5 shrink-0 text-[#01652f] animate-spin" strokeWidth={2.5} aria-label="Loading" />
+        ) : isLocked ? (
           <Lock className="size-4 shrink-0 text-neutral-500" strokeWidth={2.5} />
         ) : (
           <ChevronDown className="size-5 shrink-0 text-neutral-900" strokeWidth={2.5} />
@@ -74,7 +80,13 @@ export default function LocationPill({
 
       {/* Portal so the fixed modal isn't trapped by transformed (animated) ancestors */}
       {isOpen && createPortal(
-          <LocationModal isOpen onClose={() => setIsOpen(false)} outlets={outlets} onSelect={onSelect} />,
+          <LocationModal
+            isOpen
+            onClose={() => setIsOpen(false)}
+            availableOutletIds={availableOutletIds}
+            availabilityLoading={availabilityLoading}
+            onSelect={onSelect}
+          />,
           document.body,
         )}
     </>
