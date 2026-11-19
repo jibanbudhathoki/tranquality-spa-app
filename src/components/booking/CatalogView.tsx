@@ -1,12 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/Button";
 import { Loader2, Search } from 'lucide-react';
 import LocationPill from '@/components/common/LocationPill';
 import { motion } from 'motion/react';
 import BookingServiceCard, { ServiceCardSkeleton } from '@/components/booking/ServiceCard';
 import { Service, ServiceOption } from '@/types/service.types';
+
+// Cards rendered per "Show more" step (a branch can list ~180 services)
+const PAGE_SIZE = 24;
 
 interface CatalogViewProps {
   searchQuery: string;
@@ -39,6 +42,17 @@ export default function CatalogView({
   handleOptionChange,
   handleOpenBookingModal,
 }: CatalogViewProps) {
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Back to the first page when the search, category or branch changes
+  const listKey = `${branchName ?? ''}|${activeCategory}|${searchQuery}`;
+  const [pagedListKey, setPagedListKey] = useState(listKey);
+  if (pagedListKey !== listKey) {
+    setPagedListKey(listKey);
+    setVisibleCount(PAGE_SIZE);
+  }
+  const visibleServices = filteredServices.slice(0, visibleCount);
+  const remaining = filteredServices.length - visibleServices.length;
+
   return (
     <motion.div
       key="catalog-view"
@@ -122,7 +136,7 @@ export default function CatalogView({
         {isLoading ? (
           Array.from({ length: 6 }, (_, i) => <ServiceCardSkeleton key={i} />)
         ) : filteredServices.length > 0 ? (
-          filteredServices.map((service) => {
+          visibleServices.map((service) => {
             const selectedOption =
               service.options.find(o => o.id === selectedOptionIds[service.id]) ?? service.options[0];
             return (
@@ -158,6 +172,20 @@ export default function CatalogView({
           </div>
         )}
       </div>
+
+      {!isLoading && remaining > 0 && (
+        <div className="flex flex-col items-center gap-2 pt-4">
+          <Button variant="unstyled" size="auto"
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            className="bg-white hover:bg-[#F5F2EB] border border-[#E0D9CD] text-[#01652f] text-[14px] font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            Show more treatments
+          </Button>
+          <p className="text-[12px] text-neutral-500">
+            Showing {visibleServices.length} of {filteredServices.length}
+          </p>
+        </div>
+      )}
     </motion.div>
   );
 }

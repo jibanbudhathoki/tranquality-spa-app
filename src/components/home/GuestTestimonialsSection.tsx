@@ -21,7 +21,7 @@ export default function GuestTestimonialsSection({ testimonials }: { testimonial
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {testimonials.map((testimonial) => (
             <div
               key={testimonial.id}
@@ -39,7 +39,7 @@ export default function GuestTestimonialsSection({ testimonials }: { testimonial
                   </div>
                 )}
                 <div className="text-left min-w-0">
-                  <h4 className="font-sans font-normal text-[#1A1A1A] text-[19px] sm:text-[20px] tracking-tight truncate">
+                  <h4 className="font-sans font-normal text-[#1A1A1A] text-[19px] sm:text-[20px] tracking-tight leading-snug line-clamp-2">
                     {testimonial.name}
                   </h4>
                   {testimonial.customerType && (

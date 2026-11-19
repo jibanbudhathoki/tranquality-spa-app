@@ -155,7 +155,7 @@ export default function GiftCardPreview({
             <Button variant="unstyled" size="auto"
               type="button"
               onClick={() => setDeliveryDate('now')}
-              className="flex items-center gap-3 select-none cursor-pointer"
+              className="flex items-center justify-start gap-3 select-none cursor-pointer"
             >
               <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                 deliveryDate === 'now' 
@@ -177,7 +177,7 @@ export default function GiftCardPreview({
             <Button variant="unstyled" size="auto"
               type="button"
               onClick={() => setDeliveryDate('later')}
-              className="flex items-center gap-3 select-none cursor-pointer"
+              className="flex items-center justify-start gap-3 select-none cursor-pointer"
             >
               <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                 deliveryDate === 'later' 

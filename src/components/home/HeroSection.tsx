@@ -18,6 +18,7 @@ const FALLBACK_SLIDE = {
 
 export default function HeroSection({ banners }: { banners: Banner[] }) {
   const [heroIndex, setHeroIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
   const heroSlides =
     banners.length > 0
       ? banners.map((banner) => ({
@@ -39,14 +40,29 @@ export default function HeroSection({ banners }: { banners: Banner[] }) {
     >
       {/* Carousel Background Images with smooth swap */}
       <div className="absolute inset-0 z-0">
-        <Image
-          src={heroSlides[heroIndex].bgImage}
-          alt="Spa Sanctuary"
-          fill
-          className="object-cover opacity-65 transition-all duration-1000 ease-in-out scale-105"
-          priority
-          referrerPolicy="no-referrer"
-        />
+        {/* Bundled image underneath, so the hero is never blank if a CMS banner is slow or fails to load */}
+        <div className="absolute inset-0 opacity-65">
+        {heroSlides[heroIndex].bgImage !== FALLBACK_SLIDE.bgImage && (
+          <Image
+            src={FALLBACK_SLIDE.bgImage}
+            alt=""
+            fill
+            className="object-cover scale-105"
+            priority
+          />
+        )}
+        {!failedImages.has(heroSlides[heroIndex].bgImage) && (
+          <Image
+            src={heroSlides[heroIndex].bgImage}
+            alt="Spa Sanctuary"
+            fill
+            className="object-cover transition-all duration-1000 ease-in-out scale-105"
+            priority
+            referrerPolicy="no-referrer"
+            onError={() => setFailedImages((prev) => new Set(prev).add(heroSlides[heroIndex].bgImage))}
+          />
+        )}
+        </div>
         {/* Subtle gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/80 via-neutral-950/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-neutral-950/20" />

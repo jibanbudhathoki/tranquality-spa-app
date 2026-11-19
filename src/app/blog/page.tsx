@@ -15,7 +15,7 @@ interface BlogPageProps {
 }
 
 const chipClass = (active: boolean) =>
-  `px-[18px] py-2 rounded-full text-[13px] font-medium tracking-tight whitespace-nowrap shadow-sm transition-all ${
+  `px-[18px] py-2 rounded-full text-[13px] font-medium tracking-tight whitespace-nowrap shrink-0 shadow-sm transition-all ${
     active
       ? 'bg-white border border-neutral-800 text-neutral-900 font-bold'
       : 'bg-white/80 hover:bg-white border border-[#E0D9CD] text-[#555a55]'
@@ -42,7 +42,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         <h1 className="text-[#1A1A1A] text-2xl sm:text-3xl font-semibold tracking-tight mb-6">Blog</h1>
 
         {categories.length > 0 && (
-          <nav className="flex flex-wrap items-center gap-2.5 mb-8" aria-label="Blog categories">
+          <nav
+            className="-mx-4 px-4 py-1 sm:mx-0 sm:px-0 flex flex-nowrap sm:flex-wrap items-center gap-2.5 mb-7 overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Blog categories"
+          >
             <Link href="/blog" className={chipClass(!categoryId)} aria-current={!categoryId ? 'page' : undefined}>
               All
             </Link>

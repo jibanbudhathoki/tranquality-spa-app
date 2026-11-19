@@ -20,10 +20,10 @@ export default function DualActionBannerSection() {
 
       {/* Content wrapper with vertical padding for the stagger effect */}
       <Container className="relative z-10 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-start max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-start max-w-6xl mx-auto">
 
           {/* Card 1: Gift Wellness — sits higher */}
-          <div className="md:mt-0">
+          <div className="md:mt-0 w-full md:max-w-[420px]">
             <div className="bg-[#4D4E4F]/75 rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
               {/* Card image */}
               <div className="relative w-full max-w-[280px] h-[170px] rounded-[18px] overflow-hidden shrink-0 shadow-lg">
@@ -70,7 +70,7 @@ export default function DualActionBannerSection() {
           </div>
 
           {/* Card 2: Membership Privileges — pushed down to create stagger */}
-          <div className="md:mt-24 lg:mt-32 md:translate-x-24 lg:translate-x-[250px] xl:translate-x-[300px]">
+          <div className="md:mt-24 lg:mt-32 w-full md:max-w-[420px] md:justify-self-end">
             <div className="bg-[#4D4E4F]/75 rounded-[28px] p-8 sm:p-10 border border-white/5 flex flex-col items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
               {/* Card image */}
               <div className="relative w-full max-w-[280px] h-[170px] rounded-[18px] overflow-hidden shrink-0 shadow-lg">
@@ -99,7 +99,7 @@ export default function DualActionBannerSection() {
                 </div>
 
                 <p className="text-zinc-200/90 font-sans font-light text-[15px] sm:text-[16px] leading-relaxed max-w-[300px]">
-                  Be an esteemed Ode Spa member and enjoy exclusive offers.
+                  Be an esteemed Tranquility Spa member and enjoy exclusive offers.
                 </p>
               </div>
 

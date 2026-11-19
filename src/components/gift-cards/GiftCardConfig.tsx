@@ -92,7 +92,7 @@ export default function GiftCardConfig({
                   key={idx}
                   type="button"
                   onClick={() => setSelectedOccasion(idx)}
-                  className="flex items-center gap-3 text-left group select-none cursor-pointer"
+                  className="flex items-center justify-start gap-3 text-left group select-none cursor-pointer"
                 >
                   {/* Radio box frame matching screenshot */}
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${

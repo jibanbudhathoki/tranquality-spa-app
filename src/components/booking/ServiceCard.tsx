@@ -82,7 +82,7 @@ export default function BookingServiceCard({
           )}
         </div>
 
-        <div className="pt-4 border-t border-[#F1EBE0] flex items-center justify-between select-none">
+        <div className={`flex items-center justify-between select-none ${showDurationPicker ? 'pt-4 border-t border-[#F1EBE0]' : ''}`}>
           <div className="flex items-center gap-2 text-[#01652f]">
             <Tag className="w-4 h-4 text-[#01652f] fill-[#01652f]/10" />
             <span className="text-[15.5px] font-extrabold tracking-tight">
