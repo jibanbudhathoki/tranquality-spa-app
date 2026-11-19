@@ -44,6 +44,7 @@ export function CareerDetailPageContent({ job }: { job: Career }) {
 
     try {
       const validatedPayload = validateCareerApplicationPayload({
+        careerId: job.id,
         applicantName,
         applicantEmail,
         applicantPhone,
@@ -105,6 +106,7 @@ export function CareerDetailPageContent({ job }: { job: Career }) {
       <AnimatePresence>
         <CareerDetailModal
           isApplying={isApplying}
+          job={job}
           handleCloseModal={handleCloseModal}
           applicationSubmitted={applicationSubmitted}
           handleApplySubmit={handleApplySubmit}

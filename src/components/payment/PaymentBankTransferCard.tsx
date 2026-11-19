@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useSpa } from '@/providers/spa-provider';
 
 interface PaymentBankTransferCardProps {
   initialReason: string;
@@ -6,6 +9,8 @@ interface PaymentBankTransferCardProps {
 }
 
 export default function PaymentBankTransferCard({ initialReason, initialAmount }: PaymentBankTransferCardProps) {
+  const { bank, phone } = useSpa().settings;
+
   return (
     <div 
       className="bg-[#EAE5DB] rounded-[28px] border border-[#DDD7CD] p-8 sm:p-10 shadow-[0_16px_50px_rgba(224,218,206,0.3)] flex flex-col text-left"
@@ -25,52 +30,54 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
       {/* Listing information block */}
       <div className="space-y-4 pt-8 font-sans">
         
-        <div>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
-            BANK NAME
-          </span>
-          <p className="text-[15px] sm:text-16px font-bold text-neutral-850 mt-1">
-            NIC Asia Bank Limited
-          </p>
-        </div>
+        {bank ? (
+          <>
+            {[
+              { label: 'Bank name', value: bank.name },
+              { label: 'Account holder name', value: bank.accountHolderName },
+            ].map(({ label, value }) =>
+              value ? (
+                <div key={label}>
+                  <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
+                    {label}
+                  </span>
+                  <p className="text-[15px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
+                </div>
+              ) : null,
+            )}
 
-        <div>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
-            ACCOUNT HOLDER NAME
-          </span>
-          <p className="text-[15px] sm:text-16px font-bold text-neutral-850 mt-1">
-            Dhanwantari Spa & Wellness Pvt Ltd
-          </p>
-        </div>
+            <div>
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
+                Account number
+              </span>
+              <p className="text-[15.5px] sm:text-[16.5px] font-extrabold text-neutral-900 tracking-tight mt-1 font-mono break-all">
+                {bank.accountNumber}
+              </p>
+            </div>
 
-        <div>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
-            ACCOUNT NUMBER
-          </span>
-          <p className="text-[15.5px] sm:text-[16.5px] font-extrabold text-neutral-900 tracking-tight mt-1 font-mono">
-            3044250057425002
+            {(bank.location || bank.managedBy) && (
+              <div className="grid grid-cols-2 gap-4 pt-1">
+                {[
+                  { label: 'Location', value: bank.location },
+                  { label: 'Managed by', value: bank.managedBy },
+                ].map(({ label, value }) =>
+                  value ? (
+                    <div key={label}>
+                      <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
+                        {label}
+                      </span>
+                      <p className="text-[15px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
+                    </div>
+                  ) : null,
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-[14px] text-neutral-700 leading-relaxed">
+            Bank details are unavailable right now. Please contact us{phone ? ` on ${phone}` : ''} for transfer details.
           </p>
-        </div>
-
-        {/* Two Column Grid */}
-        <div className="grid grid-cols-2 gap-4 pt-1">
-          <div>
-            <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
-              LOCATION
-            </span>
-            <p className="text-[15px] sm:text-16px font-bold text-neutral-850 mt-1">
-              Mid Baneshowr
-            </p>
-          </div>
-          <div>
-            <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
-              MANAGED BY
-            </span>
-            <p className="text-[15px] sm:text-16px font-bold text-neutral-850 mt-1">
-              Mid Baneshowr
-            </p>
-          </div>
-        </div>
+        )}
 
         {initialAmount && (
           <div className="mt-4 pt-3 border-t border-[#DDD7CD] flex justify-between items-center bg-[#01652f]/5 px-4 py-2.5 rounded-xl">

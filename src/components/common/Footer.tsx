@@ -60,15 +60,15 @@ export default function Footer() {
             </div>
 
             <p className="font-sans text-[15px] text-neutral-500 font-normal leading-relaxed max-w-[280px]">
-              A leading wellness destination offering luxurious spa services
-              across Nepal.
+              {settings.tagline ??
+                "A leading wellness destination offering luxurious spa services across Nepal."}
             </p>
 
             {/* App Store & Google Play Store Badges */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {/* App Store Badge */}
               <a
-                href={APP_STORE_URL}
+                href={settings.appStoreUrl ?? APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download on the App Store"
@@ -91,7 +91,7 @@ export default function Footer() {
 
               {/* Google Play Badge */}
               <a
-                href={GOOGLE_PLAY_URL}
+                href={settings.playStoreUrl ?? GOOGLE_PLAY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Get it on Google Play"
@@ -202,9 +202,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <span className="cursor-not-allowed hover:text-neutral-800">
+                <Link href="/pages/terms-and-conditions" className="hover:text-primary transition">
                   Terms and Conditions
-                </span>
+                </Link>
               </li>
             </ul>
           </div>

@@ -1,15 +1,22 @@
 import { contactSchema, ContactSchema } from '@/schemas/contact.schema';
 import { getZodFieldErrors } from '@/schemas/utils.schema';
-import { createSuccessResult, resolveWithDelay, ServiceResult, validateWithSchema } from './base.service';
+import { getApiErrorMessage } from '@/api/client';
+import { sendContactMessage } from '@/api/forms.api';
+import { createSuccessResult, ServiceResult, validateWithSchema } from './base.service';
 
 class ContactService {
   validateContactPayload(payload: unknown): ContactSchema {
     return validateWithSchema<ContactSchema>(contactSchema, payload);
   }
 
+  // Sends the message to the CMS (POST /contacts). Throws an Error with a user-facing message on failure.
   async submitContactMessage(payload: ContactSchema): Promise<ServiceResult<{ success: true }>> {
-    void payload;
-    return resolveWithDelay<ServiceResult<{ success: true }>>(createSuccessResult({ success: true as const }, 'Message sent'));
+    try {
+      await sendContactMessage(payload);
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error, 'Could not send your message. Please try again.'));
+    }
+    return createSuccessResult({ success: true as const }, 'Message sent');
   }
 
   getContactFieldErrors(error: unknown) {

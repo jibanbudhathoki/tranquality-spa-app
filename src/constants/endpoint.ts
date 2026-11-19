@@ -33,4 +33,7 @@ export const ENDPOINTS = {
     item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
   },
   timeSlots: '/time-slots',
+  // Proxy the CMS API server-side
+  contact: '/contact',
+  careerApplication: '/careers/apply',
 };

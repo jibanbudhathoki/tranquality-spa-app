@@ -17,7 +17,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 export type ApiRequestInit = Omit<RequestInit, 'body'> & {
   next?: { revalidate?: number | false; tags?: string[] };
   json?: unknown; // sent as application/json
-  form?: Record<string, string>; // sent as multipart/form-data
+  form?: Record<string, string | Blob | undefined>; // sent as multipart/form-data (undefined values are skipped)
   token?: string; // sent as Authorization: Bearer
 };
 
@@ -42,7 +42,7 @@ export function createApiClient({ name, baseUrlEnv, apiKeyEnv, apiKeyHeader }: A
       body = JSON.stringify(json);
     } else if (form) {
       body = new FormData();
-      for (const [key, value] of Object.entries(form)) body.append(key, value);
+      for (const [key, value] of Object.entries(form)) if (value !== undefined) body.append(key, value);
     }
 
     let response: Response;

@@ -3,13 +3,10 @@
 import React, { useState } from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import { AnimatePresence } from 'motion/react';
 import CareerHero from '@/components/career/CareerHero';
 import CareerFilters, { FilterGroup } from '@/components/career/CareerFilters';
 import CareerOpenings from '@/components/career/CareerOpenings';
-import CareerModal from '@/components/career/CareerModal';
 import { Career } from '@/types/cms.types';
-import { validateCareerApplicationPayload, submitCareerApplication } from '@/services/career.service';
 import { Container } from '@/components/ui/Container';
 
 const groupOptions = (values: (string | undefined)[]) => {
@@ -57,54 +54,8 @@ export function CareerPageContent({ jobs }: { jobs: Career[] }) {
     return true;
   });
 
-  const [selectedJob, setSelectedJob] = useState<Career | null>(null);
-  const [applicationSubmitted, setApplicationSubmitted] = useState(false);
-  const [submittingApp, setSubmittingApp] = useState(false);
-  const [applicationError, setApplicationError] = useState('');
-
-  const [applicantName, setApplicantName] = useState('');
-  const [applicantEmail, setApplicantEmail] = useState('');
-  const [applicantPhone, setApplicantPhone] = useState('');
-  const [applicantMessage, setApplicantMessage] = useState('');
-  const [resumeFile, setResumeFile] = useState<File | null>(null);
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-  };
-
-  const handleApplySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setApplicationError('');
-
-    try {
-      const validatedPayload = validateCareerApplicationPayload({
-        applicantName,
-        applicantEmail,
-        applicantPhone,
-        applicantMessage,
-        resumeFile,
-      });
-
-      setSubmittingApp(true);
-      await submitCareerApplication(validatedPayload);
-      setApplicationSubmitted(true);
-    } catch (error) {
-      setApplicationError(error instanceof Error ? error.message : 'Please check the form fields.');
-    } finally {
-      setSubmittingApp(false);
-    }
-  };
-
-  const handleCloseModal = () => {
-    setSelectedJob(null);
-    setApplicationSubmitted(false);
-    setSubmittingApp(false);
-    setApplicationError('');
-    setApplicantName('');
-    setApplicantEmail('');
-    setApplicantPhone('');
-    setApplicantMessage('');
-    setResumeFile(null);
   };
 
   const handleViewOpenings = () => {
@@ -138,29 +89,6 @@ export function CareerPageContent({ jobs }: { jobs: Career[] }) {
         </div>
 
       </Container>
-
-      <AnimatePresence>
-        {selectedJob && (
-          <CareerModal
-            selectedJob={selectedJob}
-            handleCloseModal={handleCloseModal}
-            applicationSubmitted={applicationSubmitted}
-            handleApplySubmit={handleApplySubmit}
-            applicantName={applicantName}
-            setApplicantName={setApplicantName}
-            applicantEmail={applicantEmail}
-            setApplicantEmail={setApplicantEmail}
-            applicantPhone={applicantPhone}
-            setApplicantPhone={setApplicantPhone}
-            applicantMessage={applicantMessage}
-            setApplicantMessage={setApplicantMessage}
-            resumeFile={resumeFile}
-            setResumeFile={setResumeFile}
-            submittingApp={submittingApp}
-            applicationError={applicationError}
-          />
-        )}
-      </AnimatePresence>
 
       <Footer />
 

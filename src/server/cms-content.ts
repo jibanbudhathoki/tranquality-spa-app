@@ -1,8 +1,10 @@
 import 'server-only';
 
 import {
+  BankDetails,
   Banner,
   Career,
+  CmsPage,
   Faq,
   InsightDetail,
   InsightSummary,
@@ -11,6 +13,7 @@ import {
   PostCategory,
   SiteSettings,
   Testimonial,
+  WellnessContent,
 } from '@/types/cms.types';
 import { cmsFetch } from './cms-service';
 import { ApiError } from './http';
@@ -87,6 +90,7 @@ export const getInsight = (slug: string) =>
 // --- Careers ---
 
 interface RawCareer {
+  id: number;
   slug: string;
   title: string;
   role_overview?: string | null;
@@ -103,6 +107,7 @@ interface RawCareer {
 }
 
 const mapCareer = (raw: RawCareer): Career => ({
+  id: raw.id,
   slug: raw.slug,
   title: raw.title,
   roleOverview: cleanHtml(raw.role_overview),
@@ -231,30 +236,137 @@ export const getPartners = () =>
   );
 
 interface RawSettings {
+  home_tranquility_wellness_section?: {
+    title?: string | null;
+    description?: string | null;
+    image_url?: string | null;
+    stats?: { value?: string | null; label?: string | null }[] | null;
+    features?: { title?: string | null; description?: string | null }[] | null;
+  } | null;
+  app_section?: {
+    title?: string | null;
+    description?: string | null;
+    image_url?: string | null;
+    app_store_url?: string | null;
+    play_store_url?: string | null;
+  } | null;
   contact_detail?: { title?: string | null; email_address?: string | null; phone_number?: string | null; office_address?: string | null };
   social_links?: Partial<Record<SiteSettings['socialLinks'][number]['network'], string | null>>;
-  footer_content?: { copyright?: string | null };
+  footer_content?: { tagline?: string | null; copyright?: string | null };
+}
+
+interface RawBank {
+  name?: string | null;
+  account_number?: string | null;
+  account_holder_name?: string | null;
+  location?: string | null;
+  managed_by?: string | null;
+  image?: string | null;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = { title: 'Tranquility Spa', socialLinks: [] };
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+// GET /banks returns a single account; undefined when missing or unreachable
+async function getBank(): Promise<BankDetails | undefined> {
   try {
-    const raw = await contentFetch<RawSettings>('/settings');
-    const networks = ['facebook', 'instagram', 'linkedin', 'tiktok', 'youtube'] as const;
+    const raw = await contentFetch<RawBank | null>('/banks');
+    const name = orNull(raw?.name);
+    const accountNumber = orNull(raw?.account_number);
+    if (!name || !accountNumber) return undefined;
     return {
-      title: orNull(raw.contact_detail?.title) ?? DEFAULT_SETTINGS.title,
-      email: orNull(raw.contact_detail?.email_address),
-      phone: orNull(raw.contact_detail?.phone_number),
-      address: orNull(raw.contact_detail?.office_address),
-      socialLinks: networks.flatMap((network) => {
-        const url = orNull(raw.social_links?.[network]);
-        return url ? [{ network, url }] : [];
-      }),
-      copyright: orNull(raw.footer_content?.copyright),
+      name,
+      accountNumber,
+      accountHolderName: orNull(raw?.account_holder_name),
+      location: orNull(raw?.location),
+      managedBy: orNull(raw?.managed_by),
+      image: orNull(raw?.image),
     };
   } catch (error) {
-    console.error('Failed to load site settings', error);
-    return DEFAULT_SETTINGS;
+    console.error('Failed to load bank details', error);
+    return undefined;
   }
+}
+
+function mapWellness(raw: RawSettings['home_tranquility_wellness_section']): WellnessContent | undefined {
+  if (!raw) return undefined;
+  return {
+    title: orNull(raw.title),
+    description: orNull(raw.description),
+    image: orNull(raw.image_url),
+    stats: (raw.stats ?? []).flatMap((stat) => {
+      const value = orNull(stat.value);
+      return value ? [{ value, label: orNull(stat.label) ?? '' }] : [];
+    }),
+    features: (raw.features ?? []).flatMap((feature) => {
+      const title = orNull(feature.title);
+      return title ? [{ title, description: orNull(feature.description) ?? '' }] : [];
+    }),
+  };
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const [raw, bank] = await Promise.all([
+    contentFetch<RawSettings>('/settings').catch((error) => {
+      console.error('Failed to load site settings', error);
+      return null;
+    }),
+    getBank(),
+  ]);
+  if (!raw) return { ...DEFAULT_SETTINGS, bank };
+
+  const networks = ['facebook', 'instagram', 'linkedin', 'tiktok', 'youtube'] as const;
+  const app = raw.app_section;
+  return {
+    title: orNull(raw.contact_detail?.title) ?? DEFAULT_SETTINGS.title,
+    email: orNull(raw.contact_detail?.email_address),
+    phone: orNull(raw.contact_detail?.phone_number),
+    address: orNull(raw.contact_detail?.office_address),
+    socialLinks: networks.flatMap((network) => {
+      const url = orNull(raw.social_links?.[network]);
+      return url ? [{ network, url }] : [];
+    }),
+    tagline: orNull(raw.footer_content?.tagline),
+    copyright: orNull(raw.footer_content?.copyright),
+    appStoreUrl: orNull(app?.app_store_url),
+    playStoreUrl: orNull(app?.play_store_url),
+    wellness: mapWellness(raw.home_tranquility_wellness_section),
+    appPromo: app ? { title: orNull(app.title), description: orNull(app.description), image: orNull(app.image_url) } : undefined,
+    bank,
+  };
+}
+
+// --- Static pages (GET /pages/{slug}) ---
+
+interface RawPage {
+  slug?: string | null;
+  title?: string | null;
+  short_note?: string | null;
+  description?: string | null; // HTML body
+}
+
+// Site URL slug -> CMS slugs to try in order. The Postman collection documents
+// "terms-and-conditions" but the CMS page was created as "terms-and-condition".
+const PAGE_SLUG_ALIASES: Record<string, string[]> = {
+  'terms-and-conditions': ['terms-and-conditions', 'terms-and-condition'],
+};
+
+const LEADING_H1 = /^\s*<h1[^>]*>([\s\S]*?)<\/h1>/i;
+
+export async function getPage(slug: string): Promise<CmsPage | null> {
+  for (const cmsSlug of PAGE_SLUG_ALIASES[slug] ?? [slug]) {
+    const page = await detail(async (): Promise<CmsPage> => {
+      const raw = await contentFetch<RawPage>(`/pages/${encodeURIComponent(cmsSlug)}`);
+      let content = cleanHtml(raw.description);
+      let title = orNull(raw.title) ?? '';
+      // The body often opens with its own <h1>; use it as the page title so it isn't shown twice
+      const heading = content.match(LEADING_H1);
+      if (heading) {
+        title = toPlainText(heading[1]) || title;
+        content = content.slice(heading[0].length);
+      }
+      return { slug, title, shortNote: orNull(raw.short_note), content };
+    });
+    if (page) return page;
+  }
+  return null;
 }

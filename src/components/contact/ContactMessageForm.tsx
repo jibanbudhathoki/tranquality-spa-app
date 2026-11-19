@@ -165,6 +165,10 @@ export default function ContactMessageForm() {
                 </div>
               </div>
 
+              {errors.form && (
+                <p className="text-sm text-red-600 font-medium text-center">{errors.form}</p>
+              )}
+
               <div className="pt-6 select-none flex justify-center w-full">
                 <Button variant="unstyled" size="auto"
                   type="submit"

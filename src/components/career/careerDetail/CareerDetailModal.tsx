@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/Button";
 import { X, FileText, Send, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Textarea } from '@/components/ui/textarea';
+import { Career } from '@/types/cms.types';
 
 interface CareerDetailModalProps {
   isApplying: boolean;
+  job: Career;
   handleCloseModal: () => void;
   applicationSubmitted: boolean;
   handleApplySubmit: (e: React.FormEvent) => void;
@@ -25,6 +27,7 @@ interface CareerDetailModalProps {
 
 export default function CareerDetailModal({
   isApplying,
+  job,
   handleCloseModal,
   applicationSubmitted,
   handleApplySubmit,
@@ -69,7 +72,7 @@ export default function CareerDetailModal({
               Apply for Position
             </h3>
             <p className="text-neutral-500 text-xs font-light mt-0.5">
-              Spa Manager — Kalanki, Kathmandu
+              {[job.title, job.location].filter(Boolean).join(' — ')}
             </p>
           </div>
           <Button variant="unstyled" size="auto"
@@ -143,10 +146,11 @@ export default function CareerDetailModal({
               {/* Input Field: Cover Note */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  Brief Cover Note / Experience Summary
+                  Brief Cover Note / Experience Summary *
                 </label>
                 <Textarea
                   rows={4}
+                  required
                   placeholder="Describe your spa therapy management background..."
                   value={applicantMessage}
                   onChange={(e) => setApplicantMessage(e.target.value)}
@@ -154,20 +158,15 @@ export default function CareerDetailModal({
                 />
               </div>
 
-              {applicationError && (
-                <div className="text-sm text-red-600 font-medium">
-                  {applicationError}
-                </div>
-              )}
-
               {/* CV Attachments file selection widget */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  CV / Resume File
+                  CV / Resume File *
                 </label>
                 <div className="border-2 border-dashed border-[#DDD7CD] rounded-xl p-5 hover:border-[#01652f]/50 transition bg-neutral-50/45 cursor-pointer text-center relative">
                   <input
                     type="file"
+                    required
                     accept=".pdf,.doc,.docx"
                     onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
                     className="absolute inset-0 opacity-0 cursor-pointer"
@@ -183,6 +182,12 @@ export default function CareerDetailModal({
                   </div>
                 </div>
               </div>
+
+              {applicationError && (
+                <div className="text-sm text-red-600 font-medium">
+                  {applicationError}
+                </div>
+              )}
 
               {/* Form Submittals action controls */}
               <div className="pt-4 select-none">
@@ -216,19 +221,21 @@ export default function CareerDetailModal({
                   Application Registered!
                 </h4>
                 <p className="text-neutral-500 text-xs font-light max-w-sm mx-auto mt-2 leading-relaxed">
-                  Hey <strong>{applicantName}</strong>, thank you for applying for the <strong>Spa Manager</strong> vacancy at Tranquility Spa Kalanki outlet. Our wellness recruits and sanctuary directors will review your CV profile and contact you via email soon.
+                  Hey <strong>{applicantName}</strong>, thank you for applying for the <strong>{job.title}</strong> vacancy at Tranquility Spa. Our wellness recruits and sanctuary directors will review your CV profile and contact you via email soon.
                 </p>
               </div>
 
               <div className="bg-[#FAFBFB] p-4 rounded-xl border border-[#EDE9E1] text-[12.5px] text-left space-y-2 w-full max-w-sm">
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Position Applied:</span>
-                  <span className="font-bold text-neutral-800">Spa Manager</span>
+                  <span className="font-bold text-neutral-800">{job.title}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-500">Service Outlet:</span>
-                  <span className="font-bold text-neutral-800">Kalanki, Kathmandu</span>
-                </div>
+                {job.location && (
+                  <div className="flex justify-between">
+                    <span className="text-neutral-500">Location:</span>
+                    <span className="font-bold text-neutral-800">{job.location}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Applicant Email:</span>
                   <span className="font-semibold text-neutral-800 font-mono text-[11.5px]">{applicantEmail}</span>

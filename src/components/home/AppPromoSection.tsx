@@ -1,25 +1,38 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/app-links';
+import { useSpa } from '@/providers/spa-provider';
+
+const FALLBACK_DESCRIPTION =
+  'Elevate your wellness journey with the Tranquility Spa app. Earn exclusive loyalty points with every massage, facial, or therapy session and redeem them for complimentary treatments.';
+const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=1000&auto=format&fit=crop';
 
 export default function AppPromoSection() {
+  const { appPromo, appStoreUrl, playStoreUrl } = useSpa().settings;
+
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2" id="app-promo-section">
       {/* Left side — dark green with text & store badges */}
       <div className="bg-[#4A5D52] p-10 sm:p-14 lg:p-16 lg:pl-20 flex flex-col justify-center space-y-5">
         <h3 className="font-lato font-medium text-[28px] sm:text-[32px] text-white leading-[1.2]">
-          Serenity in your<br /> Pocket
+          {appPromo?.title ?? (
+            <>
+              Serenity in your<br /> Pocket
+            </>
+          )}
         </h3>
         
         <p className="font-lato font-normal text-[15px] sm:text-[16px] text-white/75 leading-[1.6] max-w-[420px]">
-          Elevate your wellness journey with the Tranquility Spa app. Earn exclusive loyalty points with every massage, facial, or therapy session and redeem them for complimentary treatments.
+          {appPromo?.description ?? FALLBACK_DESCRIPTION}
         </p>
 
         {/* App Store & Google Play Badges */}
         <div className="flex flex-wrap items-center gap-4 pt-4 select-none">
           {/* App Store */}
           <a 
-            href={APP_STORE_URL}
+            href={appStoreUrl ?? APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Download on the App Store"
@@ -38,7 +51,7 @@ export default function AppPromoSection() {
 
           {/* Google Play */}
           <a 
-            href={GOOGLE_PLAY_URL}
+            href={playStoreUrl ?? GOOGLE_PLAY_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Get it on Google Play"
@@ -60,26 +73,37 @@ export default function AppPromoSection() {
         </div>
       </div>
 
-      {/* Right side — sage/gray background with hand holding phone */}
-      <div className="relative h-[400px] sm:h-[480px] lg:h-auto bg-[#B8C5BE] flex items-end justify-center overflow-hidden">
-        <Image
-          src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=1000&auto=format&fit=crop"
-          alt="Hand holding phone with Tranquility Spa app"
-          fill
-          className="object-cover object-center opacity-40"
-          referrerPolicy="no-referrer"
-        />
-        {/* Phone mockup overlay — positioned to show from center-bottom */}
-        <div className="relative z-10 w-[260px] sm:w-[300px] h-[400px] sm:h-[480px] mb-0">
+      {/* Right side — CMS photo full-bleed; otherwise the placeholder phone mockup */}
+      {appPromo?.image ? (
+        <div className="relative h-[300px] sm:h-[400px] lg:h-auto lg:min-h-[480px] bg-[#B8C5BE] overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=600&auto=format&fit=crop"
-            alt="App screenshot on phone"
+            src={appPromo.image}
+            alt={appPromo.title ?? 'Tranquility Spa app'}
             fill
-            className="object-contain object-bottom"
-            referrerPolicy="no-referrer"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover object-center"
           />
         </div>
-      </div>
+      ) : (
+        <div className="relative h-[400px] sm:h-[480px] lg:h-auto bg-[#B8C5BE] flex items-end justify-center overflow-hidden">
+          <Image
+            src={FALLBACK_IMAGE}
+            alt="Hand holding phone with Tranquility Spa app"
+            fill
+            className="object-cover object-center opacity-40"
+            referrerPolicy="no-referrer"
+          />
+          <div className="relative z-10 w-[260px] sm:w-[300px] h-[400px] sm:h-[480px] mb-0">
+            <Image
+              src={FALLBACK_IMAGE}
+              alt="App screenshot on phone"
+              fill
+              className="object-contain object-bottom"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

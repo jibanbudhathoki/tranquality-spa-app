@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useSpa } from '@/providers/spa-provider';
 
 interface MembershipInfoPanelProps {
   tier: any;
@@ -6,6 +9,8 @@ interface MembershipInfoPanelProps {
 }
 
 export default function MembershipInfoPanel({ tier, getServiceLabel }: MembershipInfoPanelProps) {
+  const { bank, phone } = useSpa().settings;
+
   return (
     <div className="space-y-8 flex flex-col justify-start" id="membership-left-col-stack">
       {/* CARD 1: MEMBERSHIP METADATA BLOCK */}
@@ -53,52 +58,48 @@ export default function MembershipInfoPanel({ tier, getServiceLabel }: Membershi
         {/* Bank Details stack */}
         <div className="space-y-4 pt-8 font-sans">
           
-          <div>
-            <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">
-              BANK NAME
-            </span>
-            <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5">
-              NIC Asia Bank Limited
-            </p>
-          </div>
+          {bank ? (
+            <>
+              {[
+                { label: 'Bank name', value: bank.name },
+                { label: 'Account holder name', value: bank.accountHolderName },
+              ].map(({ label, value }) =>
+                value ? (
+                  <div key={label}>
+                    <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">{label}</span>
+                    <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5 break-words">{value}</p>
+                  </div>
+                ) : null,
+              )}
 
-          <div>
-            <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">
-              ACCOUNT HOLDER NAME
-            </span>
-            <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5">
-              Dhanwantari Spa & Wellness Pvt Ltd
-            </p>
-          </div>
+              <div>
+                <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">Account number</span>
+                <p className="text-[16px] sm:text-[17px] font-bold text-neutral-900 mt-1.5 font-mono tracking-tight text-left break-all">
+                  {bank.accountNumber}
+                </p>
+              </div>
 
-          <div>
-            <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">
-              ACCOUNT NUMBER
-            </span>
-            <p className="text-[16px] sm:text-[17px] font-bold text-neutral-900 mt-1.5 font-mono tracking-tight text-left">
-              3044250057425002
+              {(bank.location || bank.managedBy) && (
+                <div className="grid grid-cols-2 gap-4 pt-1 text-left">
+                  {[
+                    { label: 'Location', value: bank.location },
+                    { label: 'Managed by', value: bank.managedBy },
+                  ].map(({ label, value }) =>
+                    value ? (
+                      <div key={label}>
+                        <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">{label}</span>
+                        <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5 break-words">{value}</p>
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="text-[14px] text-neutral-700 leading-relaxed">
+              Bank details are unavailable right now. Please contact us{phone ? ` on ${phone}` : ''} for transfer details.
             </p>
-          </div>
-
-          {/* Dual Column grid for Location/Manager matching standard receipt layout */}
-          <div className="grid grid-cols-2 gap-4 pt-1 text-left">
-            <div>
-              <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">
-                LOCATION
-              </span>
-              <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5">
-                Mid Baneshowr
-              </p>
-            </div>
-            <div>
-              <span className="text-[10.5px] font-bold text-neutral-500 uppercase tracking-widest block leading-none">
-                MANAGED BY
-              </span>
-              <p className="text-[15px] sm:text-[15.5px] font-bold text-neutral-850 mt-1.5">
-                Mid Baneshowr
-              </p>
-            </div>
-          </div>
+          )}
 
         </div>
 

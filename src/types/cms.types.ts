@@ -13,6 +13,7 @@ export interface InsightDetail extends InsightSummary {
 }
 
 export interface Career {
+  id: number; // sent as career_id with an application
   slug: string;
   title: string;
   roleOverview: string; // HTML
@@ -77,5 +78,42 @@ export interface SiteSettings {
   phone?: string;
   address?: string;
   socialLinks: { network: 'facebook' | 'instagram' | 'linkedin' | 'tiktok' | 'youtube'; url: string }[];
+  tagline?: string;
   copyright?: string;
+  appStoreUrl?: string;
+  playStoreUrl?: string;
+  wellness?: WellnessContent; // home "Tranquility & Wellness" section
+  appPromo?: AppPromoContent; // home "Serenity in your Pocket" section
+  bank?: BankDetails; // account shown for bank-transfer payments
+}
+
+export interface WellnessContent {
+  title?: string;
+  description?: string;
+  image?: string;
+  stats: { value: string; label: string }[];
+  features: { title: string; description: string }[];
+}
+
+export interface AppPromoContent {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+export interface BankDetails {
+  name: string;
+  accountNumber: string;
+  accountHolderName?: string;
+  location?: string;
+  managedBy?: string;
+  image?: string;
+}
+
+// Static CMS page, e.g. terms-and-conditions
+export interface CmsPage {
+  slug: string;
+  title: string;
+  shortNote?: string;
+  content: string; // HTML
 }
