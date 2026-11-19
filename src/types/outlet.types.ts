@@ -7,6 +7,12 @@ export interface OutletResponse {
   email?: string;
   dbId?: string;
   imageUrl?: string;
+  Lat?: number | null;
+  Lng?: number | null;
+  SearchName?: string | null; // Google Maps listing name, e.g. "Tranquility Spa - The Soaltee Kathmandu"
+  GMapsUrl?: string | null;
+  ApplePlaceId?: string | null;
+  CustomerViewableOutlet?: boolean | null; // missing on internal branches (head office, central)
 }
 
 export interface Outlet {
@@ -16,5 +22,10 @@ export interface Outlet {
   address?: string;
   phone?: string;
   email?: string;
-  imageUrl?: string;
+  imageUrl?: string; // 300x300 co-branded logo on white, not a photo
+  venue?: string; // hotel or landmark from the Maps listing, e.g. "The Soaltee Kathmandu"
+  lat?: number;
+  lng?: number;
+  mapsUrl?: string; // Google Maps place link
+  customerViewable: boolean; // shown in the home page spa finder
 }

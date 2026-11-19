@@ -22,7 +22,20 @@ function formatAddress(address?: string): string | undefined {
   return cleaned ? toTitleCase(cleaned) : undefined;
 }
 
+// "Tranquility Spa - The Soaltee Kathmandu" -> "The Soaltee Kathmandu", "Hotel Crowne Imperial | Best Star..." -> "Hotel Crowne Imperial"
+function toVenue(searchName?: string | null): string | undefined {
+  const venue = searchName
+    ?.split('|')[0]
+    .replace(/^\s*tranquility\s+spa\s*[-–]?\s*/i, '')
+    .trim();
+  if (!venue) return undefined;
+  return venue === venue.toLowerCase() ? toTitleCase(venue) : venue;
+}
+
+const isCoordinate = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value !== 0;
+
 export function mapOutlet(raw: OutletResponse): Outlet {
+  const hasLocation = isCoordinate(raw.Lat) && isCoordinate(raw.Lng);
   return {
     id: raw.branchId,
     name: toShortName(raw.branchName),
@@ -30,7 +43,12 @@ export function mapOutlet(raw: OutletResponse): Outlet {
     address: formatAddress(raw.address),
     phone: raw.phone,
     email: raw.email,
-    imageUrl: raw.imageUrl,
+    imageUrl: raw.imageUrl || undefined,
+    venue: toVenue(raw.SearchName),
+    lat: hasLocation ? raw.Lat! : undefined,
+    lng: hasLocation ? raw.Lng! : undefined,
+    mapsUrl: raw.GMapsUrl?.trim() || undefined,
+    customerViewable: raw.CustomerViewableOutlet === true && hasLocation,
   };
 }
 

@@ -35,6 +35,13 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        // Outlet logos from the appointment service
+        protocol: 'https',
+        hostname: 'appointxtranquility.imswebpos.com',
+        port: '',
+        pathname: '/APPOINTX/**',
+      },
     ],
   },
   output: 'standalone',
