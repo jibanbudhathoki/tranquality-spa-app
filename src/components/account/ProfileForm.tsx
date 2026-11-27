@@ -70,6 +70,7 @@ export default function ProfileForm({ user }: { user: UserSession }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <AuthField
           id="profile-first-name"
+          isRequired
           label="First Name"
           icon={User}
           autoComplete="given-name"
@@ -78,6 +79,7 @@ export default function ProfileForm({ user }: { user: UserSession }) {
         />
         <AuthField
           id="profile-last-name"
+          isRequired
           label="Last Name"
           icon={User}
           autoComplete="family-name"
@@ -89,6 +91,7 @@ export default function ProfileForm({ user }: { user: UserSession }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <AuthField
           id="profile-email"
+          isRequired
           label="Email Address"
           icon={Mail}
           type="email"
@@ -98,6 +101,7 @@ export default function ProfileForm({ user }: { user: UserSession }) {
         />
         <AuthField
           id="profile-phone"
+          isRequired
           label="Phone Number"
           icon={Phone}
           type="tel"

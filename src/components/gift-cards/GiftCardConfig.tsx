@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from "@/components/ui/Button";
 import { ChevronDown } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
+import RequiredMark from '@/components/ui/RequiredMark';
 
 interface GiftCardConfigProps {
   selectedPreset: string;
@@ -57,10 +58,11 @@ export default function GiftCardConfig({
         {/* Preset Value Select Fields */}
         <div className="space-y-2">
           <label className="text-[13px] font-medium text-neutral-700 block">
-            Choose from preset amounts below
+            Choose from preset amounts below<RequiredMark />
           </label>
           <div className="relative">
             <select
+              aria-required="true"
               value={selectedPreset}
               onChange={handlePresetChange}
               aria-invalid={Boolean(errors.amount) || undefined}
@@ -124,9 +126,10 @@ export default function GiftCardConfig({
           {/* Recipient Name */}
           <div className="space-y-1.5" id="input-recipient-name">
             <label className="text-[13px] font-medium text-neutral-700 block">
-              Recipient Name
+              Recipient Name<RequiredMark />
             </label>
             <input
+              aria-required="true"
               type="text"
               placeholder="Enter Recipient Name"
               value={recipientName}
@@ -142,9 +145,10 @@ export default function GiftCardConfig({
           {/* Recipient Email */}
           <div className="space-y-1.5" id="input-recipient-email">
             <label className="text-[13px] font-medium text-neutral-700 block">
-              Recipient Email
+              Recipient Email<RequiredMark />
             </label>
             <input
+              aria-required="true"
               type="email"
               placeholder="Enter Recipient Email"
               value={recipientEmail}

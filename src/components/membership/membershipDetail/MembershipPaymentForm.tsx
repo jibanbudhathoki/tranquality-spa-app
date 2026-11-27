@@ -11,6 +11,7 @@ import { motion } from 'motion/react';
 import MembershipSuccessView from '@/components/membership/membershipDetail/MembershipSuccessView';
 import { submitMembershipPayment, validateMembershipPaymentPayload } from '@/services/membership.service';
 import { Textarea } from '@/components/ui/textarea';
+import RequiredMark from '@/components/ui/RequiredMark';
 
 export default function MembershipPaymentForm() {
   const { id } = useParams() as { id: string };
@@ -125,8 +126,9 @@ export default function MembershipPaymentForm() {
 
         <form onSubmit={handlePaymentSubmit} className="mt-8 space-y-5" id="checkout-receipt-form">
           <div className="space-y-1.5" id="input-checkout-fullname">
-            <label className="text-[13px] font-medium text-neutral-700 block">Full Name</label>
+            <label className="text-[13px] font-medium text-neutral-700 block">Full Name<RequiredMark /></label>
             <input
+              aria-required="true"
               type="text"
               placeholder="Enter your fullname"
               value={fullName}
@@ -136,8 +138,9 @@ export default function MembershipPaymentForm() {
           </div>
 
           <div className="space-y-1.5" id="input-checkout-phone">
-            <label className="text-[13px] font-medium text-neutral-700 block">Phone Number</label>
+            <label className="text-[13px] font-medium text-neutral-700 block">Phone Number<RequiredMark /></label>
             <input
+              aria-required="true"
               type="tel"
               placeholder="Enter your phone number"
               value={phone}
@@ -147,8 +150,9 @@ export default function MembershipPaymentForm() {
           </div>
 
           <div className="space-y-1.5" id="input-checkout-email">
-            <label className="text-[13px] font-medium text-neutral-700 block">Email Address</label>
+            <label className="text-[13px] font-medium text-neutral-700 block">Email Address<RequiredMark /></label>
             <input
+              aria-required="true"
               type="email"
               placeholder="Enter your email address"
               value={email}
@@ -158,7 +162,7 @@ export default function MembershipPaymentForm() {
           </div>
 
           <div className="space-y-1.5" id="input-checkout-screenshot">
-            <label className="text-[13px] font-medium text-neutral-700 block">Payment Proof / Screenshot</label>
+            <label className="text-[13px] font-medium text-neutral-700 block">Payment Proof / Screenshot<RequiredMark /></label>
             <div className="flex items-center gap-3 pt-1 select-none">
               <Button variant="unstyled" size="auto"
                 type="button"

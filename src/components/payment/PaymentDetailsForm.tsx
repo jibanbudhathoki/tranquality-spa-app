@@ -10,6 +10,7 @@ import PaymentBankTransferCard from '@/components/payment/PaymentBankTransferCar
 import PaymentSuccessView from '@/components/payment/PaymentSuccessView';
 import { submitPaymentProof, validatePaymentPayload } from '@/services/payment.service';
 import { Textarea } from '@/components/ui/textarea';
+import RequiredMark from '@/components/ui/RequiredMark';
 
 export default function PaymentDetailsForm() {
   const searchParams = useSearchParams();
@@ -103,8 +104,9 @@ export default function PaymentDetailsForm() {
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             {/* Full Name Input */}
             <div className="space-y-1.5" id="input-group-fullname">
-              <label className="text-[13px] font-medium text-neutral-700 block">Full Name</label>
+              <label className="text-[13px] font-medium text-neutral-700 block">Full Name<RequiredMark /></label>
               <input
+                aria-required="true"
                 type="text"
                 placeholder="Enter your fullname"
                 value={fullName}
@@ -114,8 +116,9 @@ export default function PaymentDetailsForm() {
             </div>
 
             <div className="space-y-1.5" id="input-group-phone">
-              <label className="text-[13px] font-medium text-neutral-700 block">Phone Number</label>
+              <label className="text-[13px] font-medium text-neutral-700 block">Phone Number<RequiredMark /></label>
               <input
+                aria-required="true"
                 type="tel"
                 placeholder="Enter your phone number"
                 value={phone}
@@ -125,8 +128,9 @@ export default function PaymentDetailsForm() {
             </div>
 
             <div className="space-y-1.5" id="input-group-email">
-              <label className="text-[13px] font-medium text-neutral-700 block">Email Address</label>
+              <label className="text-[13px] font-medium text-neutral-700 block">Email Address<RequiredMark /></label>
               <input
+                aria-required="true"
                 type="email"
                 placeholder="Enter your email address"
                 value={email}
@@ -136,7 +140,7 @@ export default function PaymentDetailsForm() {
             </div>
 
             <div className="space-y-1.5" id="input-group-screenshot">
-              <label className="text-[13px] font-medium text-neutral-700 block">Payment Proof / Screenshot</label>
+              <label className="text-[13px] font-medium text-neutral-700 block">Payment Proof / Screenshot<RequiredMark /></label>
               <div className="flex items-center gap-3 pt-1">
                 <Button variant="unstyled" size="auto"
                   type="button"

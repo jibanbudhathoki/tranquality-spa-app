@@ -7,6 +7,7 @@ import { CheckCircle } from 'lucide-react';
 import { getZodFieldErrors } from '@/schemas/utils.schema';
 import { submitContactMessage, validateContactPayload } from '@/services/contact.service';
 import { Textarea } from '@/components/ui/textarea';
+import RequiredMark from '@/components/ui/RequiredMark';
 
 export default function ContactMessageForm() {
   const [firstName, setFirstName] = useState('');
@@ -83,9 +84,10 @@ export default function ContactMessageForm() {
                 <div className="space-y-5">
                   <div className="space-y-1.5">
                     <label className="text-[14px] font-semibold text-neutral-800 block">
-                      First Name
+                      First Name<RequiredMark />
                     </label>
                     <input
+                      aria-required="true"
                       type="text"
                       required
                       placeholder="Enter your Firstname"
@@ -100,9 +102,10 @@ export default function ContactMessageForm() {
 
                   <div className="space-y-1.5">
                     <label className="text-[14px] font-semibold text-neutral-800 block">
-                      Last Name
+                      Last Name<RequiredMark />
                     </label>
                     <input
+                      aria-required="true"
                       type="text"
                       required
                       placeholder="Enter your Lastname"
@@ -117,9 +120,10 @@ export default function ContactMessageForm() {
 
                   <div className="space-y-1.5">
                     <label className="text-[14px] font-semibold text-neutral-800 block">
-                      Email Address
+                      Email Address<RequiredMark />
                     </label>
                     <input
+                      aria-required="true"
                       type="email"
                       required
                       placeholder="Enter your email address"
@@ -134,9 +138,10 @@ export default function ContactMessageForm() {
 
                   <div className="space-y-1.5">
                     <label className="text-[14px] font-semibold text-neutral-800 block">
-                      Phone Number
+                      Phone Number<RequiredMark />
                     </label>
                     <input
+                      aria-required="true"
                       type="tel"
                       required
                       placeholder="Enter your Phone number"
@@ -150,7 +155,12 @@ export default function ContactMessageForm() {
                   </div>
 
                   <div className="space-y-1.5 pt-1">
+                    <label htmlFor="contact-message" className="text-[14px] font-semibold text-neutral-800 block">
+                      Message<RequiredMark />
+                    </label>
                     <Textarea
+                      aria-required="true"
+                      id="contact-message"
                       rows={5}
                       required
                       placeholder="Enter your message"

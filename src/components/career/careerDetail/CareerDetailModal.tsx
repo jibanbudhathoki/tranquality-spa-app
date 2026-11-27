@@ -4,6 +4,7 @@ import { X, FileText, Send, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Textarea } from '@/components/ui/textarea';
 import { Career } from '@/types/cms.types';
+import RequiredMark from '@/components/ui/RequiredMark';
 
 interface CareerDetailModalProps {
   isApplying: boolean;
@@ -101,9 +102,10 @@ export default function CareerDetailModal({
               {/* Input Field: Applicant Name */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  Full Name *
+                  Full Name<RequiredMark />
                 </label>
                 <input
+                  aria-required="true"
                   type="text"
                   required
                   placeholder="Enter your full name"
@@ -116,9 +118,10 @@ export default function CareerDetailModal({
               {/* Input Field: Email */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  Email Address *
+                  Email Address<RequiredMark />
                 </label>
                 <input
+                  aria-required="true"
                   type="email"
                   required
                   placeholder="Enter your email address"
@@ -131,9 +134,10 @@ export default function CareerDetailModal({
               {/* Input Field: Phone */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  Phone Number *
+                  Phone Number<RequiredMark />
                 </label>
                 <input
+                  aria-required="true"
                   type="tel"
                   required
                   placeholder="Enter your phone number"
@@ -146,9 +150,10 @@ export default function CareerDetailModal({
               {/* Input Field: Cover Note */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  Brief Cover Note / Experience Summary *
+                  Brief Cover Note / Experience Summary<RequiredMark />
                 </label>
                 <Textarea
+                  aria-required="true"
                   rows={4}
                   required
                   placeholder="Describe your spa therapy management background..."
@@ -161,7 +166,7 @@ export default function CareerDetailModal({
               {/* CV Attachments file selection widget */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-700 block">
-                  CV / Resume File *
+                  CV / Resume File<RequiredMark />
                 </label>
                 <div className="border-2 border-dashed border-[#DDD7CD] rounded-xl p-5 hover:border-[#01652f]/50 transition bg-neutral-50/45 cursor-pointer text-center relative">
                   <input

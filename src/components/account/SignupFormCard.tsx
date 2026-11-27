@@ -145,6 +145,7 @@ export default function SignupFormCard() {
         <form onSubmit={handleOtpSubmit} className="space-y-5" id="signup-otp-form">
           <AuthField
             id="signup-otp"
+            isRequired
             label="Verification Code"
             icon={KeyRound}
             type="text"
@@ -194,6 +195,7 @@ export default function SignupFormCard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <AuthField
             id="signup-first-name"
+            isRequired
             label="First Name"
             icon={User}
             autoComplete="given-name"
@@ -203,6 +205,7 @@ export default function SignupFormCard() {
           />
           <AuthField
             id="signup-last-name"
+            isRequired
             label="Last Name"
             icon={User}
             autoComplete="family-name"
@@ -214,6 +217,7 @@ export default function SignupFormCard() {
 
         <AuthField
           id="signup-email"
+          isRequired
           label="Email Address"
           icon={Mail}
           type="email"
@@ -225,6 +229,7 @@ export default function SignupFormCard() {
 
         <AuthField
           id="signup-phone"
+          isRequired
           label="Phone Number"
           icon={Phone}
           type="tel"
@@ -281,6 +286,7 @@ export default function SignupFormCard() {
 
         <AuthField
           id="signup-password"
+          isRequired
           label="Password"
           icon={Lock}
           type="password"
@@ -292,6 +298,7 @@ export default function SignupFormCard() {
 
         <AuthField
           id="signup-password-confirmation"
+          isRequired
           label="Confirm Password"
           icon={Lock}
           type="password"

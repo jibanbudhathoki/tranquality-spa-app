@@ -44,6 +44,7 @@ export default function ChangePasswordForm() {
     <form onSubmit={handleSubmit} className="space-y-5" id="change-password-form">
       <AuthField
         id="current-password"
+        isRequired
         label="Current Password"
         icon={Lock}
         type="password"
@@ -54,6 +55,7 @@ export default function ChangePasswordForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <AuthField
           id="new-password"
+          isRequired
           label="New Password"
           icon={Lock}
           type="password"
@@ -64,6 +66,7 @@ export default function ChangePasswordForm() {
         />
         <AuthField
           id="new-password-confirmation"
+          isRequired
           label="Confirm New Password"
           icon={Lock}
           type="password"

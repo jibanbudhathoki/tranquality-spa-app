@@ -80,6 +80,7 @@ export default function LoginFormCard() {
       <form onSubmit={handleLoginSubmit} className="space-y-5" id="login-form">
         <AuthField
           id="login-phone"
+          isRequired
           label="Phone Number"
           icon={Phone}
           type="tel"
@@ -92,6 +93,7 @@ export default function LoginFormCard() {
 
         <AuthField
           id="login-password"
+          isRequired
           label="Password"
           icon={Lock}
           type="password"
