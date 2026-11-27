@@ -1,5 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
+import { getSessionMemberId } from '@/server/customer';
+import { getSessionToken } from '@/server/session';
 import { getTimeSlots } from '@/server/time-slots';
 
 const querySchema = z.object({
@@ -15,7 +17,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    return Response.json(await getTimeSlots(query.data));
+    // IMS takes the member id as customerId (as in the Postman collection); logged-out visitors send ''
+    const customerId = await getSessionMemberId(await getSessionToken());
+    return Response.json(await getTimeSlots({ ...query.data, customerId }));
   } catch (error) {
     console.error('Failed to load time slots', error);
     return Response.json({ message: 'Could not load time slots' }, { status: 502 });

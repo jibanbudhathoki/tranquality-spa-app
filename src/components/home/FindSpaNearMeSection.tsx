@@ -8,12 +8,17 @@ import { Container } from '@/components/ui/Container';
 import { useSpa } from '@/providers/spa-provider';
 import { useCart } from '@/providers/cart-provider';
 import { Outlet } from '@/types/outlet.types';
-import { Coordinates, REGION_NAMES, distanceKm, mapEmbedUrl, regionOf } from '@/lib/outlet-geo';
+import { Coordinates, REGION_NAMES, coordinatesOf, distanceKm, mapEmbedUrl, regionOf } from '@/lib/outlet-geo';
 import { OutletDetails, OutletRow } from '@/components/home/spa-finder/OutletParts';
 
 type LocateState = 'idle' | 'locating' | 'denied';
 
 const ALL = 'All';
+
+const regionRank = (region?: string) => {
+  const index = REGION_NAMES.indexOf(region ?? '');
+  return index === -1 ? REGION_NAMES.length : index;
+};
 
 export default function FindSpaNearMeSection() {
   const router = useRouter();
@@ -28,7 +33,7 @@ export default function FindSpaNearMeSection() {
   const [loadedMapSrc, setLoadedMapSrc] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
-  // Only public outlets with a map location (internal branches like head office are left out)
+  // Every spa customers can visit (internal branches like head office are left out); unknown areas sort last
   const spas = useMemo(
     () =>
       outlets
@@ -36,16 +41,16 @@ export default function FindSpaNearMeSection() {
         .map((outlet) => ({ outlet, region: regionOf(outlet) }))
         .sort(
           (a, b) =>
-            REGION_NAMES.indexOf(a.region ?? '') - REGION_NAMES.indexOf(b.region ?? '') ||
+            regionRank(a.region) - regionRank(b.region) ||
             a.outlet.name.localeCompare(b.outlet.name),
         ),
     [outlets],
   );
 
-  const distanceTo = (outlet: Outlet) =>
-    userPosition && outlet.lat !== undefined && outlet.lng !== undefined
-      ? distanceKm(userPosition, { lat: outlet.lat, lng: outlet.lng })
-      : undefined;
+  const distanceTo = (outlet: Outlet) => {
+    const coordinates = coordinatesOf(outlet);
+    return userPosition && coordinates ? distanceKm(userPosition, coordinates) : undefined;
+  };
 
   const regions = REGION_NAMES.filter((name) => spas.some((spa) => spa.region === name));
   const search = query.trim().toLowerCase();
@@ -58,7 +63,8 @@ export default function FindSpaNearMeSection() {
       );
     })
     .map((spa) => ({ ...spa, distance: distanceTo(spa.outlet) }))
-    .sort((a, b) => (a.distance !== undefined && b.distance !== undefined ? a.distance - b.distance : 0));
+    // Nearest first; spas without a known location go after the ones with one
+    .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
 
   // Explicit pick, else the visitor's current branch, else the first spa
   const selected =
@@ -69,7 +75,7 @@ export default function FindSpaNearMeSection() {
   if (!selected) return null; // outlets API unavailable
 
   const selectedOutlet = selected.outlet;
-  const mapSrc = mapEmbedUrl({ lat: selectedOutlet.lat!, lng: selectedOutlet.lng! });
+  const mapSrc = mapEmbedUrl(selectedOutlet);
   const bookDisabledReason =
     lockedOutlet && lockedOutlet.id !== selectedOutlet.id ? (lockMessage ?? undefined) : undefined;
 
@@ -99,13 +105,13 @@ export default function FindSpaNearMeSection() {
         setLocateState('idle');
         setRegion(ALL);
         setQuery('');
-        const nearest = spas.reduce((best, spa) =>
-          distanceKm(position, { lat: spa.outlet.lat!, lng: spa.outlet.lng! }) <
-          distanceKm(position, { lat: best.outlet.lat!, lng: best.outlet.lng! })
-            ? spa
-            : best,
-        );
-        setSelectedId(nearest.outlet.id);
+        let nearest: { id: string; km: number } | null = null;
+        for (const { outlet } of spas) {
+          const coordinates = coordinatesOf(outlet);
+          const km = coordinates ? distanceKm(position, coordinates) : Infinity;
+          if (!nearest || km < nearest.km) nearest = { id: outlet.id, km };
+        }
+        if (nearest) setSelectedId(nearest.id);
       },
       () => setLocateState('denied'),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
@@ -134,9 +140,9 @@ export default function FindSpaNearMeSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          {/* Map with the selected spa's card (card floats over the map from lg up) */}
-          <div ref={mapRef} className="lg:col-span-7 lg:order-2 relative scroll-mt-36">
-            <div className="relative h-[340px] sm:h-[420px] lg:h-[640px] rounded-[24px] overflow-hidden bg-[#E9E5DC] border border-[#ECE5DB] shadow-[0_12px_40px_rgba(224,218,206,0.45)]">
+          {/* Map, with the selected spa's card below it (not over it, so the map stays usable) */}
+          <div ref={mapRef} className="lg:col-span-7 lg:order-2 flex flex-col gap-4 lg:h-[640px] scroll-mt-36">
+            <div className="relative h-[340px] sm:h-[420px] lg:h-auto lg:flex-1 lg:min-h-[320px] rounded-[24px] overflow-hidden bg-[#E9E5DC] border border-[#ECE5DB] shadow-[0_12px_40px_rgba(224,218,206,0.45)]">
               <iframe
                 key={mapSrc}
                 src={mapSrc}
@@ -152,7 +158,7 @@ export default function FindSpaNearMeSection() {
                 </div>
               )}
             </div>
-            <div className="mt-4 lg:mt-0 lg:absolute lg:left-5 lg:bottom-5 lg:w-[min(460px,calc(100%-2.5rem))]">
+            <div className="shrink-0">
               <OutletDetails
                 outlet={selectedOutlet}
                 region={selected.region}

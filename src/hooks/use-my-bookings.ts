@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getPendingCarts } from '@/api/cart.api';
-import { getUpcomingAppointments } from '@/api/appointment.api';
+import { getAppointmentHistory, getUpcomingAppointments } from '@/api/appointment.api';
+import { getPoints } from '@/api/points.api';
 import { queryKeys } from '@/constants/query-keys';
 
 // Confirmed carts waiting for staff approval
@@ -21,6 +22,28 @@ export function useUpcomingAppointments(enabled: boolean) {
     queryFn: getUpcomingAppointments,
     enabled,
     staleTime: 1000 * 30,
+    retry: false,
+  });
+}
+
+// Past appointments, most recent first
+export function useAppointmentHistory(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.appointmentHistory,
+    queryFn: getAppointmentHistory,
+    enabled,
+    staleTime: 1000 * 60,
+    retry: false,
+  });
+}
+
+// Loyalty points total and ledger
+export function usePoints(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.points,
+    queryFn: getPoints,
+    enabled,
+    staleTime: 1000 * 60,
     retry: false,
   });
 }

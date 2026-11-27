@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button } from "@/components/ui/Button";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
-import { User, Lock } from 'lucide-react';
+import { Phone, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { loginSchema } from '@/schemas/auth.schema';
 import { getZodErrorMessage } from '@/schemas/utils.schema';
@@ -21,7 +21,7 @@ export default function LoginFormCard() {
   const isBookingRedirect = redirectTo.startsWith('/booking') && Boolean(redirectParam);
   const { mutate: login, isPending: isSubmitting } = useLogin();
 
-  const [username, setUsername] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -30,7 +30,7 @@ export default function LoginFormCard() {
     e.preventDefault();
     setErrorMsg('');
 
-    const parsed = loginSchema.safeParse({ username, password });
+    const parsed = loginSchema.safeParse({ phone, password });
     if (!parsed.success) {
       setErrorMsg(getZodErrorMessage(parsed.error));
       return;
@@ -79,14 +79,15 @@ export default function LoginFormCard() {
 
       <form onSubmit={handleLoginSubmit} className="space-y-5" id="login-form">
         <AuthField
-          id="login-username"
-          label="Email or Phone Number"
-          icon={User}
-          type="text"
-          autoComplete="username"
-          placeholder="Enter your email or phone number"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          id="login-phone"
+          label="Phone Number"
+          icon={Phone}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
+          placeholder="Enter your 10-digit phone number"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
         />
 
         <AuthField

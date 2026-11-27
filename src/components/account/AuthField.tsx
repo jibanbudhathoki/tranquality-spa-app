@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 
 interface AuthFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   id: string;
-  label: string;
+  label: React.ReactNode;
   icon: LucideIcon;
 }
 

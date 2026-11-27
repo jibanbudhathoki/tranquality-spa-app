@@ -1,6 +1,6 @@
 ---
 name: cms-api
-description: Reference for the Tranquility CMS API (customer register/login/logout, forgot/reset password, profile, and site content like FAQs, testimonials, banners, partners, careers). Use when changing src/server/customer.ts, src/server/cms-service.ts, src/app/api/auth/*, src/hooks/use-auth.ts, the account pages, or wiring CMS content into the site.
+description: Reference for customer auth (IMS member API register+OTP/login/member details) and the Tranquility CMS API (site content like FAQs, testimonials, banners, partners, careers). Use when changing src/server/customer.ts, src/server/member-service.ts, src/server/cms-service.ts, src/app/api/auth/*, src/hooks/use-auth.ts, the account pages, or wiring CMS content into the site.
 ---
 
 # Tranquility CMS API
@@ -18,12 +18,26 @@ This is provider 2 of 2. Provider 1 is the Appointment Service, covered by the `
 - No or invalid token: **401** `{ message: "Unauthenticated." }`.
 - Server bugs return 500 with a full debug trace (APP_DEBUG is on), so never forward raw 5xx bodies to the browser. `errorResponse()` in `src/server/route-helpers.ts` handles this.
 
-## Endpoints
+## Customer register/login moved to the IMS member API (2026-11-20)
+Source: `~/Downloads/Tranquility Web Site.postman_collection.json`, folder "Customer". Client: `memberFetch` in `src/server/member-service.ts` (env `MEMBER_API_URL` = `https://imsnepal.com:875/v8/api/Login`, `IMS_COMPANY_ID`, and its own key `MEMBER_API_KEY` sent as `apikey`, different from `APPOINTMENT_API_KEY`). Responses are `{ status: "ok" | "error", result }`; errors are 400 with `result` as the message.
+
+| Method | Path | Body | Result |
+|---|---|---|---|
+| POST | `/registerMember?companyid=` | JSON `fname, lname, email, mob, sex ("Male"), dob (yyyy-MM-dd), pwd, mode: "add"` | Sends an OTP (SMS or email, unconfirmed; the UI says either); member not created yet |
+| POST | `/OtpValidation?companyid=` | JSON `otp, mobile, email, deviceToken, companyid: "", mode: "add", memId: ""` | Creates the member; 400 "Member is already exist." |
+| POST | `/getLogin` | JSON `mobile, Password (capital P), mode: "LOGIN", companyid` | `result.token` = `"Bearer eyJ..."` (24h JWT, strip the prefix), `result.memid` |
+| GET | `/GetMemberDetails` | Bearer token | `result{memid, fname, lname, email, mob, sex, dob ("1/1/0001" = unset), add, scheme, cardExpireDate, cardValue}` |
+| POST | `/ChangePassword` | Bearer token, JSON `oldPassword, newPassword` | No example response; the site exposes it as `POST /api/auth/change-password` (profile page). |
+| GET | `/../Points/v1/GetDivisionWisePoint` (i.e. `/v8/api/Points/v1/...`) | Bearer token (+ member `apikey`) | Points per division. Only documented response is 400 "No records found" (= no points). |
+| GET | `/../Points/v1/GetPoints` | Bearer token | Points ledger. **No example yet**; `src/server/points.ts` maps fields by name and logs the real field names once (`[points] ... fields:`) so the mapper can be tightened. Exposed as `GET /api/points` (profile page). |
+| GET | `/CheckMemberExistsByMobile?companyid=&mobile=` | — | **Returns the full member incl. the current OTP — never expose to the browser.** Not used. |
+
+Login is by mobile only. No logout, profile update or password reset endpoint exists there yet: `/api/auth/logout` just clears the cookie, `/api/auth/profile` PUT returns 501, forgot password has no endpoint (IMS has none; `/account/forgot-password` tells members to contact the spa; the CMS reset can't reset IMS member passwords, so it is not used). Signup is two calls: `/api/auth/register` (send/resend OTP) then `/api/auth/register/verify` (OTP → login → session).
+
+## CMS endpoints
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| POST | `/register` | key | JSON `first_name, last_name, email, phone_number, password, password_confirmation` |
-| POST | `/login` | key | JSON `username` (email or phone), `password`, returning `data.access_token` |
-| POST | `/logout` | Bearer | — |
+| ~~POST~~ | ~~`/register`, `/login`, `/logout`~~ | | Replaced by the IMS member API above |
 | POST | `/forgot-password` | key | form `email` (actually email **or phone**) |
 | POST | `/reset-password` | key | form `email`, `token` (the code), `password`, `password_confirmation` |
 | GET | `/profile` | Bearer | — |
@@ -50,14 +64,14 @@ The Postman collection sends a Bearer token on forgot/reset password, but they w
 At least 8 characters, with upper and lower case letters, at least one number and at least one symbol, plus a matching confirmation.
 
 ## How the site uses it
-- The browser calls only `/api/auth/{session,login,register,logout,forgot-password,reset-password,profile}`.
-- The access token is stored in the httpOnly cookie `tq_session` (`src/server/session.ts`) and never reaches browser JS.
+- The browser calls only `/api/auth/{session,login,register,register/verify,logout,profile}`.
+- The IMS member token is stored in the httpOnly cookie `tq_session` (`src/server/session.ts`) and never reaches browser JS.
 - The current user comes from `useSession()` (`src/hooks/use-auth.ts`) and is exposed as `user` by `SpaProvider`.
 
 ## Unknown, don't assume
-- The real `/profile` response shape. `mapCustomer()` guesses snake_case fields, so confirm it with a real login.
-- Whether `/register` returns a token. The code falls back to logging in.
-- Whether the CMS `access_token` works as the customer JWT for the appointment API's cart, and where the customer code (`M339`) comes from.
+- Whether `registerMember` requires `sex`/`dob` (the signup form collects them as optional). An existing mobile is rejected with 400 "Operation failed: Mobile Number is already exist."
+- An IMS password reset endpoint (none yet; `getLogin` for an account without a password says "Please use 'Forgot Password'").
+- The IMS login token looks like the cart's customer JWT (`unique_name` = member id, same `kid`), and `memid` (e.g. `M336`) looks like the customer code, but neither is verified.
 
 ## Site content (2026-10-15)
 - All content fetchers live in `src/server/cms-content.ts`, cached for 5 minutes (tag `cms`). Lists return `[]` and settings return defaults when the CMS is down; detail fetchers return `null` on 404, and the pages call `notFound()`.

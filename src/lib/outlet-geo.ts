@@ -24,8 +24,18 @@ export function distanceKm(a: Coordinates, b: Coordinates): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+// For outlets without coordinates: the area named in the address
+const REGION_KEYWORDS: [RegExp, string][] = [
+  [/kathmandu|lalitpur|bhaktapur|patan/i, 'Kathmandu Valley'],
+  [/pokhara|kaski/i, 'Pokhara'],
+  [/chitwan|sauraha/i, 'Chitwan'],
+  [/bhairahawa|rupandehi/i, 'Bhairahawa'],
+];
+
 export function regionOf(outlet: Outlet): string | undefined {
-  if (outlet.lat === undefined || outlet.lng === undefined) return undefined;
+  if (outlet.lat === undefined || outlet.lng === undefined) {
+    return REGION_KEYWORDS.find(([pattern]) => pattern.test(outlet.address ?? ''))?.[1];
+  }
   const point = { lat: outlet.lat, lng: outlet.lng };
   return REGIONS.reduce((nearest, region) => (distanceKm(point, region) < distanceKm(point, nearest) ? region : nearest)).name;
 }
@@ -34,14 +44,28 @@ export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
 }
 
-// Keyless Google Maps embed centred on the outlet
-export function mapEmbedUrl({ lat, lng }: Coordinates, zoom = 16): string {
-  return `https://maps.google.com/maps?q=${lat},${lng}&z=${zoom}&output=embed`;
+export function coordinatesOf(outlet: Outlet): Coordinates | undefined {
+  return outlet.lat !== undefined && outlet.lng !== undefined ? { lat: outlet.lat, lng: outlet.lng } : undefined;
 }
 
-// Google Maps directions to the outlet (the place link when there is one)
-export function directionsUrl(outlet: Outlet): string | undefined {
+// What Google Maps should search for when an outlet has no coordinates
+function searchQuery(outlet: Outlet): string {
+  return ['Tranquility Spa', outlet.name, outlet.address].filter(Boolean).join(', ');
+}
+
+// Keyless Google Maps embed centred on the outlet. Without coordinates it shows the address's area:
+// searching by spa name makes Google pin a different Tranquility branch.
+export function mapEmbedUrl(outlet: Outlet, zoom = 16): string {
+  const coordinates = coordinatesOf(outlet);
+  if (coordinates) return `https://maps.google.com/maps?q=${coordinates.lat},${coordinates.lng}&z=${zoom}&output=embed`;
+  const area = outlet.address ?? `${outlet.name}, Nepal`;
+  return `https://maps.google.com/maps?q=${encodeURIComponent(area)}&z=15&output=embed`;
+}
+
+// Google Maps directions to the outlet (the place link when there is one, else coordinates, else a search)
+export function directionsUrl(outlet: Outlet): string {
   if (outlet.mapsUrl) return outlet.mapsUrl;
-  if (outlet.lat === undefined || outlet.lng === undefined) return undefined;
-  return `https://www.google.com/maps/dir/?api=1&destination=${outlet.lat},${outlet.lng}`;
+  const coordinates = coordinatesOf(outlet);
+  if (!coordinates) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery(outlet))}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${coordinates.lat},${coordinates.lng}`;
 }

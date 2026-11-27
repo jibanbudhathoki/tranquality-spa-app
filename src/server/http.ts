@@ -26,12 +26,13 @@ interface ApiClientConfig {
   baseUrlEnv: string;
   apiKeyEnv: string;
   apiKeyHeader: string;
+  baseUrl?: () => string | undefined; // derive the base URL instead of reading baseUrlEnv directly
 }
 
 // One client per provider. Each reads only its own URL/key env vars and sends its own key header.
-export function createApiClient({ name, baseUrlEnv, apiKeyEnv, apiKeyHeader }: ApiClientConfig) {
+export function createApiClient({ name, baseUrlEnv, apiKeyEnv, apiKeyHeader, baseUrl: resolveBaseUrl }: ApiClientConfig) {
   return async function request<T>(path: string, { json, form, token, headers, ...init }: ApiRequestInit = {}): Promise<T> {
-    const baseUrl = process.env[baseUrlEnv];
+    const baseUrl = resolveBaseUrl ? resolveBaseUrl() : process.env[baseUrlEnv];
     const apiKey = process.env[apiKeyEnv];
     if (!baseUrl || !apiKey) {
       throw new ApiError(`${baseUrlEnv} and ${apiKeyEnv} must be set`);
@@ -71,7 +72,12 @@ export function createApiClient({ name, baseUrlEnv, apiKeyEnv, apiKeyHeader }: A
     if (!response.ok) {
       // CMS errors use { message }, Appointment Service errors use { result: "Invalid Customer" }
       const message = data?.message ?? (typeof data?.result === 'string' ? data.result : undefined);
-      throw new ApiError(message ?? `${name} ${path} failed with ${response.status}`, response.status, data?.errors);
+      // An expired or rejected member token is a bare 401 (no body)
+      const fallback =
+        response.status === 401 && token
+          ? 'Your session has expired. Please log in again.'
+          : `${name} ${path} failed with ${response.status}`;
+      throw new ApiError(message ?? fallback, response.status, data?.errors);
     }
 
     return data as T;

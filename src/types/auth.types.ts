@@ -1,18 +1,21 @@
-// Customer as returned by the CMS API (GET /profile).
-// TODO: confirm the real shape; fields are taken from the profile update/registration requests.
-export interface CmsCustomer {
-  id?: number;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  phone_number?: string;
-  gender?: number | string | null; // 1 = male, 2 = female, 3 = other
-  dob?: string | null;
+// Member as returned by the IMS member API (GET /GetMemberDetails, `result`).
+export interface MemberDetails {
+  memid?: string; // e.g. "M336"
+  fname?: string | null;
+  lname?: string | null;
+  email?: string | null;
+  mob?: string | null;
+  sex?: string | null; // "male" | "female" | ...
+  dob?: string | null; // "M/D/YYYY"; "1/1/0001" when not set
+  scheme?: string | null;
+  cardExpireDate?: string | null;
+  cardValue?: number | null;
 }
 
 export type Gender = 'male' | 'female' | 'other';
 
 export interface UserSession {
+  memberId?: string; // IMS member id, e.g. "M336"
   firstName: string;
   lastName: string;
   fullName: string;

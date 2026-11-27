@@ -1,6 +1,5 @@
 import { format, parse } from 'date-fns';
 import { z } from 'zod';
-import { requireBookingCustomerId } from '@/server/booking-customer';
 import { addItemToCart, createCart, updateCartItem } from '@/server/cart';
 import { MAX_GUESTS } from '@/constants/booking';
 import { errorResponse, parseBody } from '@/server/route-helpers';
@@ -20,9 +19,8 @@ export async function POST(request: Request) {
   if (error) return error;
 
   try {
-    const customerId = await requireBookingCustomerId();
-    if (data.newCart) await createCart(customerId, data.outletId, data.date);
-    await addItemToCart(customerId, {
+    if (data.newCart) await createCart(data.outletId, data.date);
+    await addItemToCart({
       serviceId: data.serviceId,
       quantity: data.quantity,
       time: format(parse(data.time, 'hh:mm a', new Date()), 'HH:mm'),
@@ -46,8 +44,7 @@ export async function PATCH(request: Request) {
   if (error) return error;
 
   try {
-    const customerId = await requireBookingCustomerId();
-    await updateCartItem(customerId, data.serviceId, data.quantity);
+    await updateCartItem(data.serviceId, data.quantity);
     return Response.json({ ok: true });
   } catch (err) {
     return errorResponse(err, 'Could not update this item. Please try again.');

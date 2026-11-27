@@ -8,6 +8,7 @@ import LocationModal from '@/components/common/LocationModal';
 import { useSpa } from '@/providers/spa-provider';
 import { useCart } from '@/providers/cart-provider';
 import { cn } from '@/lib/utils';
+import OutletLogo from '@/components/common/OutletLogo';
 import { Outlet } from '@/types/outlet.types';
 
 interface LocationPillProps {
@@ -57,14 +58,18 @@ export default function LocationPill({
         )}
       >
         <span className="flex items-center gap-2.5 min-w-0">
-          {/* Filled pin with a hollow centre */}
-          <svg className="size-5 shrink-0 text-neutral-900" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="currentColor"
-              fillRule="evenodd"
-              d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.75a2.75 2.75 0 1 1 0-5.5 2.75 2.75 0 0 1 0 5.5z"
-            />
-          </svg>
+          {shown ? (
+            <OutletLogo outlet={shown} size="xs" />
+          ) : (
+            /* Filled pin with a hollow centre */
+            <svg className="size-5 shrink-0 text-neutral-900" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.75a2.75 2.75 0 1 1 0-5.5 2.75 2.75 0 0 1 0 5.5z"
+              />
+            </svg>
+          )}
           <span className="font-lato font-normal text-[15px] text-neutral-900 truncate">
             {shown?.name ?? placeholder}
           </span>

@@ -7,6 +7,7 @@ import { appointmentServiceFetch } from './appointment-service';
 import { ApiError } from './http';
 import { mapOutlet } from './outlets';
 import { getServices } from './services';
+import { requireSessionToken } from './session';
 
 // Response shapes aren't documented yet; some Appointment Service calls report failure in a 200 body.
 interface AppointmentResult {
@@ -15,12 +16,14 @@ interface AppointmentResult {
   result?: unknown;
 }
 
+// Cart calls identify the customer by the member's IMS login token, sent as a Bearer token
+// (as the Postman collection does).
 // POST with a JSON body, or GET when there is no body (removeCartItem and clearCart are GETs on the API)
-async function cartRequest(path: string, customerId: string, body?: unknown): Promise<unknown> {
+async function cartRequest(path: string, body?: unknown): Promise<unknown> {
   const response = await appointmentServiceFetch<AppointmentResult>(path, {
     method: body === undefined ? 'GET' : 'POST',
     cache: 'no-store',
-    headers: { 'x-customer-id': customerId },
+    token: await requireSessionToken(),
     json: body,
   });
   if (response?.isSuccess === false || response?.IsSuccess === false) {
@@ -30,16 +33,15 @@ async function cartRequest(path: string, customerId: string, body?: unknown): Pr
 }
 
 // POST /createCart { outletId, appointmentDate: yyyy-MM-dd }. One open cart per customer.
-export function createCart(customerId: string, outletId: string, date: string) {
-  return cartRequest('/createCart', customerId, { outletId, appointmentDate: date });
+export function createCart(outletId: string, date: string) {
+  return cartRequest('/createCart', { outletId, appointmentDate: date });
 }
 
 // POST /addItemToCart { serviceId, quantity, appointmentTime: "HH:mm", outletId, appointmentDate }
 export function addItemToCart(
-  customerId: string,
   item: { serviceId: number; quantity: number; time: string; outletId: string; date: string },
 ) {
-  return cartRequest('/addItemToCart', customerId, {
+  return cartRequest('/addItemToCart', {
     serviceId: item.serviceId,
     quantity: item.quantity,
     appointmentTime: item.time,
@@ -49,27 +51,27 @@ export function addItemToCart(
 }
 
 // POST /updateCartItem { serviceId, quantity }. The API matches the cart line by serviceId.
-export function updateCartItem(customerId: string, serviceId: number, quantity: number) {
-  return cartRequest('/updateCartItem', customerId, { serviceId, quantity });
+export function updateCartItem(serviceId: number, quantity: number) {
+  return cartRequest('/updateCartItem', { serviceId, quantity });
 }
 
 // GET /removeCartItem/{itemId}, where itemId is the cart line id (not the service id)
-export function removeCartItem(customerId: string, itemId: string) {
-  return cartRequest(`/removeCartItem/${encodeURIComponent(itemId)}`, customerId);
+export function removeCartItem(itemId: string) {
+  return cartRequest(`/removeCartItem/${encodeURIComponent(itemId)}`);
 }
 
 // GET /clearCart deletes the customer's whole open cart
-export function clearCart(customerId: string) {
-  return cartRequest('/clearCart', customerId);
+export function clearCart() {
+  return cartRequest('/clearCart');
 }
 
 // Removes a line, then deletes the cart if that was the last one, so an empty cart
 // doesn't keep the customer locked to its branch and date. Returns true when the cart was cleared.
-export async function removeCartItemAndClearIfEmpty(customerId: string, itemId: string): Promise<boolean> {
-  await removeCartItem(customerId, itemId);
-  const cart = await getCart(customerId);
+export async function removeCartItemAndClearIfEmpty(itemId: string): Promise<boolean> {
+  await removeCartItem(itemId);
+  const cart = await getCart();
   if (!cart || cart.items.length > 0) return false;
-  await clearCart(customerId);
+  await clearCart();
   return true;
 }
 
@@ -115,12 +117,12 @@ function mapCart(raw: CartResponse, services: Service[]): Cart | null {
 }
 
 // The customer's open cart, or null if they have none
-export async function getCart(customerId: string): Promise<Cart | null> {
+export async function getCart(): Promise<Cart | null> {
   let response: CartResponse;
   try {
     response = await appointmentServiceFetch<CartResponse>('/GetCart', {
       cache: 'no-store',
-      headers: { 'x-customer-id': customerId },
+      token: await requireSessionToken(),
     });
   } catch (error) {
     // Treat 400/404 as "no cart"
@@ -131,15 +133,15 @@ export async function getCart(customerId: string): Promise<Cart | null> {
 }
 
 // POST /confirmCart (empty body): submits the open cart for staff approval
-export function confirmCart(customerId: string) {
-  return cartRequest('/confirmCart', customerId, {});
+export function confirmCart() {
+  return cartRequest('/confirmCart', {});
 }
 
 // GET /getApprovalPendingCarts: the customer's confirmed carts waiting for staff approval, newest first
-export async function getPendingCarts(customerId: string): Promise<Cart[]> {
+export async function getPendingCarts(): Promise<Cart[]> {
   const response = await appointmentServiceFetch<CartResponse[]>('/getApprovalPendingCarts', {
     cache: 'no-store',
-    headers: { 'x-customer-id': customerId },
+    token: await requireSessionToken(),
   });
   const services = await getServices();
   return (Array.isArray(response) ? response : [])

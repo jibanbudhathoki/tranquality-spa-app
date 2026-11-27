@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { CalendarDays, Clock, MapPin, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import OutletLogo from '@/components/common/OutletLogo';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/providers/cart-provider';
@@ -141,10 +142,10 @@ export default function CartDrawer() {
             <ShoppingBag className="w-5 h-5 text-[#01652f]" />
             Your Cart
           </SheetTitle>
-          <SheetDescription className="mt-1.5 text-[13px] text-[#556259] flex items-center gap-1.5">
+          <SheetDescription className="mt-1.5 text-[13px] text-[#556259] flex items-center gap-2">
             {cart ? (
               <>
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <OutletLogo outlet={cart.outlet} size="xs" />
                 <span className="truncate">{cart.outlet.name}</span>
               </>
             ) : (

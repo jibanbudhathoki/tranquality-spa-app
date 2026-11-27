@@ -1,29 +1,11 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { ArrowRight, Check, ChevronRight, MapPin, Navigation, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import SpaIcon from '@/components/common/SpaIcon';
+import OutletLogo from '@/components/common/OutletLogo';
 import { Outlet } from '@/types/outlet.types';
 import { directionsUrl, formatDistance } from '@/lib/outlet-geo';
-
-// Outlet logo (co-branded, on white) or the pagoda mark when there is none
-export function OutletLogo({ outlet, size }: { outlet: Outlet; size: 'sm' | 'lg' }) {
-  const box = size === 'sm' ? 'size-[52px] rounded-xl' : 'size-[68px] rounded-2xl';
-  if (outlet.imageUrl) {
-    return (
-      <div className={`${box} relative shrink-0 overflow-hidden bg-white border border-[#ECE5DB]`}>
-        <Image src={outlet.imageUrl} alt="" fill sizes="68px" className="object-contain p-0.5" />
-      </div>
-    );
-  }
-  return (
-    <div className={`${box} shrink-0 flex items-center justify-center bg-gradient-to-br from-[#EEF3EF] to-[#DDE8E0] border border-[#D5E2D9]`}>
-      <SpaIcon className={size === 'sm' ? 'w-6 h-6 text-[#01652F]' : 'w-8 h-8 text-[#01652F]'} />
-    </div>
-  );
-}
 
 interface OutletRowProps {
   outlet: Outlet;
@@ -112,7 +94,12 @@ export function OutletDetails({ outlet, region, distance, isCurrent, bookDisable
         {outlet.address && (
           <p className="flex items-start gap-2.5">
             <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#01652F]" />
-            <span>{outlet.address}</span>
+            <span>
+              {outlet.address}
+              {(outlet.lat === undefined || outlet.lng === undefined) && (
+                <span className="block text-[12px] text-neutral-500 mt-0.5">The map shows the area, not the exact spot.</span>
+              )}
+            </span>
           </p>
         )}
         {outlet.phone && (
@@ -124,23 +111,21 @@ export function OutletDetails({ outlet, region, distance, isCurrent, bookDisable
       </div>
 
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {directions && (
-          <a
-            href={directions}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-[#01652F]/30 text-[#01652F] text-[14px] font-semibold hover:bg-[#01652F]/5 transition-colors"
-          >
-            <Navigation className="w-4 h-4" />
-            Get directions
-          </a>
-        )}
+        <a
+          href={directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-[#01652F]/30 text-[#01652F] text-[14px] font-semibold hover:bg-[#01652F]/5 transition-colors"
+        >
+          <Navigation className="w-4 h-4" />
+          Get directions
+        </a>
         <Button
           variant="unstyled"
           size="auto"
           onClick={onBook}
           disabled={Boolean(bookDisabledReason)}
-          className={`h-11 rounded-xl bg-[#01652F] hover:bg-[#014E24] text-white text-[14px] font-semibold gap-2 shadow-sm cursor-pointer disabled:bg-neutral-300 ${directions ? '' : 'sm:col-span-2'}`}
+          className={`h-11 rounded-xl bg-[#01652F] hover:bg-[#014E24] text-white text-[14px] font-semibold gap-2 shadow-sm cursor-pointer disabled:bg-neutral-300 `}
         >
           Book at this spa
           <ArrowRight className="w-4 h-4" />

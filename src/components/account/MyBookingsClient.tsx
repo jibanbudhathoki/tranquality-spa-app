@@ -7,12 +7,18 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
 import { format, formatDistanceToNowStrict, isBefore, isToday, isTomorrow, parse, parseISO } from 'date-fns';
 import { CalendarDays, CheckCircle2, Clock, Hourglass, MapPin, ShoppingBag, Sparkles, Users } from 'lucide-react';
+import OutletLogo from '@/components/common/OutletLogo';
 import AccountPageLayout from '@/components/account/AccountPageLayout';
-import BookingDateFilter, { ALL_DATES, DateFilter, isFiltering, matchesDateFilter } from '@/components/account/BookingDateFilter';
+import BookingDateFilter, {
+  ALL_DATES,
+  DateFilter,
+  isFiltering,
+  matchesDateFilter,
+} from '@/components/account/BookingDateFilter';
 import { Button } from '@/components/ui/Button';
 import { SERVICE_FALLBACK_IMAGE } from '@/components/booking/ServiceCard';
 import { useSession } from '@/hooks/use-auth';
-import { usePendingCarts, useUpcomingAppointments } from '@/hooks/use-my-bookings';
+import { useAppointmentHistory, usePendingCarts, useUpcomingAppointments } from '@/hooks/use-my-bookings';
 import { getApiErrorMessage } from '@/api/client';
 import { cn, formatDuration, loginUrl } from '@/lib/utils';
 import { Cart } from '@/types/cart.types';
@@ -32,7 +38,9 @@ function StatusBadge({ status }: { status: number }) {
     className: 'bg-neutral-100 text-neutral-700 border-neutral-200',
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-bold ${className}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-bold ${className}`}
+    >
       {status === 1 && <Hourglass className="size-3.5" />}
       {label}
     </span>
@@ -45,8 +53,8 @@ function BookingCard({ booking }: { booking: Cart }) {
       {/* Branch, date and status */}
       <div className="px-6 sm:px-7 py-5 border-b border-[#F1EBE0] flex flex-col sm:flex-row sm:items-start gap-3">
         <div className="flex-1 min-w-0">
-          <p className="flex items-center gap-2 text-[16px] font-semibold text-neutral-900">
-            <MapPin className="w-4 h-4 shrink-0 text-[#01652f]" />
+          <p className="flex items-center gap-2.5 text-[16px] font-semibold text-neutral-900">
+            <OutletLogo outlet={booking.outlet} size="xs" />
             <span className="truncate">{booking.outlet.name}</span>
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-neutral-500">
@@ -67,7 +75,13 @@ function BookingCard({ booking }: { booking: Cart }) {
         {booking.items.map((item, index) => (
           <div key={`${item.id}-${index}`} className="flex items-center gap-4 px-2 py-3">
             <div className="relative w-14 h-14 rounded-[12px] overflow-hidden shrink-0 bg-neutral-100">
-              <Image src={item.image ?? SERVICE_FALLBACK_IMAGE} alt={item.title} fill sizes="56px" className="object-cover" />
+              <Image
+                src={item.image ?? SERVICE_FALLBACK_IMAGE}
+                alt={item.title}
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[14px] font-semibold text-neutral-900 truncate">{item.title}</p>
@@ -99,7 +113,15 @@ function BookingCard({ booking }: { booking: Cart }) {
   );
 }
 
-function AppointmentCard({ appointment, showDate = true }: { appointment: Appointment; showDate?: boolean }) {
+function AppointmentCard({
+  appointment,
+  showDate = true,
+  past = false,
+}: {
+  appointment: Appointment;
+  showDate?: boolean;
+  past?: boolean;
+}) {
   return (
     <div className={`${CARD_CLASS} p-4 sm:p-5 flex items-center gap-4`}>
       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[16px] overflow-hidden shrink-0 bg-neutral-100">
@@ -114,10 +136,13 @@ function AppointmentCard({ appointment, showDate = true }: { appointment: Appoin
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-3">
           <p className="text-[15px] font-semibold text-neutral-900 truncate">{appointment.title}</p>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-bold bg-[#01652f]/5 text-[#01652f] border-[#01652f]/20 shrink-0">
-            <CheckCircle2 className="size-3.5" />
-            Confirmed
-          </span>
+          {/* The Past tab already says these are past, so only upcoming ones get a badge */}
+          {!past && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-bold bg-[#01652f]/5 text-[#01652f] border-[#01652f]/20 shrink-0">
+              <CheckCircle2 className="size-3.5" />
+              Confirmed
+            </span>
+          )}
         </div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-neutral-600">
           {showDate && (
@@ -161,7 +186,13 @@ function NextAppointmentCard({ appointment }: { appointment: Appointment }) {
   return (
     <div className="rounded-[28px] bg-[#01652f] text-white p-5 sm:p-6 shadow-[0_24px_64px_rgba(1,101,47,0.25)] text-left flex items-center gap-4 sm:gap-5">
       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[16px] overflow-hidden shrink-0 bg-white/10">
-        <Image src={appointment.image ?? SERVICE_FALLBACK_IMAGE} alt={appointment.title} fill sizes="80px" className="object-cover" />
+        <Image
+          src={appointment.image ?? SERVICE_FALLBACK_IMAGE}
+          alt={appointment.title}
+          fill
+          sizes="80px"
+          className="object-cover"
+        />
       </div>
       <div className="flex-1 min-w-0">
         <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/75">
@@ -184,7 +215,7 @@ function NextAppointmentCard({ appointment }: { appointment: Appointment }) {
   );
 }
 
-type BookingsTab = 'upcoming' | 'pending';
+type BookingsTab = 'upcoming' | 'pending' | 'past';
 
 function TabButton({
   active,
@@ -229,7 +260,9 @@ function TabButton({
 
 function SectionMessage({ children, tone = 'muted' }: { children: React.ReactNode; tone?: 'muted' | 'error' }) {
   return (
-    <p className={`${CARD_CLASS} px-6 py-10 text-center text-[13px] ${tone === 'error' ? 'text-red-600' : 'text-neutral-500'}`}>
+    <p
+      className={`${CARD_CLASS} px-6 py-10 text-center text-[13px] ${tone === 'error' ? 'text-red-600' : 'text-neutral-500'}`}
+    >
       {children}
     </p>
   );
@@ -258,10 +291,15 @@ export function MyBookingsPageContent() {
   const { data: user, isPending: isSessionLoading } = useSession();
   const appointmentsQuery = useUpcomingAppointments(Boolean(user));
   const pendingQuery = usePendingCarts(Boolean(user));
+  const historyQuery = useAppointmentHistory(Boolean(user));
 
   // A just-confirmed cart is awaiting approval, so open that tab
   const [tab, setTab] = useState<BookingsTab>(
-    justConfirmed || searchParams.get('tab') === 'pending' ? 'pending' : 'upcoming',
+    justConfirmed || searchParams.get('tab') === 'pending'
+      ? 'pending'
+      : searchParams.get('tab') === 'past'
+        ? 'past'
+        : 'upcoming',
   );
   const [dateFilter, setDateFilter] = useState<DateFilter>(ALL_DATES);
 
@@ -271,9 +309,16 @@ export function MyBookingsPageContent() {
 
   const appointments = appointmentsQuery.data ?? [];
   const pending = pendingQuery.data ?? [];
-  const isLoaded = Boolean(user) && !appointmentsQuery.isPending && !pendingQuery.isPending;
+  const history = historyQuery.data ?? [];
+  const isLoaded = Boolean(user) && !appointmentsQuery.isPending && !pendingQuery.isPending && !historyQuery.isPending;
   const hasNothing =
-    isLoaded && !appointmentsQuery.error && !pendingQuery.error && appointments.length === 0 && pending.length === 0;
+    isLoaded &&
+    !appointmentsQuery.error &&
+    !pendingQuery.error &&
+    !historyQuery.error &&
+    appointments.length === 0 &&
+    pending.length === 0 &&
+    history.length === 0;
 
   const filtering = isFiltering(dateFilter);
   const shownAppointments = appointments.filter((a) => matchesDateFilter(a.date, dateFilter));
@@ -304,10 +349,9 @@ export function MyBookingsPageContent() {
             My Bookings
           </h1>
           <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
-            Your upcoming appointments, and bookings the spa is still reviewing.
+            Your upcoming appointments, bookings the spa is still reviewing, and past visits.
           </p>
         </div>
-
         {justConfirmed && (
           <div className="flex items-start gap-3 rounded-[20px] bg-[#01652f]/5 border border-[#01652f]/20 px-5 py-4 text-left">
             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#01652f]" />
@@ -339,18 +383,43 @@ export function MyBookingsPageContent() {
         ) : (
           <>
             {/* Upcoming (approved) vs awaiting approval; counts follow the date filter */}
-            <div role="tablist" aria-label="Bookings" className="flex gap-1 p-1 rounded-full bg-white border border-[#ECE5DB] shadow-xs">
-              <TabButton active={tab === 'upcoming'} count={shownAppointments.length} onClick={() => setTab('upcoming')}>
+            <div
+              role="tablist"
+              aria-label="Bookings"
+              className="flex gap-1 p-1 rounded-full bg-white border border-[#ECE5DB] shadow-xs"
+            >
+              <TabButton
+                active={tab === 'upcoming'}
+                count={shownAppointments.length}
+                onClick={() => setTab('upcoming')}
+              >
                 Upcoming
               </TabButton>
               <TabButton active={tab === 'pending'} count={shownPending.length} onClick={() => setTab('pending')}>
-                Awaiting Approval
+                <span className="sm:hidden">Pending</span>
+                <span className="hidden sm:inline">Awaiting Approval</span>
+              </TabButton>
+              <TabButton active={tab === 'past'} count={history.length} onClick={() => setTab('past')}>
+                Past
               </TabButton>
             </div>
 
-            <BookingDateFilter value={dateFilter} onChange={setDateFilter} />
+            {/* The date presets look ahead (today, next 7 days), so they only apply to upcoming and pending */}
+            {tab !== 'past' && <BookingDateFilter value={dateFilter} onChange={setDateFilter} />}
 
-            {tab === 'upcoming' ? (
+            {tab === 'past' ? (
+              <section role="tabpanel" aria-label="Past appointments" className="space-y-2.5">
+                {historyQuery.error ? (
+                  <SectionMessage tone="error">
+                    {getApiErrorMessage(historyQuery.error, 'Could not load your past appointments. Please try again.')}
+                  </SectionMessage>
+                ) : history.length === 0 ? (
+                  <SectionMessage>No past appointments yet.</SectionMessage>
+                ) : (
+                  history.map((appointment) => <AppointmentCard key={appointment.id} appointment={appointment} past />)
+                )}
+              </section>
+            ) : tab === 'upcoming' ? (
               <section role="tabpanel" aria-label="Upcoming appointments" className="space-y-5">
                 {appointmentsQuery.error ? (
                   <SectionMessage tone="error">
@@ -402,7 +471,9 @@ export function MyBookingsPageContent() {
                     <p className="text-left text-[12.5px] text-[#556259]">
                       The spa reviews each booking. Once approved it moves to Upcoming and you can pay.
                     </p>
-                    {shownPending.map((booking) => <BookingCard key={booking.id} booking={booking} />)}
+                    {shownPending.map((booking) => (
+                      <BookingCard key={booking.id} booking={booking} />
+                    ))}
                   </>
                 )}
               </section>

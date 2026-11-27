@@ -12,7 +12,7 @@ export interface CartItemResponse {
   totalPrice?: number;
 }
 
-// GET /GetCart and each entry of GET /getApprovalPendingCarts (x-customer-id).
+// GET /GetCart and each entry of GET /getApprovalPendingCarts (Bearer member token).
 // Both also include the full customer record (medical history etc.), which we never pass to the browser.
 export interface CartResponse {
   cartId?: string;

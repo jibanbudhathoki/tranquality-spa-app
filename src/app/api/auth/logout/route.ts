@@ -1,12 +1,7 @@
-import { logoutCustomer } from '@/server/customer';
-import { clearSession, getSessionToken } from '@/server/session';
+import { clearSession } from '@/server/session';
 
+// The IMS member API has no logout endpoint; its token expires on its own (24h), so just drop our cookie.
 export async function POST() {
-  const token = await getSessionToken();
-  if (token) {
-    // Clear our cookie even if the CMS call fails (e.g. the token already expired)
-    await logoutCustomer(token).catch((error) => console.error('CMS logout failed', error));
-  }
   await clearSession();
   return Response.json({ ok: true });
 }

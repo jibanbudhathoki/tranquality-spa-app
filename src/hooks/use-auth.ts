@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { forgotPassword, getSession, login, logout, register, resetPassword, updateProfile } from '@/api/auth.api';
+import {
+  changePassword,
+  getSession,
+  login,
+  logout,
+  register,
+  updateProfile,
+  verifyRegistration,
+} from '@/api/auth.api';
 import { queryKeys } from '@/constants/query-keys';
 import { UserSession } from '@/types/auth.types';
 
@@ -28,9 +36,15 @@ export function useLogin() {
   return useMutation({ mutationKey: queryKeys.auth.login, mutationFn: login, onSuccess: setUser });
 }
 
+// Step 1: send the signup OTP (also used to resend it)
 export function useRegister() {
+  return useMutation({ mutationKey: queryKeys.auth.signup, mutationFn: register });
+}
+
+// Step 2: validate the OTP and log the new member in
+export function useVerifyRegistration() {
   const setUser = useSetSessionUser();
-  return useMutation({ mutationKey: queryKeys.auth.signup, mutationFn: register, onSuccess: setUser });
+  return useMutation({ mutationFn: verifyRegistration, onSuccess: setUser });
 }
 
 export function useLogout() {
@@ -38,15 +52,11 @@ export function useLogout() {
   return useMutation({ mutationKey: queryKeys.auth.logout, mutationFn: logout, onSettled: () => setUser(null) });
 }
 
-export function useForgotPassword() {
-  return useMutation({ mutationFn: forgotPassword });
-}
-
-export function useResetPassword() {
-  return useMutation({ mutationFn: resetPassword });
-}
-
 export function useUpdateProfile() {
   const setUser = useSetSessionUser();
   return useMutation({ mutationFn: updateProfile, onSuccess: setUser });
+}
+
+export function useChangePassword() {
+  return useMutation({ mutationFn: changePassword });
 }

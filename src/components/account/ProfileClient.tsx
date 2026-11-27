@@ -8,6 +8,8 @@ import { Calendar, Award, Gift, LogOut, Mail, Phone, ChevronRight } from 'lucide
 import { Button } from '@/components/ui/Button';
 import AccountPageLayout from '@/components/account/AccountPageLayout';
 import ProfileForm from '@/components/account/ProfileForm';
+import PointsCard from '@/components/account/PointsCard';
+import ChangePasswordForm from '@/components/account/ChangePasswordForm';
 import { useLogout, useSession } from '@/hooks/use-auth';
 import { loginUrl } from '@/lib/utils';
 import { UserSession } from '@/types/auth.types';
@@ -18,8 +20,7 @@ const QUICK_LINKS = [
   { href: '/gift-cards', label: 'Gift Wellness Cards', icon: Gift },
 ];
 
-const CARD_CLASS =
-  'bg-white rounded-[32px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-left';
+const CARD_CLASS = 'bg-white rounded-[32px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-left';
 
 function initials(user: UserSession): string {
   const letters = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
@@ -53,7 +54,11 @@ function ProfileSummaryCard({ user }: { user: UserSession }) {
         )}
       </div>
 
-      <div className="w-full border-t border-[#F1EBE0] mt-6 pt-4 space-y-1">
+      <div className="w-full border-t border-[#F1EBE0] mt-6 pt-5">
+        <PointsCard />
+      </div>
+
+      <div className="w-full border-t border-[#F1EBE0] mt-5 pt-4 space-y-1">
         {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
@@ -105,20 +110,32 @@ export function ProfilePageContent() {
         >
           <ProfileSummaryCard user={user} />
 
-          <div className={`${CARD_CLASS} p-8 sm:p-10`}>
-            <div className="mb-8">
-              <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">
-                My Account
-              </span>
-              <h1 className="font-sans font-normal text-[#1A1A1A] text-[28px] sm:text-[31px] tracking-tight leading-none">
-                Personal Details
-              </h1>
-              <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
-                Keep your details up to date so we can confirm your bookings.
-              </p>
+          <div className="space-y-6 min-w-0">
+            <div className={`${CARD_CLASS} p-8 sm:p-10`}>
+              <div className="mb-8">
+                <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">
+                  My Account
+                </span>
+                <h1 className="font-sans font-normal text-[#1A1A1A] text-[28px] sm:text-[31px] tracking-tight leading-none">
+                  Personal Details
+                </h1>
+                <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
+                  Keep your details up to date so we can confirm your bookings.
+                </p>
+              </div>
+
+              <ProfileForm user={user} />
             </div>
 
-            <ProfileForm user={user} />
+            <div className={`${CARD_CLASS} p-8 sm:p-10`}>
+              <div className="mb-8">
+                <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">Security</span>
+                <h2 className="font-sans font-normal text-[#1A1A1A] text-[24px] tracking-tight leading-none">
+                  Change Password
+                </h2>
+              </div>
+              <ChangePasswordForm />
+            </div>
           </div>
         </motion.div>
       )}

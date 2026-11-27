@@ -27,5 +27,5 @@ export interface Outlet {
   lat?: number;
   lng?: number;
   mapsUrl?: string; // Google Maps place link
-  customerViewable: boolean; // shown in the home page spa finder
+  customerViewable: boolean; // a spa customers can visit (false for head office / central); lat/lng may still be missing
 }

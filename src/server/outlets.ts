@@ -32,6 +32,9 @@ function toVenue(searchName?: string | null): string | undefined {
   return venue === venue.toLowerCase() ? toTitleCase(venue) : venue;
 }
 
+// Branches that aren't spas customers can visit (they also have no location or CustomerViewableOutlet flag)
+const INTERNAL_BRANCH = /head\s*office|\(\s*central\s*\)/i;
+
 const isCoordinate = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value !== 0;
 
 export function mapOutlet(raw: OutletResponse): Outlet {
@@ -48,7 +51,7 @@ export function mapOutlet(raw: OutletResponse): Outlet {
     lat: hasLocation ? raw.Lat! : undefined,
     lng: hasLocation ? raw.Lng! : undefined,
     mapsUrl: raw.GMapsUrl?.trim() || undefined,
-    customerViewable: raw.CustomerViewableOutlet === true && hasLocation,
+    customerViewable: !INTERNAL_BRANCH.test(raw.branchName),
   };
 }
 

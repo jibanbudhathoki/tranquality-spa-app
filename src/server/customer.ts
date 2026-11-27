@@ -1,100 +1,115 @@
 import 'server-only';
 
-import { CmsCustomer, Gender, UserSession } from '@/types/auth.types';
-import {
-  LoginSchema,
-  ProfileUpdateSchema,
-  ResetPasswordSchema,
-  SignupSchema,
-} from '@/schemas/auth.schema';
-import { cmsFetch } from './cms-service';
+import { Gender, MemberDetails, UserSession } from '@/types/auth.types';
+import { ChangePasswordSchema, LoginSchema, SignupSchema, VerifySignupSchema } from '@/schemas/auth.schema';
+import { ApiError } from './http';
+import { getCompanyId, memberFetch } from './member-service';
 
-const GENDER_FROM_CMS: Record<string, Gender> = { '1': 'male', '2': 'female', '3': 'other' };
-const GENDER_TO_CMS: Record<Gender, string> = { male: '1', female: '2', other: '3' };
+const GENDERS: Gender[] = ['male', 'female', 'other'];
 
-interface CmsResponse<T> {
-  data: T;
-  message?: string;
+// IMS sends dob as "M/D/YYYY" (or an ISO string), with year 1 meaning "not set"
+function parseMemberDob(value?: string | null): string | undefined {
+  if (!value) return undefined;
+  const us = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const [year, month, day] = us ? [us[3], us[1], us[2]] : iso ? [iso[1], iso[2], iso[3]] : [];
+  if (!year || !month || !day || Number(year) < 1900) return undefined;
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 }
 
-export function mapCustomer(raw: CmsCustomer): UserSession {
-  const firstName = raw.first_name?.trim() ?? '';
-  const lastName = raw.last_name?.trim() ?? '';
+export function mapMember(raw: MemberDetails): UserSession {
+  const firstName = raw.fname?.trim() ?? '';
+  const lastName = raw.lname?.trim() ?? '';
+  const sex = raw.sex?.trim().toLowerCase() as Gender | undefined;
   return {
+    memberId: raw.memid ?? undefined,
     firstName,
     lastName,
     fullName: [firstName, lastName].filter(Boolean).join(' '),
     email: raw.email ?? '',
-    phone: raw.phone_number ?? '',
-    gender: raw.gender != null ? GENDER_FROM_CMS[String(raw.gender)] : undefined,
-    dob: raw.dob ?? undefined,
+    phone: raw.mob ?? '',
+    gender: sex && GENDERS.includes(sex) ? sex : undefined,
+    dob: parseMemberDob(raw.dob),
   };
 }
 
-// username = email or phone number. Returns the CMS access token.
-export async function loginCustomer({ username, password }: LoginSchema): Promise<string> {
-  const response = await cmsFetch<CmsResponse<{ access_token: string }>>('/login', {
+// POST /getLogin { mobile, Password, mode: "LOGIN", companyid } -> result.token ("Bearer eyJ...")
+export async function loginCustomer({ phone, password }: LoginSchema): Promise<string> {
+  const response = await memberFetch<{ memid: string; token: string }>('/getLogin', {
     method: 'POST',
-    json: { username, password },
+    cache: 'no-store',
+    json: { mobile: phone, Password: password, mode: 'LOGIN', companyid: getCompanyId() },
   });
-  return response.data.access_token;
+  const token = response.result?.token?.replace(/^Bearer\s+/i, '');
+  if (!token) throw new ApiError('Member API /getLogin returned no token');
+  return token;
 }
 
-// Returns an access token: from the register response if it includes one, otherwise by logging in.
-export async function registerCustomer(input: SignupSchema): Promise<string> {
-  const response = await cmsFetch<CmsResponse<{ access_token?: string } | null>>('/register', {
+// Step 1: POST /registerMember. IMS checks the details and sends an OTP (by SMS or email; not confirmed which);
+// the member is only created once the OTP is validated. Calling it again resends the OTP.
+export async function startRegistration(input: SignupSchema): Promise<void> {
+  await memberFetch<string>(`/registerMember?companyid=${encodeURIComponent(getCompanyId())}`, {
     method: 'POST',
+    cache: 'no-store',
     json: {
-      first_name: input.firstName,
-      last_name: input.lastName,
+      fname: input.firstName,
+      lname: input.lastName,
       email: input.email,
-      phone_number: input.phone,
-      password: input.password,
-      password_confirmation: input.passwordConfirmation,
+      mob: input.phone,
+      // Postman sends "Male" and "1990-11-20"; GetMemberDetails returns sex lower-cased
+      sex: input.gender ? input.gender[0].toUpperCase() + input.gender.slice(1) : undefined,
+      dob: input.dob,
+      pwd: input.password,
+      mode: 'add',
     },
   });
-  return response.data?.access_token ?? loginCustomer({ username: input.email, password: input.password });
 }
 
-export async function logoutCustomer(token: string): Promise<void> {
-  await cmsFetch('/logout', { method: 'POST', token });
+// Step 2: POST /OtpValidation creates the member, then log in to get a token.
+export async function completeRegistration(input: VerifySignupSchema): Promise<string> {
+  await memberFetch<string>(`/OtpValidation?companyid=${encodeURIComponent(getCompanyId())}`, {
+    method: 'POST',
+    cache: 'no-store',
+    json: {
+      otp: input.otp,
+      mobile: input.phone,
+      email: input.email,
+      deviceToken: 'web',
+      companyid: '',
+      mode: 'add',
+      memId: '',
+    },
+  });
+  return loginCustomer({ phone: input.phone, password: input.password });
 }
 
+// GET /GetMemberDetails with the member's Bearer token
 export async function getCustomerProfile(token: string): Promise<UserSession> {
-  const response = await cmsFetch<CmsResponse<CmsCustomer>>('/profile', { token, cache: 'no-store' });
-  return mapCustomer(response.data);
+  const response = await memberFetch<MemberDetails>('/GetMemberDetails', { token, cache: 'no-store' });
+  return mapMember(response.result);
 }
 
-export async function updateCustomerProfile(token: string, input: ProfileUpdateSchema): Promise<UserSession> {
-  await cmsFetch('/profile', {
+// The member id (memid, e.g. "M336") of the logged-in member, or undefined when logged out or unknown.
+// Used where IMS wants a customerId in the body (getTimeSlotForService).
+export async function getSessionMemberId(token: string | undefined): Promise<string | undefined> {
+  if (!token) return undefined;
+  try {
+    return (await getCustomerProfile(token)).memberId;
+  } catch {
+    return undefined;
+  }
+}
+
+// POST /ChangePassword { oldPassword, newPassword } with the member's Bearer token
+export async function changeCustomerPassword(token: string, input: ChangePasswordSchema): Promise<void> {
+  await memberFetch<string>('/ChangePassword', {
     method: 'POST',
+    cache: 'no-store',
     token,
-    form: {
-      _method: 'PUT', // Laravel method spoofing, as in the Postman collection
-      first_name: input.firstName,
-      last_name: input.lastName,
-      email: input.email,
-      phone_number: input.phone,
-      ...(input.gender && { gender: GENDER_TO_CMS[input.gender] }),
-      ...(input.dob && { dob: input.dob }),
-    },
-  });
-  return getCustomerProfile(token);
-}
-
-// The CMS calls the email-or-phone field "email" on these two endpoints
-export async function requestPasswordReset(username: string): Promise<void> {
-  await cmsFetch('/forgot-password', { method: 'POST', form: { email: username } });
-}
-
-export async function resetCustomerPassword(input: ResetPasswordSchema): Promise<void> {
-  await cmsFetch('/reset-password', {
-    method: 'POST',
-    form: {
-      email: input.username,
-      token: input.code,
-      password: input.password,
-      password_confirmation: input.passwordConfirmation,
-    },
+    json: { oldPassword: input.currentPassword, newPassword: input.newPassword },
   });
 }
+
+// The IMS member API has no profile update or logout endpoint yet (see /api/auth/profile and /logout).
+
+// Forgot password: IMS has no reset endpoint yet, so /account/forgot-password asks members to contact the spa.

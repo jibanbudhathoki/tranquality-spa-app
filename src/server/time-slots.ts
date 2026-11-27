@@ -9,15 +9,15 @@ interface TimeSlotQuery {
   serviceId: number;
   outletId: string;
   date: string; // yyyy-MM-dd
+  customerId?: string; // the logged-in member's memid (e.g. "M336"); empty when logged out
 }
 
-export async function getTimeSlots({ serviceId, outletId, date }: TimeSlotQuery): Promise<TimeSlot[]> {
+export async function getTimeSlots({ serviceId, outletId, date, customerId }: TimeSlotQuery): Promise<TimeSlot[]> {
   const response = await appointmentServiceFetch<TimeSlotResponse>('/getTimeSlotForService', {
     method: 'POST',
     cache: 'no-store',
     json: {
-      // TODO: send the logged-in customer's code once customer login exists
-      customerId: '',
+      customerId: customerId ?? '',
       outletId,
       serviceId,
       // This endpoint expects "13 AUG 2026", unlike the others

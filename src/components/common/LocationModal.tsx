@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { useSpa } from '@/providers/spa-provider';
 import { useCart } from '@/providers/cart-provider';
 import { Outlet } from '@/types/outlet.types';
-import { X, MapPin, Search, Hotel, Lock, Loader2 } from 'lucide-react';
+import { X, MapPin, Search, Lock, Loader2 } from 'lucide-react';
+import OutletLogo from '@/components/common/OutletLogo';
 import { motion } from 'motion/react';
 
 interface LocationModalProps {
@@ -23,7 +24,9 @@ export default function LocationModal({
   availabilityLoading = false,
   onSelect,
 }: LocationModalProps) {
-  const { outlets: allOutlets, currentLocation, setCurrentLocation, settings } = useSpa();
+  const { outlets: spaOutlets, currentLocation, setCurrentLocation, settings } = useSpa();
+  // Spas customers can visit (internal branches like head office are left out)
+  const allOutlets = spaOutlets.filter((outlet) => outlet.customerViewable);
   const available = availableOutletIds ? new Set(availableOutletIds) : null;
   const isUnavailable = (outlet: Outlet) => Boolean(available && !available.has(outlet.id));
   // Branches that can be chosen first; sort is stable, so each group keeps the API's order
@@ -134,11 +137,11 @@ export default function LocationModal({
                       : 'bg-white border-neutral-100 hover:border-[#01652F]/30 hover:bg-neutral-50/50 text-neutral-800'
                   }`}
                 >
-                  <div className={`p-3 rounded-lg shrink-0 mt-0.5 ${
-                    isSelected ? 'bg-primary/10 text-primary' : 'bg-neutral-100 text-[#7F7F7F]'
-                  }`}>
-                    <Hotel className="w-5 h-5" />
-                  </div>
+                  <OutletLogo
+                    outlet={outlet}
+                    size="md"
+                    className={isSelected ? 'ring-2 ring-[#01652F]/40 ring-offset-1' : undefined}
+                  />
 
                   <div className="flex-1 min-w-0">
                     <span className="font-lato font-bold text-sm tracking-wide uppercase">

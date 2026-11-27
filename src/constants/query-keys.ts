@@ -16,6 +16,8 @@ export const queryKeys = {
   cart: ['cart'] as const,
   pendingCarts: ['pending-carts'] as const,
   upcomingAppointments: ['upcoming-appointments'] as const,
+  appointmentHistory: ['appointment-history'] as const,
+  points: ['points'] as const,
   services: (branchId: string | undefined) => ['services', branchId ?? 'all'] as const,
   serviceOutlets: (serviceId: number | undefined) => ['service-outlets', serviceId] as const,
   timeSlots: (serviceId: number | undefined, outletId: string | undefined, date: string | undefined) =>

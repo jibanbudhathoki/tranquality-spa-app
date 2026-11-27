@@ -3,10 +3,10 @@ export const ENDPOINTS = {
     session: '/auth/session',
     login: '/auth/login',
     register: '/auth/register',
+    verifyRegistration: '/auth/register/verify',
     logout: '/auth/logout',
-    forgotPassword: '/auth/forgot-password',
-    resetPassword: '/auth/reset-password',
     profile: '/auth/profile',
+    changePassword: '/auth/change-password',
   },
   bookings: {
     list: '/bookings',
@@ -24,6 +24,7 @@ export const ENDPOINTS = {
   serviceOutlets: '/service-outlets',
   appointments: {
     upcoming: '/appointments/upcoming',
+    history: '/appointments/history',
   },
   cart: {
     root: '/cart',
@@ -33,6 +34,7 @@ export const ENDPOINTS = {
     item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
   },
   timeSlots: '/time-slots',
+  points: '/points',
   // Proxy the CMS API server-side
   contact: '/contact',
   careerApplication: '/careers/apply',
