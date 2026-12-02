@@ -14,6 +14,16 @@ export interface MemberDetails {
 
 export type Gender = 'male' | 'female' | 'other';
 
+// The member's current tier, from GetMemberDetails `scheme` (a tier id) + `cardExpireDate`
+export interface MemberMembership {
+  tierId: string;
+  name: string;
+  category?: string; // "Club Membership"
+  subCategory?: string; // "Couple Membership"
+  validityMonths: number;
+  expiresOn?: string; // yyyy-MM-dd
+}
+
 export interface UserSession {
   memberId?: string; // IMS member id, e.g. "M336"
   firstName: string;
@@ -23,4 +33,5 @@ export interface UserSession {
   phone: string;
   gender?: Gender;
   dob?: string; // yyyy-MM-dd
+  membership?: MemberMembership; // undefined when the member has no tier
 }

@@ -33,7 +33,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         backHref="/blog"
         backLabel="All Posts"
       >
-        {post.shortNote && <p className="text-[16px] text-neutral-600 leading-relaxed mb-6">{post.shortNote}</p>}
+        {post.shortNote && <p className="text-[15px] sm:text-[16px] text-neutral-600 leading-relaxed mb-6">{post.shortNote}</p>}
         <RichText html={post.description} />
       </ArticleLayout>
       <Footer />

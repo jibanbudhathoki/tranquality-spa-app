@@ -65,7 +65,7 @@ export default function CatalogView({
       {/* Discover Our Services Widget Box */}
       <div className="bg-[#FEFDFB]/95 backdrop-blur-md rounded-[24px] border border-[#ECE5DB] p-6 sm:p-7 shadow-[0_12px_45px_rgba(224,218,206,0.38)] w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h2 className="text-neutral-800 font-sans font-semibold text-[21px] sm:text-[23px] tracking-tight">
+          <h2 className="text-neutral-800 font-sans font-semibold text-[18px] sm:text-[23px] tracking-tight">
             Discover Our Services
           </h2>
           
@@ -111,7 +111,7 @@ export default function CatalogView({
       {/* Category head label (mt-8 keeps the gap the hidden category chips used to give) */}
       <div className="mt-8 mb-6 text-left">
         <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">Sanctuary Treatments</span>
-        <h3 className="text-xl sm:text-2xl font-bold font-sans text-neutral-900 tracking-tight">
+        <h3 className="text-[18px] sm:text-2xl font-bold font-sans text-neutral-900 tracking-tight">
           {activeCategory === 'All' ? 'Our Complete Collection' : activeCategory}
         </h3>
         {branchName && (
@@ -150,7 +150,7 @@ export default function CatalogView({
             );
           })
         ) : (
-          <div className="col-span-1 md:col-span-3 text-center py-14 bg-white/75 rounded-2xl border border-[#E9E4D9] p-8">
+          <div className="col-span-1 md:col-span-3 text-center py-8 sm:py-14 bg-white/75 rounded-2xl border border-[#E9E4D9] p-8">
             {isError ? (
               <p className="text-neutral-400 font-medium text-sm">Could not load services. Please try again.</p>
             ) : !hasServices ? (

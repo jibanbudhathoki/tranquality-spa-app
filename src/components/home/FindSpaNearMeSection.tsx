@@ -124,13 +124,13 @@ export default function FindSpaNearMeSection() {
   };
 
   return (
-    <section className="py-20 bg-white" id="near-me-section">
+    <section className="py-12 sm:py-20 bg-white" id="near-me-section">
       <Container>
-        <div className="text-center space-y-4 max-w-4xl mx-auto mb-12">
+        <div className="text-center space-y-4 max-w-4xl mx-auto mb-8 sm:mb-12">
           <span className="text-sm font-sans font-normal text-neutral-800 tracking-wide block">
             40+ Spa Outlets across Nepal
           </span>
-          <h2 className="font-sans font-normal text-3xl sm:text-[38px] text-neutral-900 tracking-tight">
+          <h2 className="font-sans font-normal text-[24px] sm:text-[38px] text-neutral-900 tracking-tight">
             Find A Spa Near Me
           </h2>
           <p className="text-[#718096] font-sans font-light text-sm sm:text-[16px] leading-relaxed max-w-3xl mx-auto">
@@ -262,7 +262,7 @@ export default function FindSpaNearMeSection() {
                   />
                 ))
               ) : (
-                <div className="text-center py-12 px-4">
+                <div className="text-center py-8 sm:py-12 px-4">
                   <p className="text-[14px] text-neutral-500">No spas match “{query.trim() || region}”.</p>
                   <Button
                     variant="unstyled"

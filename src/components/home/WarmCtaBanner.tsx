@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export default function WarmCtaBanner() {
   return (
-    <section className="relative py-32 md:py-40 bg-[#1E1614] overflow-hidden" id="cta-relax-section">
+    <section className="relative py-14 md:py-40 bg-[#1E1614] overflow-hidden" id="cta-relax-section">
       <div className="absolute inset-0 z-0 bg-[#1E1614]">
         <Image
           src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1920&auto=format&fit=crop"
@@ -31,7 +31,7 @@ export default function WarmCtaBanner() {
           </svg>
         </div>
 
-        <h3 className="font-sans font-normal text-white text-[28px] sm:text-[38px] md:text-[42px] tracking-tight leading-tight max-w-3xl">
+        <h3 className="font-sans font-normal text-white text-[22px] sm:text-[38px] md:text-[42px] tracking-tight leading-tight max-w-3xl">
           Relax. Recharge. Rejuvenate.
         </h3>
 
@@ -39,7 +39,7 @@ export default function WarmCtaBanner() {
           <Link
             href="/booking"
             id="bath-cta-book-btn"
-            className="inline-block px-12 py-3.5 bg-white hover:bg-neutral-50 text-neutral-900 text-sm sm:text-[15px] font-medium font-sans rounded-[14px] shadow-md transition duration-200 text-center min-w-[195px]"
+            className="inline-block px-8 sm:px-12 py-3.5 bg-white hover:bg-neutral-50 text-neutral-900 text-sm sm:text-[15px] font-medium font-sans rounded-[14px] shadow-md transition duration-200 text-center min-w-[195px]"
           >
             Book Now
           </Link>

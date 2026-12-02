@@ -19,7 +19,7 @@ export default function DualActionBannerSection() {
       </div>
 
       {/* Content wrapper with vertical padding for the stagger effect */}
-      <Container className="relative z-10 py-16 sm:py-20 lg:py-24">
+      <Container className="relative z-10 py-10 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-start max-w-6xl mx-auto">
 
           {/* Card 1: Gift Wellness — sits higher */}
@@ -38,7 +38,7 @@ export default function DualActionBannerSection() {
 
               {/* Text content */}
               <div className="flex flex-col items-center mt-6 w-full text-center">
-                <h3 className="font-sans font-normal text-[24px] sm:text-[26px] text-zinc-100/95 tracking-wide leading-tight">
+                <h3 className="font-sans font-normal text-[20px] sm:text-[26px] text-zinc-100/95 tracking-wide leading-tight">
                   A Gift of Self-Care
                 </h3>
 
@@ -51,7 +51,7 @@ export default function DualActionBannerSection() {
                   </svg>
                 </div>
 
-                <p className="text-zinc-200/90 font-sans font-light text-[15px] sm:text-[16px] leading-relaxed max-w-[280px]">
+                <p className="text-zinc-200/90 font-sans font-light text-[14px] sm:text-[16px] leading-relaxed max-w-[280px]">
                   Pamper your loved ones with our E-Gift Cards
                 </p>
               </div>
@@ -61,7 +61,7 @@ export default function DualActionBannerSection() {
                 <Link
                   href="/gift-cards"
                   id="gift-card-banner-btn"
-                  className="inline-block px-12 py-4 bg-white hover:bg-neutral-50 text-[#01652F] text-[15px] sm:text-[16px] font-medium font-sans rounded-[14px] shadow-sm transition duration-200 text-center min-w-[200px]"
+                  className="inline-block px-8 sm:px-12 py-4 bg-white hover:bg-neutral-50 text-[#01652F] text-[15px] sm:text-[16px] font-medium font-sans rounded-[14px] shadow-sm transition duration-200 text-center min-w-[200px]"
                 >
                   Gift wellness
                 </Link>
@@ -85,7 +85,7 @@ export default function DualActionBannerSection() {
 
               {/* Text content */}
               <div className="flex flex-col items-center mt-6 w-full text-center">
-                <h3 className="font-sans font-normal text-[24px] sm:text-[26px] text-zinc-100/95 tracking-wide leading-tight">
+                <h3 className="font-sans font-normal text-[20px] sm:text-[26px] text-zinc-100/95 tracking-wide leading-tight">
                   Top Value for Valued Members
                 </h3>
 
@@ -98,7 +98,7 @@ export default function DualActionBannerSection() {
                   </svg>
                 </div>
 
-                <p className="text-zinc-200/90 font-sans font-light text-[15px] sm:text-[16px] leading-relaxed max-w-[300px]">
+                <p className="text-zinc-200/90 font-sans font-light text-[14px] sm:text-[16px] leading-relaxed max-w-[300px]">
                   Be an esteemed Tranquility Spa member and enjoy exclusive offers.
                 </p>
               </div>
@@ -108,7 +108,7 @@ export default function DualActionBannerSection() {
                 <Link
                   href="/membership"
                   id="member-perk-banner-btn"
-                  className="inline-block px-12 py-4 bg-white hover:bg-neutral-50 text-[#01652F] text-[15px] sm:text-[16px] font-medium font-sans rounded-[14px] shadow-sm transition duration-200 text-center min-w-[200px]"
+                  className="inline-block px-8 sm:px-12 py-4 bg-white hover:bg-neutral-50 text-[#01652F] text-[15px] sm:text-[16px] font-medium font-sans rounded-[14px] shadow-sm transition duration-200 text-center min-w-[200px]"
                 >
                   Claim your privileges
                 </Link>

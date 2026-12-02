@@ -30,7 +30,7 @@ export default function CareerOpenings({
       
       {/* Title Block */}
       <div className="space-y-1">
-        <h2 className="text-[#1A1A1A] text-[24px] font-bold tracking-tight">
+        <h2 className="text-[#1A1A1A] text-[20px] sm:text-[24px] font-bold tracking-tight">
           Join us
         </h2>
         <p className="text-neutral-500 text-sm font-light">
@@ -104,7 +104,7 @@ export default function CareerOpenings({
               >
                 <div className="space-y-3.5 pr-4 flex-1 text-left">
                   {/* Title Row */}
-                  <h4 className="text-[#01652f] text-[16px] sm:text-[17.5px] font-bold group-hover:underline transition leading-none">
+                  <h4 className="text-[#01652f] text-[15px] sm:text-[17.5px] font-bold group-hover:underline transition leading-none">
                     {job.title}
                   </h4>
 
@@ -133,7 +133,7 @@ export default function CareerOpenings({
               </motion.div>
             ))
           ) : (
-            <div className="bg-white border border-[#EDE9E1] rounded-[14px] p-12 text-center text-neutral-500 text-sm font-light shadow-sm">
+            <div className="bg-white border border-[#EDE9E1] rounded-[14px] p-8 sm:p-12 text-center text-neutral-500 text-sm font-light shadow-sm">
               No active job openings match your current search and filters.
             </div>
           )}

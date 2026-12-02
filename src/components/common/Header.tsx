@@ -9,7 +9,7 @@ import { useSpa } from '@/providers/spa-provider';
 import { useCart } from '@/providers/cart-provider';
 import {
   Menu,
-  X,
+  ChevronRight,
   User,
   LogOut,
   ChevronDown,
@@ -21,6 +21,12 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Container } from "@/components/ui/Container";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+
+// "Amir Shrestha" -> "AS"
+function initials(fullName: string): string {
+  return fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
+}
 
 export default function Header() {
   const pathname = usePathname();
@@ -73,7 +79,7 @@ export default function Header() {
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${"bg-white border-b border-neutral-100"}`}
     >
       <Container>
-        <div className="flex items-center justify-between py-2 min-h-[82px]">
+        <div className="flex items-center justify-between py-1.5 sm:py-2 min-h-[64px] sm:min-h-[82px]">
           {/* Logo Section */}
           <Link href="/" className="shrink-0" id="header-logo-link">
             <Image
@@ -81,7 +87,8 @@ export default function Header() {
               alt="Tranquility Spa"
               width={103}
               height={84}
-              className="object-contain mt-[3px]"
+              priority
+              className="object-contain mt-[3px] w-[62px] sm:w-[103px] h-auto"
             />
           </Link>
 
@@ -214,138 +221,133 @@ export default function Header() {
 
             <Button variant="unstyled" size="auto"
               id="mobile-menu-trigger"
-              onClick={() => setIsOpen(!isOpen)}
+              onClick={() => setIsOpen(true)}
               className="p-2 rounded-md text-neutral-600 hover:text-primary hover:bg-neutral-50 transition"
-              aria-label="Toggle Menu"
+              aria-label="Open menu"
+              aria-expanded={isOpen}
             >
-              {isOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              <Menu className="w-6 h-6" />
             </Button>
           </div>
         </div>
       </Container>
 
-      {/* Mobile Drawer Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="xl:hidden bg-white border-t border-neutral-100 shadow-inner overflow-hidden"
-          >
-            <div className="px-4 pt-4 pb-6 space-y-4">
-              <div className="space-y-1.5 flex flex-col">
-                {navLinks.map((link) => {
-                  const isActive =
-                    pathname === link.href ||
-                    (link.href !== "/" && pathname?.startsWith(link.href));
-                  return (
-                    <Link
-                      key={link.name}
-                      href={link.href}
-                      onClick={handleLinkClick}
-                      className={`block px-3 py-2 rounded-md font-lato text-sm tracking-widest font-bold ${
-                        isActive
-                          ? "bg-[#01652F]/10 text-primary"
-                          : "text-neutral-700 hover:bg-[#01652F]/5 hover:text-primary"
-                      }`}
-                    >
-                      {link.name}
-                    </Link>
-                  );
-                })}
-              </div>
+      {/* Mobile navigation drawer (below xl, where the desktop nav is hidden) */}
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+        <SheetContent
+          side="right"
+          className="xl:hidden w-[86%] max-w-[360px] data-[side=right]:sm:max-w-[360px] bg-white p-0 gap-0 border-l border-[#ECE5DB] font-sans"
+        >
+          <div className="h-[76px] px-5 flex items-center border-b border-[#F1EBE0] shrink-0">
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetDescription className="sr-only">Site navigation and your account</SheetDescription>
+            <Link href="/" onClick={handleLinkClick}>
+              <Image src="/logo.jpg" alt="Tranquility Spa" width={70} height={57} className="object-contain" />
+            </Link>
+          </div>
 
-              {currentLocation && (
-                <div className="border-t border-neutral-100 pt-4">
-                  <span className="text-[10px] tracking-wider text-neutral-400 font-bold uppercase block px-3 mb-2">
-                    Active Sanctuary Location
-                  </span>
-                  <div className="mx-3 bg-[#01652F]/5 p-3 rounded-lg border border-[#01652F]/15">
-                    <p className="text-xs font-bold text-primary uppercase">
-                      {currentLocation.name}
-                    </p>
-                    {currentLocation.address && (
-                      <p className="text-[10px] text-neutral-500 mt-1">
-                        {currentLocation.address}
-                      </p>
-                    )}
-                  </div>
+          <div className="flex-1 overflow-y-auto px-3 py-4">
+            {user && (
+              <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-[#F1EBE0]">
+                <span className="size-11 shrink-0 rounded-full bg-[#01652F] text-white flex items-center justify-center font-semibold text-[14px] sm:text-[15px] uppercase">
+                  {initials(user.fullName)}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-neutral-900 truncate">{user.fullName || 'My Account'}</p>
+                  {user.email && <p className="text-[12px] text-neutral-500 truncate">{user.email}</p>}
                 </div>
-              )}
-
-              <div className="border-t border-neutral-100 pt-4 flex flex-col gap-2">
-                {user ? (
-                  <div className="space-y-3 px-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-sm uppercase">
-                        {user.fullName
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-neutral-800">
-                          {user.fullName}
-                        </p>
-                        <p className="text-[10px] text-neutral-500 font-mono mt-0.5">
-                          {user.email}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold tracking-wider">
-                      <Link
-                        href="/account/profile"
-                        onClick={handleLinkClick}
-                        className="bg-neutral-50 hover:bg-[#01652F]/5 text-neutral-700 border border-neutral-200 p-2 rounded flex items-center justify-center gap-1"
-                      >
-                        Profile
-                      </Link>
-                      <Link
-                        href="/account/bookings"
-                        onClick={handleLinkClick}
-                        className="bg-neutral-50 hover:bg-[#01652F]/5 text-neutral-700 border border-neutral-200 p-2 rounded flex items-center justify-center gap-1"
-                      >
-                        Bookings
-                      </Link>
-                      <Button variant="unstyled" size="auto"
-                        onClick={() => {
-                          logoutUser();
-                          handleLinkClick();
-                        }}
-                        className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 p-2 rounded inline-flex items-center justify-center gap-1"
-                      >
-                        Logout
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2 px-3">
-                    <Link
-                      href="/account/login"
-                      onClick={handleLinkClick}
-                      className="text-center font-lato text-xs tracking-widest font-bold uppercase border border-neutral-300 text-neutral-700 rounded py-2.5 hover:bg-neutral-50"
-                    >
-                      LOGIN
-                    </Link>
-                    <Link
-                      href="/account/signup"
-                      onClick={handleLinkClick}
-                      className="text-center font-lato text-xs tracking-widest font-bold uppercase bg-primary text-white rounded py-2.5 hover:bg-primary-hover"
-                    >
-                      SIGNUP
-                    </Link>
-                  </div>
-                )}
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            )}
+
+            <nav aria-label="Main" className="flex flex-col gap-0.5">
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href || (link.href !== "/" && pathname?.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    onClick={handleLinkClick}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex items-center justify-between h-12 px-4 rounded-xl font-lato text-[13px] tracking-[0.14em] font-bold transition ${
+                      isActive ? "bg-[#01652F]/10 text-primary" : "text-neutral-800 hover:bg-[#01652F]/5 hover:text-primary"
+                    }`}
+                  >
+                    {link.name}
+                    <ChevronRight className={`w-4 h-4 ${isActive ? "text-primary" : "text-neutral-300"}`} />
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {user && (
+              <div className="mt-4 pt-4 border-t border-[#F1EBE0] flex flex-col gap-0.5">
+                <span className="px-4 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-neutral-400">My Account</span>
+                {[
+                  { href: "/account/profile", label: "My Profile", icon: UserRound },
+                  { href: "/account/bookings", label: "My Bookings", icon: Calendar },
+                ].map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={handleLinkClick}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className={`flex items-center gap-3 h-12 px-4 rounded-xl text-[14px] transition ${
+                      pathname === href ? "bg-[#01652F]/10 text-primary font-semibold" : "text-neutral-700 hover:bg-[#01652F]/5 hover:text-primary"
+                    }`}
+                  >
+                    <Icon className="w-[18px] h-[18px]" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {currentLocation && (
+              <div className="mt-4 pt-4 border-t border-[#F1EBE0] px-1">
+                <span className="px-3 text-[10.5px] font-bold uppercase tracking-[0.16em] text-neutral-400 block mb-2">Your Outlet</span>
+                <div className="mx-2 bg-[#01652F]/5 p-3 rounded-xl border border-[#01652F]/15">
+                  <p className="text-[13px] font-bold text-primary">{currentLocation.name}</p>
+                  {currentLocation.address && <p className="text-[11.5px] text-neutral-500 mt-0.5">{currentLocation.address}</p>}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 border-t border-[#F1EBE0] shrink-0">
+            {user ? (
+              <Button
+                variant="unstyled"
+                size="auto"
+                onClick={() => {
+                  logoutUser();
+                  handleLinkClick();
+                }}
+                className="w-full h-12 rounded-xl border border-red-200 bg-red-50 text-red-600 text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-red-100 transition cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                Log Out
+              </Button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href="/account/login"
+                  onClick={handleLinkClick}
+                  className="h-12 rounded-xl border border-neutral-300 text-neutral-800 font-lato text-[12.5px] tracking-widest font-bold uppercase flex items-center justify-center hover:bg-neutral-50 transition"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/account/signup"
+                  onClick={handleLinkClick}
+                  className="h-12 rounded-xl bg-[#01652F] text-white font-lato text-[12.5px] tracking-widest font-bold uppercase flex items-center justify-center hover:bg-[#014e24] transition"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </header>
   );
 }

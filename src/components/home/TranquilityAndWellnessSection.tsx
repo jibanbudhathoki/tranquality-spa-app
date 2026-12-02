@@ -40,9 +40,9 @@ export default function TranquilityAndWellnessSection() {
   const features = wellness?.features.length ? wellness.features : FALLBACK.features;
 
   return (
-    <section className="py-20 bg-[#F4F3F0] border-y border-neutral-100/40" id="intro-section">
+    <section className="py-12 sm:py-20 bg-[#F4F3F0] border-y border-neutral-100/40" id="intro-section">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-[70px] items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[70px] items-start">
           
           {/* Left Image Section */}
           <div className="lg:col-span-6 relative h-[420px] sm:h-[520px] lg:h-[632px] w-full max-w-[646px] rounded-[12px] overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.25)] group">
@@ -59,38 +59,38 @@ export default function TranquilityAndWellnessSection() {
           {/* Right Information Section */}
           <div className="lg:col-span-6 flex flex-col justify-start">
             <div>
-              <h2 className="font-lato font-medium text-[34px] text-black tracking-normal leading-none mb-4">
+              <h2 className="font-lato font-medium text-[24px] sm:text-[34px] text-black tracking-normal leading-none mb-4">
                 {title}
               </h2>
-              <p className="font-lato font-normal text-[18px] text-[#7F7F7F] leading-[1.4]">
+              <p className="font-lato font-normal text-[16px] sm:text-[18px] text-[#7F7F7F] leading-[1.4]">
                 {description}
               </p>
             </div>
 
             {/* Stats Block - Left Aligned and Styled exactly as target */}
-            <div className="grid grid-cols-3 gap-3 justify-between items-start w-full max-w-[568px] mt-[40px] text-left">
+            <div className="grid grid-cols-3 gap-3 justify-between items-start w-full max-w-[568px] mt-6 sm:mt-[40px] text-left">
               {stats.map((stat) => (
                 <div key={`${stat.value}-${stat.label}`} className="flex flex-col">
-                  <p className="font-lato font-bold text-[#01652F] text-[30px] sm:text-[40px] leading-none whitespace-nowrap">{stat.value}</p>
+                  <p className="font-lato font-bold text-[#01652F] text-[24px] sm:text-[40px] leading-none whitespace-nowrap">{stat.value}</p>
                   <p className="font-lato font-normal text-[14px] sm:text-[16px] text-[#7F7F7F] leading-normal mt-2">{stat.label}</p>
                 </div>
               ))}
             </div>
 
             {/* Feature Cards Grid - Bento-style white floating cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-[30px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6 sm:mt-[30px]">
               {features.map((feature, index) => {
                 const Icon = FEATURE_ICONS[index % FEATURE_ICONS.length];
                 return (
                   <div
                     key={feature.title}
-                    className="pt-[25px] pb-[25px] px-[21px] bg-white rounded-[12px] border border-neutral-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-md transition-all duration-350 w-full sm:max-w-[281px] min-h-[278px] flex flex-col justify-start text-left"
+                    className="pt-[25px] pb-[25px] px-[21px] bg-white rounded-[12px] border border-neutral-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-md transition-all duration-350 w-full sm:max-w-[281px] sm:min-h-[278px] flex flex-col justify-start text-left"
                   >
                     <div className="w-12 h-[50px] rounded-[12px] bg-[#01652F] flex items-center justify-center text-white shadow-sm shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h4 className="font-lato font-medium text-[18px] text-black leading-none mt-[20px]">{feature.title}</h4>
-                    <p className="font-lato font-normal text-[16px] text-[#7F7F7F] leading-[1.4] mt-[15px]">{feature.description}</p>
+                    <h4 className="font-lato font-medium text-[16px] sm:text-[18px] text-black leading-none mt-[20px]">{feature.title}</h4>
+                    <p className="font-lato font-normal text-[15px] sm:text-[16px] text-[#7F7F7F] leading-[1.4] mt-[15px]">{feature.description}</p>
                   </div>
                 );
               })}

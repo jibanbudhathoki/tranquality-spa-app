@@ -71,11 +71,11 @@ export default function HeroSection({ banners }: { banners: Banner[] }) {
       {/* Content Box */}
       <Container className="relative z-10 h-full flex items-center">
         <div className="max-w-[530px] text-white space-y-6">
-          <h1 className="font-lato font-medium tracking-normal text-white text-3xl sm:text-4xl md:text-[50px] leading-[1.2]">
+          <h1 className="font-lato font-medium tracking-normal text-white text-[24px] sm:text-4xl md:text-[50px] leading-[1.2]">
             {heroSlides[heroIndex].title}
           </h1>
 
-          <p className="text-white/70 font-lato text-base md:text-[18px] font-normal leading-[1.3] max-w-[530px]">
+          <p className="text-white/70 font-lato text-[15px] md:text-[18px] font-normal leading-[1.3] max-w-[530px]">
             {heroSlides[heroIndex].subtitle}
           </p>
 

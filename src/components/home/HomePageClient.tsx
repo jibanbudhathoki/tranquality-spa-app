@@ -18,15 +18,17 @@ import GuestTestimonialsSection from '@/components/home/GuestTestimonialsSection
 import AppPromoSection from '@/components/home/AppPromoSection';
 import { Service } from '@/types/service.types';
 import { Banner, Partner, Testimonial } from '@/types/cms.types';
+import { MembershipTier } from '@/types/membership.types';
 
 interface HomePageContentProps {
   initialServices: { branchId?: string; services: Service[] }; // server-rendered list for the default branch
   banners: Banner[];
   testimonials: Testimonial[];
   partners: Partner[];
+  membershipTiers: MembershipTier[];
 }
 
-export function HomePageContent({ initialServices, banners, testimonials, partners }: HomePageContentProps) {
+export function HomePageContent({ initialServices, banners, testimonials, partners, membershipTiers }: HomePageContentProps) {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   const handleOpenLocationModal = () => setIsLocationModalOpen(true);
@@ -38,7 +40,7 @@ export function HomePageContent({ initialServices, banners, testimonials, partne
       <HeroSection banners={banners} />
       <TranquilityAndWellnessSection />
       <SpecialOffersSection onOpenLocationModal={handleOpenLocationModal} />
-      <MembershipPrivilegesSection />
+      <MembershipPrivilegesSection tiers={membershipTiers} />
       <FindSpaNearMeSection />
       <SignatureServicesSection initialServices={initialServices} onOpenLocationModal={handleOpenLocationModal} />
       <DualActionBannerSection />

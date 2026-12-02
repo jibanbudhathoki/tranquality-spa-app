@@ -9,10 +9,10 @@ export default function TrustedBrandsSection({ partners }: { partners: Partner[]
   if (withLogos.length === 0) return null;
 
   return (
-    <section className="py-20 bg-white" id="brands-section">
+    <section className="py-12 sm:py-20 bg-white" id="brands-section">
       <Container className="sm:px-[72px] text-center flex flex-col items-center">
-        <div className="space-y-4 mb-12">
-          <h2 className="font-sans font-normal text-slate-700 text-[28px] sm:text-[35px] tracking-tight leading-tight">
+        <div className="space-y-4 mb-8 sm:mb-12">
+          <h2 className="font-sans font-normal text-slate-700 text-[22px] sm:text-[35px] tracking-tight leading-tight">
             Trusted by leading brands
           </h2>
           <p className="font-sans font-light text-slate-500 text-[14px] sm:text-[16px] leading-relaxed">
@@ -21,7 +21,7 @@ export default function TrustedBrandsSection({ partners }: { partners: Partner[]
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-8 w-full max-w-[1296px] mx-auto">
+        <div className="flex flex-wrap justify-center items-center gap-x-8 sm:gap-x-12 gap-y-8 w-full max-w-[1296px] mx-auto">
           {withLogos.map((partner) => (
             <div
               key={partner.id}

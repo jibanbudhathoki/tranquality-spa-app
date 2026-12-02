@@ -72,7 +72,7 @@ export function CareerPageContent({ jobs }: { jobs: Career[] }) {
 
       <CareerHero handleViewOpenings={handleViewOpenings} />
 
-      <Container className="py-12 md:py-20 w-full flex-grow text-left" id="openings-section">
+      <Container className="py-8 md:py-20 w-full flex-grow text-left" id="openings-section">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
           

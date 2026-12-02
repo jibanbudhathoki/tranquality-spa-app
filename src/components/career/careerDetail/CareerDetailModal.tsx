@@ -69,7 +69,7 @@ export default function CareerDetailModal({
         {/* Header block with close anchor */}
         <div className="p-6 border-b border-neutral-100 flex items-center justify-between bg-[#FDFCFB]/70 select-none">
           <div>
-            <h3 className="text-neutral-900 font-bold text-lg sm:text-xl">
+            <h3 className="text-neutral-900 font-bold text-[16px] sm:text-xl">
               Apply for Position
             </h3>
             <p className="text-neutral-500 text-xs font-light mt-0.5">
@@ -217,12 +217,12 @@ export default function CareerDetailModal({
             </form>
           ) : (
             /* Animated success message */
-            <div className="flex flex-col items-center justify-center py-12 text-center space-y-5" id="detail-app-success">
+            <div className="flex flex-col items-center justify-center py-8 sm:py-12 text-center space-y-5" id="detail-app-success">
               <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-[#01652f]">
                 <CheckCircle className="w-10 h-10" />
               </div>
               <div>
-                <h4 className="text-neutral-900 font-bold text-xl leading-snug">
+                <h4 className="text-neutral-900 font-bold text-[18px] sm:text-xl leading-snug">
                   Application Registered!
                 </h4>
                 <p className="text-neutral-500 text-xs font-light max-w-sm mx-auto mt-2 leading-relaxed">

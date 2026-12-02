@@ -15,7 +15,7 @@ export function PaymentPageContent() {
 
       <Header />
 
-      <Container className="py-12 md:py-16 flex-grow relative z-10 w-full flex items-center justify-center">
+      <Container className="py-8 md:py-16 flex-grow relative z-10 w-full flex items-center justify-center">
         <AnimatePresence mode="wait">
           <PaymentDetailsForm />
         </AnimatePresence>

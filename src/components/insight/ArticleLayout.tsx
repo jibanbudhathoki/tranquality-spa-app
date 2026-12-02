@@ -17,7 +17,7 @@ interface ArticleLayoutProps {
 // Shared layout for Insight and Blog articles
 export default function ArticleLayout({ title, image, date, author = 'Tranquility Spa', backHref, backLabel, children }: ArticleLayoutProps) {
   return (
-    <Container className="mt-8 md:mt-12 mb-20">
+    <Container className="mt-8 md:mt-12 mb-12 sm:mb-20">
       <main className="max-w-[1140px] mx-auto w-full flex-grow text-left flex flex-col">
         <Link
           href={backHref}
@@ -33,7 +33,7 @@ export default function ArticleLayout({ title, image, date, author = 'Tranquilit
           </div>
         )}
 
-        <h1 className="text-[#01652f] text-2xl sm:text-[28px] md:text-[32px] font-medium tracking-tight leading-tight mb-2">
+        <h1 className="text-[#01652f] text-[20px] sm:text-[28px] md:text-[32px] font-medium tracking-tight leading-tight mb-2">
           {title}
         </h1>
         <p className="text-neutral-500 text-[13px] md:text-[14px] mb-8">

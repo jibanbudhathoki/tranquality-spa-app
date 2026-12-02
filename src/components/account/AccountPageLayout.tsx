@@ -17,7 +17,7 @@ export default function AccountPageLayout({ id, children }: { id: string; childr
 
       <Header />
 
-      <Container className="py-16 flex-grow flex items-center justify-center relative z-10 w-full">
+      <Container className="py-10 sm:py-16 flex-grow flex items-center justify-center relative z-10 w-full">
         <AnimatePresence mode="wait">{children}</AnimatePresence>
       </Container>
 

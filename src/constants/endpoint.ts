@@ -14,11 +14,6 @@ export const ENDPOINTS = {
     create: '/bookings',
     cancel: (id: string) => `/bookings/${id}/cancel`,
   },
-  memberships: {
-    list: '/memberships',
-    detail: (id: string) => `/memberships/${id}`,
-    purchase: '/memberships/purchase',
-  },
   // Next.js route handlers in src/app/api (proxy the Appointment Service server-side)
   services: '/services',
   serviceOutlets: '/service-outlets',
@@ -34,7 +29,13 @@ export const ENDPOINTS = {
     item: (itemId: string) => `/cart/items/${encodeURIComponent(itemId)}`,
   },
   timeSlots: '/time-slots',
+  giftCardPayment: {
+    create: '/gift-cards/payment',
+    confirm: '/gift-cards/payment/confirm',
+  },
   points: '/points',
+  membershipPayment: '/memberships/payment',
+  membershipPaymentConfirm: '/memberships/payment/confirm',
   // Proxy the CMS API server-side
   contact: '/contact',
   careerApplication: '/careers/apply',

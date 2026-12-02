@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { SpaService } from '@/types/spa.types';
-import { SpaMembership } from '@/types/membership.types';
 
 export const SPECIAL_OFFERS: SpaService[] = [
   {
@@ -43,51 +42,6 @@ export const SPECIAL_OFFERS: SpaService[] = [
     discountPrice: 6500,
     category: 'Stone Therapy',
     imageUrl: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?q=80&w=800&auto=format&fit=crop'
-  }
-];
-
-export const MEMBERSHIPS: SpaMembership[] = [
-  {
-    id: 'mem-1',
-    title: 'Tranquility Premium',
-    price: 25000,
-    durationMonths: 9,
-    discountRate: '45% off on selected services',
-    benefits: [
-      'Valid for 9 months',
-      'One complimentary service of 60 minutes',
-      'Shareable between 2 people'
-    ],
-    terms: 'Offer and discounts are applicable only at selected standard Tranquility Spa locations. Prior reservations are recommended.',
-    badge: 'Premium Club'
-  },
-  {
-    id: 'mem-2',
-    title: 'Tranquility Premium 2',
-    price: 25000,
-    durationMonths: 9,
-    discountRate: '45% off on selected services',
-    benefits: [
-      'Valid for 9 months',
-      'One complimentary service of 60 minutes',
-      'Shareable between 2 people'
-    ],
-    terms: 'Offer and discounts are applicable only at selected standard Tranquility Spa locations. Prior reservations are recommended.',
-    badge: 'Premium Club 2'
-  },
-  {
-    id: 'mem-3',
-    title: 'Tranquility Luxury',
-    price: 25000,
-    durationMonths: 9,
-    discountRate: '45% off on selected services',
-    benefits: [
-      'Valid for 9 months at all 5-star outlets',
-      'One complimentary premium 60-minute massage',
-      'Steam/sauna access'
-    ],
-    terms: 'Offer and discounts are applicable only at selected standard Tranquility Spa locations. Prior reservations are recommended.',
-    badge: 'Luxury Club'
   }
 ];
 

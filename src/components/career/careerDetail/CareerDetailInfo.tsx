@@ -15,7 +15,7 @@ export default function CareerDetailInfo({ job }: { job: Career }) {
 
   return (
     <div className="lg:col-span-4 lg:border-l lg:border-neutral-100 lg:pl-10 space-y-6" id="career-right-column">
-      <h2 className="text-[#1A1A1A] text-[16px] md:text-[17px] font-bold tracking-tight">
+      <h2 className="text-[#1A1A1A] text-[15px] md:text-[17px] font-bold tracking-tight">
         Job Information
       </h2>
 

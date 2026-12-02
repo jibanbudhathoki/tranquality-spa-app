@@ -41,7 +41,7 @@ export default function BookingServiceCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent z-10" />
         <div className="absolute bottom-4 left-5 right-5 z-20 text-left">
-          <h4 className="text-white font-sans font-semibold text-base sm:text-[17px] tracking-tight leading-tight mb-1.5 drop-shadow-sm">
+          <h4 className="text-white font-sans font-semibold text-[15px] sm:text-[17px] tracking-tight leading-tight mb-1.5 drop-shadow-sm">
             {service.title}
           </h4>
           {durationLabel && (
@@ -85,7 +85,7 @@ export default function BookingServiceCard({
         <div className={`flex items-center justify-between select-none ${showDurationPicker ? 'pt-4 border-t border-[#F1EBE0]' : ''}`}>
           <div className="flex items-center gap-2 text-[#01652f]">
             <Tag className="w-4 h-4 text-[#01652f] fill-[#01652f]/10" />
-            <span className="text-[15.5px] font-extrabold tracking-tight">
+            <span className="text-[14px] sm:text-[15.5px] font-extrabold tracking-tight">
               Rs {selectedOption.price}
             </span>
           </div>

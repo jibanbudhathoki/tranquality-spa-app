@@ -48,12 +48,12 @@ export default function SpecialOffersSection({
 
   return (
     <section
-      className="py-20 bg-[#D8DADB] border-y border-neutral-300/40"
+      className="py-12 sm:py-20 bg-[#D8DADB] border-y border-neutral-300/40"
       id="special-offers"
     >
       <Container>
         <div className="text-center space-y-5">
-          <h2 className="font-sans font-medium text-3xl sm:text-[36px] text-neutral-900 tracking-tight">
+          <h2 className="font-sans font-medium text-[24px] sm:text-[36px] text-neutral-900 tracking-tight">
             Special Offers
           </h2>
 
@@ -92,7 +92,7 @@ export default function SpecialOffersSection({
         />
 
         {/* Offers Horizontal Scrolling Carousel */}
-        <div className="relative mt-12 overflow-hidden">
+        <div className="relative mt-8 sm:mt-12 overflow-hidden">
           <div
             ref={offersScrollRef}
             onScroll={handleScroll}
@@ -123,24 +123,24 @@ export default function SpecialOffersSection({
                 <div className="relative mx-[15px] -mt-[90px] min-h-[215px] rounded-[12px] overflow-hidden border border-neutral-200/50 shadow-[0_12px_32px_rgba(0,0,0,0.03)] flex flex-col z-10 group-hover:shadow-[0_16px_45px_rgba(0,0,0,0.06)] transition duration-300">
                   {/* Top Portion: Frosted Glass */}
                   <div className="bg-white/80 backdrop-blur-[12px] flex-1 flex flex-col items-center justify-end pb-3 pt-6 px-4 text-center border-b border-neutral-100">
-                    <h3 className="font-sans font-light text-neutral-800 text-[19px] sm:text-[21px] tracking-tight leading-snug">
+                    <h3 className="font-sans font-light text-neutral-800 text-[16px] sm:text-[21px] tracking-tight leading-snug">
                       {offer.title}
                     </h3>
-                    <p className="font-sans font-light text-[#596579] text-[18px] sm:text-[20px] tracking-tight leading-snug mt-1">
+                    <p className="font-sans font-light text-[#596579] text-[16px] sm:text-[20px] tracking-tight leading-snug mt-1">
                       {offer.duration} Min
                     </p>
                   </div>
 
                   {/* Bottom Portion: Solid White */}
                   <div className="bg-white flex-1 flex flex-col items-center justify-start pt-3 pb-6 px-4 text-center">
-                    <p className="font-sans font-light text-[#8A94A6] text-[15px] sm:text-[16px] tracking-tight leading-snug mb-3">
+                    <p className="font-sans font-light text-[#8A94A6] text-[14px] sm:text-[16px] tracking-tight leading-snug mb-3">
                       {offer.category}
                     </p>
                     <div className="flex items-center justify-center gap-3">
-                      <span className="text-[#01652F] font-medium text-[20px] sm:text-[22px] tracking-wide">
+                      <span className="text-[#01652F] font-medium text-[18px] sm:text-[22px] tracking-wide">
                         Rs {offer.discountPrice}
                       </span>
-                      <span className="text-[#8A94A6] line-through text-[16px] sm:text-[18px] font-normal">
+                      <span className="text-[#8A94A6] line-through text-[15px] sm:text-[18px] font-normal">
                         Rs {offer.price}
                       </span>
                     </div>

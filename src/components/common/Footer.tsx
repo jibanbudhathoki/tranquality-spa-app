@@ -42,11 +42,11 @@ export default function Footer() {
     <footer
       id="contact"
       // relative + z-10 so page background glows (absolute, z-0) never paint over the footer
-      className="relative z-10 bg-white text-neutral-700 pt-16 pb-8 border-t border-neutral-200"
+      className="relative z-10 bg-white text-neutral-700 pt-10 sm:pt-16 pb-8 border-t border-neutral-200"
     >
       <Container>
         {/* Main Columns Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Brand & Badge Column */}
           <div className="lg:col-span-4 flex flex-col space-y-6">
             <div className="inline-block">
@@ -59,7 +59,7 @@ export default function Footer() {
               />
             </div>
 
-            <p className="font-sans text-[15px] text-neutral-500 font-normal leading-relaxed max-w-[280px]">
+            <p className="font-sans text-[14px] sm:text-[15px] text-neutral-500 font-normal leading-relaxed max-w-[280px]">
               {settings.tagline ??
                 "A leading wellness destination offering luxurious spa services across Nepal."}
             </p>
@@ -155,7 +155,7 @@ export default function Footer() {
 
           {/* Quick Links Column */}
           <div className="lg:col-span-2 space-y-6">
-            <span className="text-base text-neutral-600 font-medium block">
+            <span className="text-[15px] sm:text-base text-neutral-600 font-medium block">
               Quick Links
             </span>
             <ul className="space-y-4 text-[15px] font-sans text-neutral-500">
@@ -184,7 +184,7 @@ export default function Footer() {
 
           {/* Services Column */}
           <div className="lg:col-span-2 space-y-6">
-            <span className="text-base text-neutral-600 font-medium block">
+            <span className="text-[15px] sm:text-base text-neutral-600 font-medium block">
               Services
             </span>
             <ul className="space-y-4 text-[15px] font-sans text-neutral-500">
@@ -211,7 +211,7 @@ export default function Footer() {
 
           {/* Contact Column */}
           <div className="lg:col-span-3 space-y-6">
-            <span className="text-base text-neutral-600 font-medium block">
+            <span className="text-[15px] sm:text-base text-neutral-600 font-medium block">
               Contact Us
             </span>
             <ul className="space-y-5 text-[15px] font-sans text-neutral-500">
@@ -248,7 +248,7 @@ export default function Footer() {
         </div>
 
         {/* Legal & Bottom bar */}
-        {/* <div className="flex flex-col md:flex-row items-center justify-between pt-12 pb-6 text-sm text-neutral-400 font-sans gap-4">
+        {/* <div className="flex flex-col md:flex-row items-center justify-between pt-8 sm:pt-12 pb-6 text-sm text-neutral-400 font-sans gap-4">
           <p>
             © {currentYear} Tranquility Spa. All Rights Reserved. "Balancing
             Body, Mind and Spirit".

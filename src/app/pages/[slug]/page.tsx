@@ -25,7 +25,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
     <div className="min-h-screen bg-white text-[#1A1A1A] flex flex-col font-sans" id="cms-page-root">
       <Header />
       <ArticleLayout title={page.title} author="" backHref="/" backLabel="Home">
-        {page.shortNote && <p className="text-[15px] text-neutral-600 mb-6">{page.shortNote}</p>}
+        {page.shortNote && <p className="text-[14px] sm:text-[15px] text-neutral-600 mb-6">{page.shortNote}</p>}
         <RichText html={page.content} />
       </ArticleLayout>
       <Footer />

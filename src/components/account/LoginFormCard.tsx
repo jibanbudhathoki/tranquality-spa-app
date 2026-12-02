@@ -63,11 +63,11 @@ export default function LoginFormCard() {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.35 }}
-      className="bg-white rounded-[32px] p-10 sm:p-12 w-full max-w-[460px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-left"
+      className="bg-white rounded-[32px] p-6 sm:p-12 w-full max-w-[460px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-left"
       id="login-form-card"
     >
       <div className="text-center mb-8">
-        <h1 className="font-sans font-normal text-[#1A1A1A] text-[31px] tracking-tight leading-none">
+        <h1 className="font-sans font-normal text-[#1A1A1A] text-[24px] sm:text-[31px] tracking-tight leading-none">
           Welcome Back
         </h1>
         <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">

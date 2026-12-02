@@ -9,10 +9,6 @@ export const queryKeys = {
     all: ['bookings'] as const,
     detail: (id: string | undefined) => ['booking', id] as const,
   },
-  memberships: {
-    all: ['memberships'] as const,
-    detail: (id: string | undefined) => ['membership', id] as const,
-  },
   cart: ['cart'] as const,
   pendingCarts: ['pending-carts'] as const,
   upcomingAppointments: ['upcoming-appointments'] as const,

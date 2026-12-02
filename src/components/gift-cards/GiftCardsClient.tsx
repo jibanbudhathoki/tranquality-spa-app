@@ -11,7 +11,7 @@ export function GiftCardsPageContent() {
     <div className="min-h-screen bg-[#F5F2EB]/90 text-[#1A1A1A] flex flex-col font-sans" id="gift-cards-page-root">
       <Header />
 
-      <Container className="py-10 flex-grow w-full">
+      <Container className="py-6 sm:py-10 flex-grow w-full">
         <GiftCardForm />
       </Container>
 

@@ -43,6 +43,7 @@ Copy the paths **exactly**. The casing is inconsistent and the server may be cas
 | Appointment | POST | `/SaveAppointment` | ApiKey | Book/edit one appointment directly (skips the cart) |
 | Appointment | GET | `/GetUpcomingAppointments` | ApiKey + Bearer (customer) | Customer's future appointments |
 | Appointment | GET | `/GetAppointmentHistory` | ApiKey + Bearer (customer) | Customer's past appointments (same shape; time is "06:00 AM"; outlet has only branchId/branchName/dbId) |
+| Gift card | POST | `/PurchaseGiftCard` | ApiKey + Bearer (customer) | JSON `recipientName, recipientEmail, recipientMobile, amount (number), occasion, message, sendOn ("2026-12-15T00:00:00Z")`, all required. Called only AFTER a confirmed Fonepay payment, like UpgradeMembershipTier: `POST /api/gift-cards/payment` (QR) then `/api/gift-cards/payment/confirm` (`src/server/gift-cards.ts`, shared Fonepay code in `src/server/fonepay.ts`). `GIFT_CARD_TEST_PRICE` (e.g. 1) is charged instead of the value while testing. Response not documented yet |
 | Product | GET | `/GetProduct` | Bearer (POS)? | Product list |
 | POS | POST | `{posUrl}/getItemDetailsForTranquility` | Bearer (POS) | Item details/prices by MCODE |
 | POS | POST | `{posUrl}/calculateMembershipSchemeDiscount` | Bearer (POS) | Membership discount |
@@ -122,6 +123,23 @@ JSON keys are camelCase, except the POS `MCODE`.
 8. Staff approve and confirm the booking (and payment) in the IMS backend; the website does **not** call `confirmPayment` or `getApprovedCart` (decided 2026-11-27). The booking then appears in `GetUpcomingAppointments`.
 
 `SaveAppointment` is an alternative single-shot booking that skips the cart. Which path the site should use is still open.
+
+## Memberships + Fonepay QR (added 2026-11-30)
+Code: `src/server/memberships.ts`; routes `POST /api/memberships/payment`, `POST /api/memberships/payment/confirm`.
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/appointmentservice/GetMembershipTiers` | `ApiKey` only | **Bare array** `[{id ("MemType005"/"SchemeA"), tierName, memCatID, memSubCatID?, validityMonths, mcode?, price, categoryName?, subCategoryName?}]`. Names have trailing spaces. On 2026-11-30 only MemType005 had a price (322050); the rest were 0, so the site shows them as "Price on request" and can't sell them. "SchemeN" is a placeholder (no category, 0 validity) and is hidden. |
+| GET | `/v8/api/EPayment/v1/getFonePayQr/{guid}/{amount}` | member Bearer + `apikey: MEMBER_API_KEY` (gave 401 with the appointment key; member key not yet verified) | `{result{qrString, traceId, socketEndpoint (wss://.../v8/ws/{traceId})}, IsSuccess, status:"ok"}`. We generate `guid` (randomUUID) per payment. |
+| GET | `/v8/api/EPayment/v1/getFonePayQrStatus/{guid}` | member Bearer | **Response shape unknown.** The mapper only accepts an explicit success value in a `*status*` field as paid, and logs the raw result once (`[epayment] getFonePayQrStatus result:`). Tighten it when real data appears. |
+| POST | `/appointmentservice/UpgradeMembershipTier` | ApiKey (appointment key) + member Bearer | JSON `{upgradedMembershipTierId, paymentReferenceNumber, amount}`; `amount` = what the Fonepay QR charged (1 while MEMBERSHIP_TEST_PRICE=1). We send the guid as the reference (**unverified: could be traceId**). Response unknown. |
+
+Flow: the server takes the price from the tiers list (never from the browser), keeps `{guid, tierId, amount, expiresAt}` in the HMAC-signed httpOnly cookie `tq_membership_payment` (cleared on login/logout), the QR shows a 10-minute countdown, and there is no polling: the member clicks "Confirm payment", which checks the status once and upgrades only if it is paid (409 with a message otherwise). The websocket isn't used.
+
+### Seen live (2026-12-01)
+- `getFonePayQrStatus` unpaid: **400** `{result: null, IsSuccess: false, status: "error", Message: "failed"}`. Paid: **200** with `result` = the Fonepay reference as a bare string (`"1445985244"`), which we send as `paymentReferenceNumber`.
+- `UpgradeMembershipTier` with the member's token: **400** `{result: "WebPos Api Error. \nBadRequest : \"Member information does not match.\"", IsSuccess: false, status: "error"}`. This happens with both a real paid reference and a made-up one, so the payment isn't the cause. The same token resolves to guest customer `G-APP-261123-13416` in the Appointment Service (`GetCart`), not the member id: **unresolved, waiting on IMS**.
+- `GetMemberDetails.scheme` is the tier id (`"MemType001"`); `cardExpireDate` was `null` for that member.
 
 ## Open questions (don't assume, ask or leave a TODO)
 

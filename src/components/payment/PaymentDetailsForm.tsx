@@ -94,7 +94,7 @@ export default function PaymentDetailsForm() {
         id="payment-details-form-card"
       >
         <div>
-          <h2 className="text-neutral-800 text-[28px] sm:text-[32px] font-normal tracking-tight font-sans">
+          <h2 className="text-neutral-800 text-[22px] sm:text-[32px] font-normal tracking-tight font-sans">
             Payment Details
           </h2>
           <p className="text-[#5C5C5C] text-[13.5px] mt-2.5 leading-relaxed font-light">

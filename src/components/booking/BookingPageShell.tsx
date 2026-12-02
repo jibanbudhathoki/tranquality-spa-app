@@ -16,7 +16,7 @@ export default function BookingPageShell({ id, children }: { id: string; childre
 
       <Header />
 
-      <Container className="py-10 flex-grow relative z-10 w-full">{children}</Container>
+      <Container className="py-6 sm:py-10 flex-grow relative z-10 w-full">{children}</Container>
 
       <Footer />
     </div>

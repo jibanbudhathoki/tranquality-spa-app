@@ -29,7 +29,7 @@ export default function CareerDetailHero({ job, setIsApplying, handleShareEmail,
       </div>
 
       {/* Banner main details vertically centered and left aligned inside 1240 max-width wrapper */}
-      <Container className="relative z-10 py-10 md:py-14 text-left">
+      <Container className="relative z-10 py-6 md:py-14 text-left">
         <div className="space-y-4 max-w-4xl mx-auto">
           {/* Top subtitle exactly as screenshot: Tranquility spa and wellness | Full time */}
           <p className="text-white/90 text-xs sm:text-[14px] tracking-wide font-normal">
@@ -37,7 +37,7 @@ export default function CareerDetailHero({ job, setIsApplying, handleShareEmail,
           </p>
 
           {/* Title exactly as screenshot: Spa Manager */}
-          <h1 className="text-white text-3xl sm:text-[40px] font-medium leading-none tracking-tight">
+          <h1 className="text-white text-[24px] sm:text-[40px] font-medium leading-none tracking-tight">
             {job.title}
           </h1>
 

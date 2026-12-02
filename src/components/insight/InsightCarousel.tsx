@@ -97,7 +97,7 @@ export default function InsightCarousel({ articles, emptyMessage = 'Nothing publ
         {articles.length > 0 ? (
           articles.map((article) => <InsightCard key={article.key} article={article} />)
         ) : (
-          <p className="text-neutral-500 text-sm py-10">{emptyMessage}</p>
+          <p className="text-neutral-500 text-sm py-6 sm:py-10">{emptyMessage}</p>
         )}
       </div>
 

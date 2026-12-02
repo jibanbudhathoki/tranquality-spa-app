@@ -4,11 +4,11 @@ import { Container } from "@/components/ui/Container";
 
 export default function ContactSection() {
   return (
-    <section className="py-16 bg-white border-t border-neutral-100" id="deep-contact-details">
+    <section className="py-10 sm:py-16 bg-white border-t border-neutral-100" id="deep-contact-details">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#01652F]/5 p-8 rounded-2xl border border-[#01652F]/10">
           <div className="lg:col-span-8 space-y-3">
-            <h4 className="font-lato font-bold text-[#1E2822] text-xl uppercase tracking-wider">
+            <h4 className="font-lato font-bold text-[#1E2822] text-[18px] sm:text-xl uppercase tracking-wider">
               Require Immediate Reservation Assistance?
             </h4>
             <p className="text-[#7F7F7F] text-xs font-lato leading-relaxed max-w-2xl">

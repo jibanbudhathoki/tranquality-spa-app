@@ -28,14 +28,14 @@ export default function SignatureServicesSection({
   const services = branchServices.filter((service) => service.image).slice(0, SIGNATURE_SERVICE_COUNT);
 
   return (
-    <section className="py-20 bg-[#ECEEEF]" id="signature-services">
+    <section className="py-12 sm:py-20 bg-[#ECEEEF]" id="signature-services">
       <Container>
         {/* Heading area */}
-        <div className="text-center space-y-4 max-w-3xl mx-auto mb-14">
-          <h2 className="font-lato font-medium text-[34px] text-neutral-900 leading-[100%] tracking-[0%]">
+        <div className="text-center space-y-4 max-w-3xl mx-auto mb-8 sm:mb-14">
+          <h2 className="font-lato font-medium text-[24px] sm:text-[34px] text-neutral-900 leading-[100%] tracking-[0%]">
             Our Signature Services
           </h2>
-          <p className="text-[#7F7F7F] font-lato font-normal text-[18px] leading-[100%] tracking-[0%] text-center max-w-[733px] mx-auto">
+          <p className="text-[#7F7F7F] font-lato font-normal text-[16px] sm:text-[18px] leading-[100%] tracking-[0%] text-center max-w-[733px] mx-auto">
             Discover our curated collection of premium spa treatments, each
             designed to provide you with an unparalleled wellness experience.
             From therapeutic massages to rejuvenating facials, we offer
@@ -71,11 +71,11 @@ export default function SignatureServicesSection({
         {/* Grid of Signature Services */}
         <div
           aria-busy={isPending}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 max-w-[1080px] mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6 sm:gap-y-10 max-w-[1080px] mx-auto"
         >
           {isPending && Array.from({ length: SIGNATURE_SERVICE_COUNT }, (_, i) => <SignatureCardSkeleton key={i} />)}
           {!isPending && services.length === 0 && (
-            <p className="col-span-full text-center text-[#7F7F7F] font-lato text-[16px] py-10">
+            <p className="col-span-full text-center text-[#7F7F7F] font-lato text-[15px] sm:text-[16px] py-6 sm:py-10">
               No services are available at {currentLocation?.name ?? "this location"} yet. Try another location.
             </p>
           )}
@@ -104,12 +104,12 @@ export default function SignatureServicesSection({
                 {/* Overlapping white card — pulls up over the image */}
                 <div className="relative mx-3 -mt-[80px] rounded-[14px] bg-white/60 backdrop-blur-[6px] border border-white/50 shadow-[0_10px_40px_rgba(0,0,0,0.06)] z-10 flex flex-col items-center text-center pt-7 pb-8 px-6">
                   {/* Service title — large dark gray */}
-                  <h3 className="font-lato font-normal text-[#4A4A4A] text-[22px] sm:text-[26px] tracking-tight leading-snug">
+                  <h3 className="font-lato font-normal text-[#4A4A4A] text-[18px] sm:text-[26px] tracking-tight leading-snug">
                     {service.title}
                   </h3>
 
                   {/* Durations and starting price — lighter gray */}
-                  <p className="text-[#B0B5BC] font-lato font-medium text-[18px] leading-[28px] tracking-[0%] text-center max-w-[280px] mx-auto mt-4 mb-7 min-h-[44px]">
+                  <p className="text-[#B0B5BC] font-lato font-medium text-[16px] sm:text-[18px] leading-[28px] tracking-[0%] text-center max-w-[280px] mx-auto mt-4 mb-7 min-h-[44px]">
                     {durations.length > 0 && <>{durations.join(" / ")} mins<br /></>}
                     From Rs {fromPrice}
                   </p>

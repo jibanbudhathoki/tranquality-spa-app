@@ -1,14 +1,15 @@
 import 'server-only';
 
-import { Gender, MemberDetails, UserSession } from '@/types/auth.types';
+import { Gender, MemberDetails, MemberMembership, UserSession } from '@/types/auth.types';
 import { ChangePasswordSchema, LoginSchema, SignupSchema, VerifySignupSchema } from '@/schemas/auth.schema';
 import { ApiError } from './http';
 import { getCompanyId, memberFetch } from './member-service';
+import { getMembershipTiers } from './memberships';
 
 const GENDERS: Gender[] = ['male', 'female', 'other'];
 
-// IMS sends dob as "M/D/YYYY" (or an ISO string), with year 1 meaning "not set"
-function parseMemberDob(value?: string | null): string | undefined {
+// IMS sends dates as "M/D/YYYY" (or an ISO string), with year 1 meaning "not set"
+function parseMemberDate(value?: string | null): string | undefined {
   if (!value) return undefined;
   const us = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -29,7 +30,7 @@ export function mapMember(raw: MemberDetails): UserSession {
     email: raw.email ?? '',
     phone: raw.mob ?? '',
     gender: sex && GENDERS.includes(sex) ? sex : undefined,
-    dob: parseMemberDob(raw.dob),
+    dob: parseMemberDate(raw.dob),
   };
 }
 
@@ -83,10 +84,36 @@ export async function completeRegistration(input: VerifySignupSchema): Promise<s
   return loginCustomer({ phone: input.phone, password: input.password });
 }
 
+// `scheme` looks like a tier id ("SchemeA", "MemType005"); matched against the tier list by id, then by name.
+// Unknown values (and the "SchemeN" placeholder, which isn't in the list) mean no membership.
+// Logged once until the mapping is confirmed against a member with a tier.
+let schemeLogged = false;
+async function resolveMembership(raw: MemberDetails): Promise<MemberMembership | undefined> {
+  const scheme = raw.scheme?.trim();
+  if (!schemeLogged && scheme) {
+    schemeLogged = true;
+    console.info('[member] GetMemberDetails scheme:', JSON.stringify(raw.scheme), 'cardExpireDate:', JSON.stringify(raw.cardExpireDate));
+  }
+  if (!scheme) return undefined;
+  const tiers = await getMembershipTiers();
+  const tier =
+    tiers.find((t) => t.id.toLowerCase() === scheme.toLowerCase()) ??
+    tiers.find((t) => t.name.toLowerCase() === scheme.toLowerCase());
+  if (!tier) return undefined;
+  return {
+    tierId: tier.id,
+    name: tier.name,
+    category: tier.category,
+    subCategory: tier.subCategory,
+    validityMonths: tier.validityMonths,
+    expiresOn: parseMemberDate(raw.cardExpireDate),
+  };
+}
+
 // GET /GetMemberDetails with the member's Bearer token
 export async function getCustomerProfile(token: string): Promise<UserSession> {
   const response = await memberFetch<MemberDetails>('/GetMemberDetails', { token, cache: 'no-store' });
-  return mapMember(response.result);
+  return { ...mapMember(response.result), membership: await resolveMembership(response.result) };
 }
 
 // The member id (memid, e.g. "M336") of the logged-in member, or undefined when logged out or unknown.

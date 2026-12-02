@@ -18,7 +18,7 @@ export default function InsightArticleContent({ insight }: { insight: InsightDet
         {insight.sections.map((section, index) => (
           <div key={index} className="space-y-2">
             {section.heading && (
-              <h3 className="text-[#01652f] text-[15.5px] sm:text-[16px] font-medium leading-normal">
+              <h3 className="text-[#01652f] text-[14px] sm:text-[16px] font-medium leading-normal">
                 {index + 1}. {section.heading}
               </h3>
             )}

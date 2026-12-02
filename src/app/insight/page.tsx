@@ -20,8 +20,8 @@ export default async function InsightListingPage() {
     <div className="min-h-screen bg-[#EFE9DF] text-[#1A1A1A] flex flex-col font-sans" id="insights-list-root">
       <Header />
 
-      <Container className="flex-grow w-full py-10 md:py-16 text-left relative">
-        <h1 className="text-[#1A1A1A] text-2xl sm:text-3xl font-semibold tracking-tight mb-8" id="insights-page-title">
+      <Container className="flex-grow w-full py-6 md:py-16 text-left relative">
+        <h1 className="text-[#1A1A1A] text-[20px] sm:text-3xl font-semibold tracking-tight mb-8" id="insights-page-title">
           Insights
         </h1>
 

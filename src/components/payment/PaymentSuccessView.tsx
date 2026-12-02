@@ -27,7 +27,7 @@ export default function PaymentSuccessView({ fullName, email, selectedFile }: Pa
       </div>
 
       <div className="space-y-2 text-center">
-        <h2 className="text-neutral-900 font-sans font-bold text-xl uppercase tracking-wider">
+        <h2 className="text-neutral-900 font-sans font-bold text-[18px] sm:text-xl uppercase tracking-wider">
           Receipt Uploaded
         </h2>
         <p className="text-xs text-neutral-500 leading-relaxed max-w-[340px] mx-auto font-light">

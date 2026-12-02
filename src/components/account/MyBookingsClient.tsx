@@ -53,7 +53,7 @@ function BookingCard({ booking }: { booking: Cart }) {
       {/* Branch, date and status */}
       <div className="px-6 sm:px-7 py-5 border-b border-[#F1EBE0] flex flex-col sm:flex-row sm:items-start gap-3">
         <div className="flex-1 min-w-0">
-          <p className="flex items-center gap-2.5 text-[16px] font-semibold text-neutral-900">
+          <p className="flex items-center gap-2.5 text-[15px] sm:text-[16px] font-semibold text-neutral-900">
             <OutletLogo outlet={booking.outlet} size="xs" />
             <span className="truncate">{booking.outlet.name}</span>
           </p>
@@ -107,7 +107,7 @@ function BookingCard({ booking }: { booking: Cart }) {
       {/* Total */}
       <div className="px-6 sm:px-7 py-4 bg-[#FBF9F5] border-t border-[#F1EBE0] flex items-center justify-between">
         <span className="text-[13px] text-neutral-600">Total</span>
-        <span className="text-[17px] font-bold text-[#01652f]">Rs {booking.total}</span>
+        <span className="text-[15px] sm:text-[17px] font-bold text-[#01652f]">Rs {booking.total}</span>
       </div>
     </div>
   );
@@ -135,7 +135,7 @@ function AppointmentCard({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[15px] font-semibold text-neutral-900 truncate">{appointment.title}</p>
+          <p className="text-[14px] sm:text-[15px] font-semibold text-neutral-900 truncate">{appointment.title}</p>
           {/* The Past tab already says these are past, so only upcoming ones get a badge */}
           {!past && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-bold bg-[#01652f]/5 text-[#01652f] border-[#01652f]/20 shrink-0">
@@ -199,7 +199,7 @@ function NextAppointmentCard({ appointment }: { appointment: Appointment }) {
           <Sparkles className="size-3.5" />
           Next appointment{startsIn && ` · ${startsIn}`}
         </p>
-        <p className="mt-1 text-[18px] sm:text-[20px] font-semibold truncate">{appointment.title}</p>
+        <p className="mt-1 text-[16px] sm:text-[20px] font-semibold truncate">{appointment.title}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-white/85">
           <span className="flex items-center gap-1.5">
             <CalendarDays className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ function TabButton({
 function SectionMessage({ children, tone = 'muted' }: { children: React.ReactNode; tone?: 'muted' | 'error' }) {
   return (
     <p
-      className={`${CARD_CLASS} px-6 py-10 text-center text-[13px] ${tone === 'error' ? 'text-red-600' : 'text-neutral-500'}`}
+      className={`${CARD_CLASS} px-6 py-6 sm:py-10 text-center text-[13px] ${tone === 'error' ? 'text-red-600' : 'text-neutral-500'}`}
     >
       {children}
     </p>
@@ -270,7 +270,7 @@ function SectionMessage({ children, tone = 'muted' }: { children: React.ReactNod
 
 function ClearFilterMessage({ children, onClear }: { children: React.ReactNode; onClear: () => void }) {
   return (
-    <div className={`${CARD_CLASS} px-6 py-10 text-center`}>
+    <div className={`${CARD_CLASS} px-6 py-6 sm:py-10 text-center`}>
       <p className="text-[13px] text-neutral-500">{children}</p>
       <Button
         variant="unstyled"
@@ -345,7 +345,7 @@ export function MyBookingsPageContent() {
       >
         <div className="text-left">
           <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">My Account</span>
-          <h1 className="font-sans font-normal text-[#1A1A1A] text-[30px] sm:text-[34px] tracking-tight leading-none">
+          <h1 className="font-sans font-normal text-[#1A1A1A] text-[24px] sm:text-[34px] tracking-tight leading-none">
             My Bookings
           </h1>
           <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
@@ -367,11 +367,11 @@ export function MyBookingsPageContent() {
         {!isLoaded ? (
           <SectionMessage>Loading your bookings...</SectionMessage>
         ) : hasNothing ? (
-          <div className={`${CARD_CLASS} px-6 py-16 text-center`}>
+          <div className={`${CARD_CLASS} px-6 py-10 sm:py-16 text-center`}>
             <div className="w-14 h-14 rounded-full bg-[#F5F2EB] flex items-center justify-center mx-auto">
               <ShoppingBag className="w-6 h-6 text-neutral-400" />
             </div>
-            <p className="mt-4 text-[15px] font-medium text-neutral-800">No bookings yet</p>
+            <p className="mt-4 text-[14px] sm:text-[15px] font-medium text-neutral-800">No bookings yet</p>
             <p className="mt-1 text-[12.5px] text-neutral-500">Add services to your cart and confirm to book.</p>
             <Link
               href="/booking"

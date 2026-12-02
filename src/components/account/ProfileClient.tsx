@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import AccountPageLayout from '@/components/account/AccountPageLayout';
 import ProfileForm from '@/components/account/ProfileForm';
 import PointsCard from '@/components/account/PointsCard';
+import MembershipStatusCard from '@/components/account/MembershipStatusCard';
 import ChangePasswordForm from '@/components/account/ChangePasswordForm';
 import { useLogout, useSession } from '@/hooks/use-auth';
 import { loginUrl } from '@/lib/utils';
@@ -16,7 +17,7 @@ import { UserSession } from '@/types/auth.types';
 
 const QUICK_LINKS = [
   { href: '/account/bookings', label: 'My Bookings', icon: Calendar },
-  { href: '/membership', label: 'My Memberships', icon: Award },
+  { href: '/membership', label: 'Memberships', icon: Award },
   { href: '/gift-cards', label: 'Gift Wellness Cards', icon: Gift },
 ];
 
@@ -33,10 +34,10 @@ function ProfileSummaryCard({ user }: { user: UserSession }) {
 
   return (
     <div className={`${CARD_CLASS} p-8 flex flex-col items-center text-center`}>
-      <div className="w-24 h-24 rounded-full bg-[#01652f] text-white flex items-center justify-center font-lato text-[32px] font-medium tracking-wide shadow-[0_10px_30px_rgba(1,101,47,0.25)] ring-4 ring-[#01652f]/10">
+      <div className="w-24 h-24 rounded-full bg-[#01652f] text-white flex items-center justify-center font-lato text-[24px] sm:text-[32px] font-medium tracking-wide shadow-[0_10px_30px_rgba(1,101,47,0.25)] ring-4 ring-[#01652f]/10">
         {initials(user)}
       </div>
-      <h2 className="mt-5 font-sans font-normal text-[24px] text-[#1A1A1A] tracking-tight leading-tight">
+      <h2 className="mt-5 font-sans font-normal text-[20px] sm:text-[24px] text-[#1A1A1A] tracking-tight leading-tight">
         {user.fullName || 'Your Profile'}
       </h2>
       <div className="mt-3 space-y-1.5 text-[13px] text-[#556259] w-full">
@@ -55,6 +56,10 @@ function ProfileSummaryCard({ user }: { user: UserSession }) {
       </div>
 
       <div className="w-full border-t border-[#F1EBE0] mt-6 pt-5">
+        <MembershipStatusCard membership={user.membership} />
+      </div>
+
+      <div className="w-full border-t border-[#F1EBE0] mt-5 pt-5">
         <PointsCard />
       </div>
 
@@ -97,7 +102,7 @@ export function ProfilePageContent() {
   return (
     <AccountPageLayout id="profile-page-root">
       {!user ? (
-        <div key="profile-loading" className="text-center text-xs font-bold text-neutral-500 py-24">
+        <div key="profile-loading" className="text-center text-xs font-bold text-neutral-500 py-14 sm:py-24">
           Loading your profile...
         </div>
       ) : (
@@ -116,7 +121,7 @@ export function ProfilePageContent() {
                 <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">
                   My Account
                 </span>
-                <h1 className="font-sans font-normal text-[#1A1A1A] text-[28px] sm:text-[31px] tracking-tight leading-none">
+                <h1 className="font-sans font-normal text-[#1A1A1A] text-[22px] sm:text-[31px] tracking-tight leading-none">
                   Personal Details
                 </h1>
                 <p className="text-[#556259] text-[13.5px] mt-2.5 font-light leading-snug">
@@ -130,7 +135,7 @@ export function ProfilePageContent() {
             <div className={`${CARD_CLASS} p-8 sm:p-10`}>
               <div className="mb-8">
                 <span className="text-xs uppercase font-bold tracking-widest text-amber-500 block mb-1">Security</span>
-                <h2 className="font-sans font-normal text-[#1A1A1A] text-[24px] tracking-tight leading-none">
+                <h2 className="font-sans font-normal text-[#1A1A1A] text-[20px] sm:text-[24px] tracking-tight leading-none">
                   Change Password
                 </h2>
               </div>

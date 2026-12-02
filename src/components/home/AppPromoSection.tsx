@@ -15,8 +15,8 @@ export default function AppPromoSection() {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2" id="app-promo-section">
       {/* Left side — dark green with text & store badges */}
-      <div className="bg-[#4A5D52] p-10 sm:p-14 lg:p-16 lg:pl-20 flex flex-col justify-center space-y-5">
-        <h3 className="font-lato font-medium text-[28px] sm:text-[32px] text-white leading-[1.2]">
+      <div className="bg-[#4A5D52] p-6 sm:p-14 lg:p-16 lg:pl-20 flex flex-col justify-center space-y-5">
+        <h3 className="font-lato font-medium text-[22px] sm:text-[32px] text-white leading-[1.2]">
           {appPromo?.title ?? (
             <>
               Serenity in your<br /> Pocket
@@ -24,7 +24,7 @@ export default function AppPromoSection() {
           )}
         </h3>
         
-        <p className="font-lato font-normal text-[15px] sm:text-[16px] text-white/75 leading-[1.6] max-w-[420px]">
+        <p className="font-lato font-normal text-[14px] sm:text-[16px] text-white/75 leading-[1.6] max-w-[420px]">
           {appPromo?.description ?? FALLBACK_DESCRIPTION}
         </p>
 
@@ -45,7 +45,7 @@ export default function AppPromoSection() {
             </div>
             <div className="flex flex-col text-left">
               <span className="text-[10px] text-white/60 font-lato leading-none">Download on the</span>
-              <span className="text-[15px] font-bold font-lato mt-0.5 leading-tight">App Store</span>
+              <span className="text-[14px] sm:text-[15px] font-bold font-lato mt-0.5 leading-tight">App Store</span>
             </div>
           </a>
 
@@ -67,7 +67,7 @@ export default function AppPromoSection() {
             </div>
             <div className="flex flex-col text-left">
               <span className="text-[10px] text-white/60 font-lato leading-none">Get it on</span>
-              <span className="text-[15px] font-bold font-lato mt-0.5 leading-tight">Google Play</span>
+              <span className="text-[14px] sm:text-[15px] font-bold font-lato mt-0.5 leading-tight">Google Play</span>
             </div>
           </a>
         </div>

@@ -15,13 +15,13 @@ export default function ForgotPasswordFormCard() {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.35 }}
-      className="bg-white rounded-[32px] p-10 sm:p-12 w-full max-w-[460px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-center"
+      className="bg-white rounded-[32px] p-6 sm:p-12 w-full max-w-[460px] shadow-[0_24px_64px_rgba(30,40,34,0.09)] border border-white/60 text-center"
       id="forgot-password-card"
     >
       <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full bg-[#01652f]/8 text-[#01652f]">
         <KeyRound className="w-6 h-6" />
       </div>
-      <h1 className="font-sans font-normal text-[#1A1A1A] text-[31px] tracking-tight leading-none">Forgot Password</h1>
+      <h1 className="font-sans font-normal text-[#1A1A1A] text-[24px] sm:text-[31px] tracking-tight leading-none">Forgot Password</h1>
       <p className="text-[#556259] text-[14px] mt-4 font-light leading-relaxed">
         Online password reset isn&apos;t available yet. Contact the spa with the phone number on your account and
         we&apos;ll reset your password for you.

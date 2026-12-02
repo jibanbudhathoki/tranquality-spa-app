@@ -9,14 +9,14 @@ export default function GuestTestimonialsSection({ testimonials }: { testimonial
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="py-24 bg-[#F4F5F6] border-t border-neutral-200/20" id="testimonials-section">
+    <section className="py-14 sm:py-24 bg-[#F4F5F6] border-t border-neutral-200/20" id="testimonials-section">
       <Container>
         
-        <div className="text-center space-y-3 mb-14">
+        <div className="text-center space-y-3 mb-8 sm:mb-14">
           <span className="text-[13px] sm:text-[14px] font-sans font-normal tracking-[0.12em] text-neutral-850 uppercase block">
             GUEST TESTIMONIALS
           </span>
-          <h2 className="font-sans font-normal text-3xl sm:text-[38px] text-neutral-900 tracking-tight">
+          <h2 className="font-sans font-normal text-[24px] sm:text-[38px] text-neutral-900 tracking-tight">
             Stories of Transformation
           </h2>
         </div>
@@ -39,7 +39,7 @@ export default function GuestTestimonialsSection({ testimonials }: { testimonial
                   </div>
                 )}
                 <div className="text-left min-w-0">
-                  <h4 className="font-sans font-normal text-[#1A1A1A] text-[19px] sm:text-[20px] tracking-tight leading-snug line-clamp-2">
+                  <h4 className="font-sans font-normal text-[#1A1A1A] text-[16px] sm:text-[20px] tracking-tight leading-snug line-clamp-2">
                     {testimonial.name}
                   </h4>
                   {testimonial.customerType && (
@@ -49,7 +49,7 @@ export default function GuestTestimonialsSection({ testimonials }: { testimonial
               </div>
 
               <Quote className="w-6 h-6 text-[#01652F]/25 fill-current mt-6" />
-              <p className="text-[#333333] font-sans font-light text-[15px] sm:text-[15.5px] leading-relaxed mt-2 text-left">
+              <p className="text-[#333333] font-sans font-light text-[14px] sm:text-[15.5px] leading-relaxed mt-2 text-left">
                 {testimonial.text}
               </p>
             </div>

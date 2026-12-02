@@ -27,7 +27,7 @@ export default function CareerHero({ handleViewOpenings }: CareerHeroProps) {
         <p className="text-white text-xs sm:text-sm uppercase tracking-[0.2em] font-light">
           Find the career of your dreams
         </p>
-        <h1 className="text-white text-3xl sm:text-4xl md:text-5xl font-normal leading-tight tracking-tight max-w-2xl mx-auto">
+        <h1 className="text-white text-[24px] sm:text-4xl md:text-5xl font-normal leading-tight tracking-tight max-w-2xl mx-auto">
           We're more than just a workplace.
         </h1>
         <p className="text-white/90 text-xs sm:text-[14px] md:text-[14.5px] leading-relaxed max-w-3xl mx-auto font-light">

@@ -1,30 +1,17 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getMemberships, getMembershipById, purchaseMembership } from '@/api/membership.api';
-import { PurchaseMembershipPayload } from '@/types/membership.types';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { confirmMembershipPayment, createMembershipPayment } from '@/api/membership.api';
 import { queryKeys } from '@/constants/query-keys';
 
-export function useMemberships() {
-  return useQuery({
-    queryKey: queryKeys.memberships.all,
-    queryFn: getMemberships,
-    staleTime: 1000 * 60 * 5,
-  });
+// Step 1: get a Fonepay QR for a tier
+export function useCreateMembershipPayment() {
+  return useMutation({ mutationFn: createMembershipPayment });
 }
 
-export function useMembershipDetail(id: string | undefined) {
-  return useQuery({
-    queryKey: queryKeys.memberships.detail(id),
-    queryFn: () => (id ? getMembershipById(id) : Promise.reject(new Error('Membership id is required'))),
-    enabled: Boolean(id),
-  });
-}
-
-export function usePurchaseMembership() {
+// Step 2: the member says they've paid; the server checks the payment and activates the tier
+export function useConfirmMembershipPayment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: PurchaseMembershipPayload) => purchaseMembership(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.memberships.all });
-    },
+    mutationFn: confirmMembershipPayment,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.auth.user }),
   });
 }

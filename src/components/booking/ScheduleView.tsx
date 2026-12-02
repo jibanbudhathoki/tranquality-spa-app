@@ -331,7 +331,7 @@ export default function ScheduleView({
         <div className="lg:col-span-7 md:col-span-12 space-y-6 text-left">
           {/* Heading & Branch Location */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h2 className="font-sans font-medium text-[28px] sm:text-[34px] text-neutral-800 leading-tight">
+            <h2 className="font-sans font-medium text-[22px] sm:text-[34px] text-neutral-800 leading-tight">
               {selectedService?.title}
             </h2>
 
@@ -425,7 +425,7 @@ export default function ScheduleView({
 
           {/* "Select Slot" Title */}
           <div className="space-y-4 pt-1">
-            <h3 className="text-[#01652f] font-sans font-semibold text-[15px] sm:text-[16px] tracking-wide">
+            <h3 className="text-[#01652f] font-sans font-semibold text-[14px] sm:text-[16px] tracking-wide">
               Select Slot
             </h3>
 
@@ -511,7 +511,7 @@ export default function ScheduleView({
             {/* Available Slot display */}
             <div className="pt-2">
               {slotNotice ? (
-                <div className="text-center py-14 bg-white/60 rounded-2xl border border-dashed border-[#DDD7CD] text-neutral-500 font-sans font-light text-[14px]">
+                <div className="text-center py-8 sm:py-14 bg-white/60 rounded-2xl border border-dashed border-[#DDD7CD] text-neutral-500 font-sans font-light text-[14px]">
                   {slotNotice}
                 </div>
               ) : (
@@ -556,7 +556,7 @@ export default function ScheduleView({
                       >
                         <Minus className="w-4 h-4" />
                       </Button>
-                      <span className="w-6 text-center text-[16px] font-bold text-neutral-900" aria-live="polite">
+                      <span className="w-6 text-center text-[15px] sm:text-[16px] font-bold text-neutral-900" aria-live="polite">
                         {quantity}
                       </span>
                       <Button variant="unstyled" size="auto"

@@ -50,13 +50,13 @@ function LedgerDialog({ total, ledger }: { total: number; ledger: PointsEntry[] 
       </DialogTrigger>
       <DialogContent className="sm:max-w-[480px] p-0 gap-0 rounded-[24px] bg-white overflow-hidden font-sans">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-[#F1EBE0] text-left">
-          <DialogTitle className="text-[20px] font-normal text-[#1A1A1A]">Points History</DialogTitle>
+          <DialogTitle className="text-[18px] sm:text-[20px] font-normal text-[#1A1A1A]">Points History</DialogTitle>
           <DialogDescription className="text-[13px] text-[#556259]">
             {formatPoints(total)} points available
           </DialogDescription>
         </DialogHeader>
         {ledger.length === 0 ? (
-          <p className="px-6 py-10 text-center text-[13px] text-neutral-500">No points activity yet.</p>
+          <p className="px-6 py-6 sm:py-10 text-center text-[13px] text-neutral-500">No points activity yet.</p>
         ) : (
           <ul className="px-6 py-2 max-h-[60vh] overflow-y-auto divide-y divide-[#F1EBE0]">
             {ledger.map((entry, index) => (
@@ -80,7 +80,7 @@ export default function PointsCard() {
           <Coins className="w-3.5 h-3.5" />
           Loyalty Points
         </p>
-        <p className="mt-1.5 text-[28px] font-semibold leading-none">
+        <p className="mt-1.5 text-[22px] sm:text-[28px] font-semibold leading-none">
           {isPending ? '…' : data ? formatPoints(data.total) : '—'}
         </p>
       </div>

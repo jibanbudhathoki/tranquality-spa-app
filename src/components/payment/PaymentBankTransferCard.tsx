@@ -17,7 +17,7 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
       id="bank-details-card"
     >
       <div>
-        <h1 className="text-neutral-800 text-[28px] sm:text-[32px] font-normal tracking-tight font-sans">
+        <h1 className="text-neutral-800 text-[22px] sm:text-[32px] font-normal tracking-tight font-sans">
           Our Bank Details
         </h1>
         <p className="text-neutral-600 text-[13.5px] mt-1 leading-relaxed">
@@ -41,7 +41,7 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
                   <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
                     {label}
                   </span>
-                  <p className="text-[15px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
+                  <p className="text-[14px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
                 </div>
               ) : null,
             )}
@@ -50,7 +50,7 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
               <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
                 Account number
               </span>
-              <p className="text-[15.5px] sm:text-[16.5px] font-extrabold text-neutral-900 tracking-tight mt-1 font-mono break-all">
+              <p className="text-[14px] sm:text-[16.5px] font-extrabold text-neutral-900 tracking-tight mt-1 font-mono break-all">
                 {bank.accountNumber}
               </p>
             </div>
@@ -66,7 +66,7 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
                       <span className="text-[10px] sm:text-[11px] font-bold text-[#807B72] uppercase tracking-widest block leading-tight">
                         {label}
                       </span>
-                      <p className="text-[15px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
+                      <p className="text-[14px] sm:text-[16px] font-bold text-neutral-850 mt-1 break-words">{value}</p>
                     </div>
                   ) : null,
                 )}
@@ -82,7 +82,7 @@ export default function PaymentBankTransferCard({ initialReason, initialAmount }
         {initialAmount && (
           <div className="mt-4 pt-3 border-t border-[#DDD7CD] flex justify-between items-center bg-[#01652f]/5 px-4 py-2.5 rounded-xl">
             <span className="text-[11px] font-bold text-teal-800 uppercase tracking-wider">Required Amount:</span>
-            <span className="text-base font-extrabold text-[#01652f] font-mono">Rs {parseFloat(initialAmount).toLocaleString()}</span>
+            <span className="text-[15px] sm:text-base font-extrabold text-[#01652f] font-mono">Rs {parseFloat(initialAmount).toLocaleString()}</span>
           </div>
         )}
 

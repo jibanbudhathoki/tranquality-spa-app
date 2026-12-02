@@ -33,7 +33,7 @@ export function OutletRow({ outlet, region, distance, isSelected, isCurrent, onS
       <OutletLogo outlet={outlet} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={`font-lato text-[15px] leading-tight truncate ${isSelected ? 'font-bold text-[#01652F]' : 'font-semibold text-neutral-900'}`}>
+          <span className={`font-lato text-[14px] sm:text-[15px] leading-tight truncate ${isSelected ? 'font-bold text-[#01652F]' : 'font-semibold text-neutral-900'}`}>
             {outlet.name}
           </span>
           {isCurrent && (
@@ -80,7 +80,7 @@ export function OutletDetails({ outlet, region, distance, isCurrent, bookDisable
               <span className="text-[11px] font-semibold text-neutral-500">· {formatDistance(distance)} away</span>
             )}
           </div>
-          <h3 className="font-lato font-bold text-[20px] sm:text-[22px] text-neutral-900 leading-tight mt-1">{outlet.name}</h3>
+          <h3 className="font-lato font-bold text-[18px] sm:text-[22px] text-neutral-900 leading-tight mt-1">{outlet.name}</h3>
           {outlet.venue && <p className="text-[14px] text-[#7F7F7F] mt-0.5">{outlet.venue}</p>}
         </div>
         {isCurrent && (

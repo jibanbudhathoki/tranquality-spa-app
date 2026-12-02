@@ -77,7 +77,7 @@ export default function ContactMessageForm() {
               id="contact-form"
             >
               <div className="space-y-6">
-                <h2 className="text-[#1A1A1A] text-[30px] sm:text-[34px] font-bold tracking-tight">
+                <h2 className="text-[#1A1A1A] text-[24px] sm:text-[34px] font-bold tracking-tight">
                   Send A Message
                 </h2>
 
@@ -202,14 +202,14 @@ export default function ContactMessageForm() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="flex flex-col items-center justify-center py-12 text-center space-y-6 w-full"
+              className="flex flex-col items-center justify-center py-8 sm:py-12 text-center space-y-6 w-full"
               id="contact-success-state"
             >
               <div className="w-16 h-16 bg-[#01652f]/10 rounded-full flex items-center justify-center text-[#01652f]">
                 <CheckCircle className="w-10 h-10" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-[#1A1A1A] font-bold text-2xl leading-tight">
+                <h4 className="text-[#1A1A1A] font-bold text-[20px] sm:text-2xl leading-tight">
                   Message Sent Successfully!
                 </h4>
                 <p className="text-neutral-500 text-sm font-light max-w-md mx-auto leading-relaxed">

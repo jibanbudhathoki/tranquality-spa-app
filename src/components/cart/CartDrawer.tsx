@@ -138,7 +138,7 @@ export default function CartDrawer() {
       <SheetContent side="right" className="w-full sm:max-w-[420px] bg-[#F5F2EB] p-0 gap-0 border-l border-[#E0D9CD]">
         {/* Header */}
         <div className="px-6 pt-6 pb-5 bg-white border-b border-[#ECE5DB]">
-          <SheetTitle className="font-sans font-medium text-[22px] text-neutral-900 tracking-tight flex items-center gap-2.5">
+          <SheetTitle className="font-sans font-medium text-[18px] sm:text-[22px] text-neutral-900 tracking-tight flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#01652f]" />
             Your Cart
           </SheetTitle>
@@ -157,13 +157,13 @@ export default function CartDrawer() {
         {/* Items */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
           {isCartLoading ? (
-            <p className="text-center py-16 text-[13px] text-neutral-500">Loading your cart...</p>
+            <p className="text-center py-10 sm:py-16 text-[13px] text-neutral-500">Loading your cart...</p>
           ) : cartError ? (
-            <p className="text-center py-16 px-6 text-[13px] text-red-600">
+            <p className="text-center py-10 sm:py-16 px-6 text-[13px] text-red-600">
               {getApiErrorMessage(cartError, 'Could not load your cart. Please try again.')}
             </p>
           ) : items.length === 0 ? (
-            <div className="text-center py-16 px-6">
+            <div className="text-center py-10 sm:py-16 px-6">
               <div className="w-14 h-14 rounded-full bg-white border border-[#ECE5DB] flex items-center justify-center mx-auto">
                 <ShoppingBag className="w-6 h-6 text-neutral-400" />
               </div>

@@ -70,7 +70,7 @@ export default function LocationPill({
               />
             </svg>
           )}
-          <span className="font-lato font-normal text-[15px] text-neutral-900 truncate">
+          <span className="font-lato font-normal text-[14px] sm:text-[15px] text-neutral-900 truncate">
             {shown?.name ?? placeholder}
           </span>
         </span>

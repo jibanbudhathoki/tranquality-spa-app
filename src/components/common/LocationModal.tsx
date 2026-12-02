@@ -72,7 +72,7 @@ export default function LocationModal({
         {/* Header */}
         <div className="px-6 py-4 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between">
           <div>
-            <h3 className="font-lato font-bold text-neutral-800 text-lg uppercase tracking-wider">
+            <h3 className="font-lato font-bold text-neutral-800 text-[16px] sm:text-lg uppercase tracking-wider">
               Select Sanctuary Outlet
             </h3>
             <p className="text-xs text-[#7F7F7F] mt-0.5">
@@ -171,7 +171,7 @@ export default function LocationModal({
               );
             })
           ) : (
-            <div className="text-center py-12 text-neutral-400">
+            <div className="text-center py-8 sm:py-12 text-neutral-400">
               <p className="font-lato font-medium">No Tranquility Outlets Found</p>
               <p className="text-xs mt-1">Try searching for other hotels or district centers.</p>
             </div>
