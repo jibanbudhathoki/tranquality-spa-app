@@ -70,7 +70,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     },
   });
 
-  const addToCart = async ({ outlet, serviceId, date, time, quantity }: AddToCartInput) => {
+  const addToCart = async ({ outlet, serviceId, date, time, quantity }: AddToCartInput) => {s
     // No client-side login check: `user` is null both when logged out and while the session is still loading
     // or failed to load. The cart API checks the session cookie and answers 401 "Please log in to book."
     // Use the latest server cart so we don't create a second one
