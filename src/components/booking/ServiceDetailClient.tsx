@@ -46,7 +46,10 @@ export function ServiceDetailPageContent({ service, option }: ServiceDetailPageC
         validationError={validationError}
         setValidationError={setValidationError}
         ensureLoggedIn={() => {
-          if (user) return true;
+          // Only a confirmed logged-out session (null) goes to login. While the session is still loading or
+          // failed to load (undefined), the server has already checked the cookie, and the cart API rejects
+          // a missing one, so don't bounce a logged-in member to the login page.
+          if (user !== null) return true;
           router.push(loginRedirect);
           return false;
         }}
